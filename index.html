@@ -20,7 +20,7 @@
 </head>
 <body>
 <canvas id="game"></canvas>
-<script src="config.js?v=6"></script>
+<script src="config.js?v=8"></script>
 <script src="assets/art.js"></script>
 <script>
 'use strict';
@@ -246,9 +246,11 @@ const baseTap = () => (tune.tap_base + S.up.bites * tune.bites_per_level) * Math
 const tapValue = () => baseTap() * (T.frenzy > 0 ? tune.frenzy_mult : 1);
 const runMult = () => 1 + S.up.juicy * tune.juicy_per_level;
 // each run in a loop needs more taps than the last; the check-up resets it
-// Second Opinion takes a share off every run's need
+// Each run needs more taps than the last, but never more than appetite_cap_bursts bursts of the best
+// helper unlocked so far; Second Opinion takes a share off
 const appetiteNeed = () => {
-  const n = S.firstRun ? tune.appetite_first : Math.round(tune.appetite_taps * Math.pow(tune.appetite_growth, S.loopRuns));
+  let n = S.firstRun ? tune.appetite_first : Math.round(tune.appetite_taps * Math.pow(tune.appetite_growth, S.loopRuns));
+  if (!S.firstRun) n = Math.min(n, Math.ceil(tune.appetite_cap_bursts * bestBurstTaps()));
   return S.up.second > 0 ? Math.max(1, Math.round(n * (1 - S.up.second * tune.second_per_level))) : n;
 };
 // A run multiplies the apples the tree gave since the last run (the pool), never less than a floor.
@@ -320,6 +322,13 @@ const newIn = l => [...HELPERS, ...ALL_UPS, ...FEATURES].filter(x => x.loop === 
 // Patient Crew: nobody shakes while the crow flies in, then one more patient joins every crew_arrive seconds
 function crewArrived(b) { return !b ? tune.crew_size : Math.max(0, Math.min(tune.crew_size, Math.floor((b.t - tune.crew_crow) / tune.crew_arrive) + 1)); }
 function crewRate(b) { return tune.crew_rate * crewArrived(b) / tune.crew_size; }
+// taps one burst gives (the crew ramps up: each patient shakes from when they arrive to the end)
+function burstTaps(h) {
+  const t = helpTime(h); if (h.id !== 'crew') return h.rate() * t;
+  let s = 0; for (let k = 0; k < tune.crew_size; k++) s += Math.max(0, t - tune.crew_crow - k * tune.crew_arrive);
+  return tune.crew_rate * s / tune.crew_size;
+}
+const bestBurstTaps = () => burstTaps(HELPERS.filter(h => !h.team && h.loop <= S.loop).pop());
 // Team Call: every helper that is free right now, at once, for less than their prices together
 const teamList = () => HELPERS.filter(h => !h.team && h.loop <= S.loop && !T.bursts[h.id]);
 const upPrice = u => Math.ceil(u.cost() * Math.pow(u.growth(), S.up[u.id]));

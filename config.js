@@ -49,6 +49,7 @@ window.CONFIG = {
   appetite_first: { value: 15, min: 1, max: 200, step: 1 },      // taps to fill it the very first time
   appetite_taps: { value: 40, min: 1, max: 500, step: 1 },       // taps to fill it for the first run of a loop after that
   appetite_growth: { value: 1.6, min: 1, max: 4, step: 0.05 },   // each run in a loop needs this many times the taps of the last
+  appetite_cap_bursts: { value: 5, min: 1, max: 50, step: 1 },   // ...but never more taps than this many bursts of the best helper unlocked
 
   // ---- Snack Run (the snake)
   run_cols: { value: 12, min: 8, max: 20, step: 1 },             // board width in cells (portrait)
@@ -61,9 +62,9 @@ window.CONFIG = {
   life_max_level: { value: 2, min: 1, max: 5, step: 1 },         // Extra Life levels at most (lives per run)
   start_length: { value: 4, min: 2, max: 10, step: 1 },          // segments Sera starts with
   ready_time: { value: 0.8, min: 0, max: 3, step: 0.1 },         // seconds before Sera moves
-  // A run multiplies the pool: apples the tree gave (taps, helpers) since the last run
-  bite_share: { value: 0.015, min: 0, max: 0.5, step: 0.005 },   // each bite pays this share of the pool
-  apple_share: { value: 0.035, min: 0, max: 1, step: 0.005 },     // finishing an apple adds this share of the pool
+  // A run multiplies the pool: apples the tree gave (taps, helpers) since the last run (raised x1.3 with the appetite cap, 2026-12-02)
+  bite_share: { value: 0.02, min: 0, max: 0.5, step: 0.005 },   // each bite pays this share of the pool
+  apple_share: { value: 0.045, min: 0, max: 1, step: 0.005 },     // finishing an apple adds this share of the pool
   big_apple_mult: { value: 3, min: 1, max: 10, step: 0.5 },      // finishing a big apple pays this many times more
   run_floor_taps: { value: 60, min: 0, max: 1000, step: 5 },     // the pool is never smaller than this many taps' worth
   juicy_per_level: { value: 0.25, min: 0.05, max: 3, step: 0.05 }, // Juicier Runs: run harvest multiplier added per level
