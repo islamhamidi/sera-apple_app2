@@ -1,0 +1,311 @@
+# PROTOTYPE - NOT FOR PRODUCTION
+# Where each file in assets/ came from. Public version (seras-orchard-public), 2026-12-02.
+# All pictures are WebP; assets/build-art.py embeds them in assets/art.js. No placeholders.
+# Credit (same wording as the title screen and store text): "Sera & Carus original concept art by @rine._.ishere"
+#   https://www.instagram.com/rine._.ishere/ - it covers Sera and Carus wherever they appear (sera-*, carus-*, checkup, token-*).
+- path: assets/apple-cart.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art), resized; converted to WebP (same size) on 2026-12-02"
+  date: 2026-12-01
+  ships: true
+- path: assets/apple.webp
+  origin: you
+  tool: "from Sera's Apple Snack (the person's pictures), resized; converted to WebP (same size) on 2026-12-02"
+  date: 2026-12-01
+  ships: true
+- path: assets/back-auntie-skirt.webp
+  origin: you
+  tool: "from the person's patient sheet (their 3D figures), back-view row cut out, soft brown outline added, WebP"
+  date: 2026-12-02
+  ships: true
+- path: assets/back-big-sister.webp
+  origin: you
+  tool: "from the person's patient sheet (their 3D figures), back-view row cut out, soft brown outline added, WebP"
+  date: 2026-12-02
+  ships: true
+- path: assets/back-dad-workshirt.webp
+  origin: you
+  tool: "from the person's patient sheet (their 3D figures), back-view row cut out, soft brown outline added, WebP"
+  date: 2026-12-02
+  ships: true
+- path: assets/back-grandma-hijab.webp
+  origin: you
+  tool: "from the person's patient sheet (their 3D figures), back-view row cut out, soft brown outline added, WebP"
+  date: 2026-12-02
+  ships: true
+- path: assets/back-grandpa-balding.webp
+  origin: you
+  tool: "from the person's patient sheet (their 3D figures), back-view row cut out, soft brown outline added, WebP"
+  date: 2026-12-02
+  ships: true
+- path: assets/back-grandpa-djellaba.webp
+  origin: you
+  tool: "from the person's patient sheet (their 3D figures), back-view row cut out, soft brown outline added, WebP"
+  date: 2026-12-02
+  ships: true
+- path: assets/back-kid-shorts.webp
+  origin: you
+  tool: "from the person's patient sheet (their 3D figures), back-view row cut out, soft brown outline added, WebP"
+  date: 2026-12-02
+  ships: true
+- path: assets/back-kid-tee.webp
+  origin: you
+  tool: "from the person's patient sheet (their 3D figures), back-view row cut out, soft brown outline added, WebP"
+  date: 2026-12-02
+  ships: true
+- path: assets/back-mum-abaya.webp
+  origin: you
+  tool: "from the person's patient sheet (their 3D figures), back-view row cut out, soft brown outline added, WebP"
+  date: 2026-12-02
+  ships: true
+- path: assets/back-office-worker.webp
+  origin: you
+  tool: "from the person's patient sheet (their 3D figures), back-view row cut out, soft brown outline added, WebP"
+  date: 2026-12-02
+  ships: true
+- path: assets/back-teen-shirt.webp
+  origin: you
+  tool: "from the person's patient sheet (their 3D figures), back-view row cut out, soft brown outline added, WebP"
+  date: 2026-12-02
+  ships: true
+- path: assets/basket.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art), resized; converted to WebP (same size) on 2026-12-02"
+  date: 2026-12-01
+  ships: true
+- path: assets/blue-heart.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack/blue_heart_frenzy_1024.png (the person's AI-generated art), trimmed and resized, WebP"
+  date: 2026-12-02
+  ships: true
+- path: assets/carus-basket.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art), resized; converted to WebP (same size) on 2026-12-02"
+  credit: "Sera & Carus original concept art by @rine._.ishere (https://www.instagram.com/rine._.ishere/)"
+  date: 2026-12-01
+  ships: true
+- path: assets/carus-water.webp
+  origin: you
+  tool: "from Sera's Apple Snack (the person's pictures), resized; converted to WebP (same size) on 2026-12-02"
+  credit: "Sera & Carus original concept art by @rine._.ishere (https://www.instagram.com/rine._.ishere/)"
+  date: 2026-12-01
+  ships: true
+- path: assets/checkup.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art), resized; converted to WebP (same size) on 2026-12-02"
+  date: 2026-12-01
+  ships: true
+- path: assets/clinic-bg.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack/orchard_clinic_mediq_sign_1080x1920.png (shows the MediqClub sign and logo; kept on purpose for the public version) (the person's AI-generated art), trimmed and resized, WebP"
+  date: 2026-12-02
+  ships: true
+- path: assets/crew.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack/angry_horde_five_faces_sticker_2048.png (the person's AI-generated art), trimmed and resized, WebP"
+  date: 2026-12-02
+  ships: true
+- path: assets/crow.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack/crow_mischievous_grin_1024.png (the person's AI-generated art), trimmed and resized, WebP"
+  date: 2026-12-02
+  ships: true
+- path: assets/golden-apple.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art), resized; converted to WebP (same size) on 2026-12-02"
+  date: 2026-12-01
+  ships: true
+- path: assets/mystery.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack/mystery_golden_silhouette_1024.png (the person's AI-generated art), trimmed and resized, WebP"
+  date: 2026-12-02
+  ships: true
+- path: assets/orchard-bg.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art), resized; converted to WebP (same size) on 2026-12-02"
+  date: 2026-12-01
+  ships: true
+- path: assets/patient-auntie-skirt.webp
+  origin: you
+  tool: "from the person's patient sheet (their 3D figures), front row cut out, soft brown outline added, WebP"
+  date: 2026-12-02
+  ships: true
+- path: assets/patient-big-sister.webp
+  origin: you
+  tool: "from the person's patient sheet (their 3D figures), front row cut out, soft brown outline added, WebP"
+  date: 2026-12-02
+  ships: true
+- path: assets/patient-dad-workshirt.webp
+  origin: you
+  tool: "from the person's patient sheet (their 3D figures), front row cut out, soft brown outline added, WebP"
+  date: 2026-12-02
+  ships: true
+- path: assets/patient-grandma-hijab.webp
+  origin: you
+  tool: "from the person's patient sheet (their 3D figures), front row cut out, soft brown outline added, WebP"
+  date: 2026-12-02
+  ships: true
+- path: assets/patient-grandpa-balding.webp
+  origin: you
+  tool: "from the person's patient sheet (their 3D figures), front row cut out, soft brown outline added, WebP"
+  date: 2026-12-02
+  ships: true
+- path: assets/patient-grandpa-djellaba.webp
+  origin: you
+  tool: "from the person's patient sheet (their 3D figures), front row cut out, soft brown outline added, WebP"
+  date: 2026-12-02
+  ships: true
+- path: assets/patient-kid-shorts.webp
+  origin: you
+  tool: "from the person's patient sheet (their 3D figures), front row cut out, soft brown outline added, WebP"
+  date: 2026-12-02
+  ships: true
+- path: assets/patient-kid-tee.webp
+  origin: you
+  tool: "from the person's patient sheet (their 3D figures), front row cut out, soft brown outline added, WebP"
+  date: 2026-12-02
+  ships: true
+- path: assets/patient-mum-abaya.webp
+  origin: you
+  tool: "from the person's patient sheet (their 3D figures), front row cut out, soft brown outline added, WebP"
+  date: 2026-12-02
+  ships: true
+- path: assets/patient-office-worker.webp
+  origin: you
+  tool: "from the person's patient sheet (their 3D figures), front row cut out, soft brown outline added, WebP"
+  date: 2026-12-02
+  ships: true
+- path: assets/patient-teen-shirt.webp
+  origin: you
+  tool: "from the person's patient sheet (their 3D figures), front row cut out, soft brown outline added, WebP"
+  date: 2026-12-02
+  ships: true
+- path: assets/sera-face.webp
+  origin: you
+  tool: "from Sera's Apple Snack (the person's pictures), resized; converted to WebP (same size) on 2026-12-02"
+  credit: "Sera & Carus original concept art by @rine._.ishere (https://www.instagram.com/rine._.ishere/)"
+  date: 2026-12-01
+  ships: true
+- path: assets/sera-top.webp
+  origin: you
+  tool: "from Sera's Apple Snack (the person's pictures), resized; converted to WebP (same size) on 2026-12-02"
+  credit: "Sera & Carus original concept art by @rine._.ishere (https://www.instagram.com/rine._.ishere/)"
+  date: 2026-12-01
+  ships: true
+- path: assets/snacklet-spin.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art), resized; converted to WebP (same size) on 2026-12-02"
+  date: 2026-12-01
+  ships: true
+- path: assets/snacklet.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art), resized; converted to WebP (same size) on 2026-12-02"
+  date: 2026-12-01
+  ships: true
+- path: assets/stethoscope.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack/pink_stethoscope_1024.png (the person's AI-generated art), trimmed and resized, WebP"
+  date: 2026-12-02
+  ships: true
+- path: assets/team-call.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack/upgrade_team_call_1024.png (the person's AI-generated art), trimmed and resized, WebP"
+  date: 2026-12-02
+  ships: true
+- path: assets/teddy-basket.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack/teddy_apple_basket_1024.png (the person's AI-generated art), trimmed and resized, WebP"
+  date: 2026-12-02
+  ships: true
+- path: assets/teddy-peek.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack/teddy_peeking_1024.png (the person's AI-generated art), trimmed and resized, WebP"
+  date: 2026-12-02
+  ships: true
+- path: assets/teddy-wave.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack/teddy_waving_window_1024.png (the person's AI-generated art), trimmed and resized, WebP"
+  date: 2026-12-02
+  ships: true
+- path: assets/token-gold.webp
+  origin: you
+  tool: "from Sera's Apple Snack (the person's pictures), resized; converted to WebP (same size) on 2026-12-02"
+  date: 2026-12-01
+  ships: true
+- path: assets/token-silver.webp
+  origin: you
+  tool: "from Sera's Apple Snack (the person's pictures), resized; converted to WebP (same size) on 2026-12-02"
+  date: 2026-12-01
+  ships: true
+- path: assets/tree-shake.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art), resized; converted to WebP (same size) on 2026-12-02"
+  date: 2026-12-01
+  ships: true
+- path: assets/tree.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art), resized; converted to WebP (same size) on 2026-12-02"
+  date: 2026-12-01
+  ships: true
+- path: assets/up-bigheart.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack/upgrade_big_heart_1024.png (the person's AI-generated art), trimmed and resized, WebP"
+  date: 2026-12-02
+  ships: true
+- path: assets/up-bites.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art), resized; converted to WebP (same size) on 2026-12-02"
+  date: 2026-12-01
+  ships: true
+- path: assets/up-checkplus.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack/upgrade_checkup_plus_1024.png (the person's AI-generated art), trimmed and resized, WebP"
+  date: 2026-12-02
+  ships: true
+- path: assets/up-dose.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack/upgrade_double_dose_1024.png (the person's AI-generated art), trimmed and resized, WebP"
+  date: 2026-12-02
+  ships: true
+- path: assets/up-juicy.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art), resized; converted to WebP (same size) on 2026-12-02"
+  date: 2026-12-01
+  ships: true
+- path: assets/up-life.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art), resized; converted to WebP (same size) on 2026-12-02"
+  date: 2026-12-01
+  ships: true
+- path: assets/up-second.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack/upgrade_second_opinion_1024.png (the person's AI-generated art), trimmed and resized, WebP"
+  date: 2026-12-02
+  ships: true
+- path: assets/up-slow.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art), resized; converted to WebP (same size) on 2026-12-02"
+  date: 2026-12-01
+  ships: true
+- path: assets/up-sweet.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack/upgrade_sweet_tooth_1024.png (the person's AI-generated art), trimmed and resized, WebP"
+  date: 2026-12-02
+  ships: true
+- path: assets/vitamin.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art), resized; converted to WebP (same size) on 2026-12-02"
+  date: 2026-12-01
+  ships: true
+- path: assets/art.js
+  origin: code
+  tool: "base64 of the .webp pictures in assets/, built by assets/build-art.py"
+  model: "claude-opus-5-5"
+  date: 2026-12-02
+  ships: true
+- path: assets/build-art.py
+  origin: code
+  tool: "script that rebuilds assets/art.js"
+  model: "claude-opus-5-5"
+  date: 2026-12-02
+  ships: false

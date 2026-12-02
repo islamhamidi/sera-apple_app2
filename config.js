@@ -1,0 +1,139 @@
+// PROTOTYPE - NOT FOR PRODUCTION
+// Question: Does a snake-run harvest plus a tap-and-upgrade orchard keep people coming back at home?
+// Date: 2026-12-01
+// Every tuning value lives here, each with value, min, max and step. The game reads them live
+// through tune.<name> (index.html); the tweak panel, an add-on, writes them back here.
+window.CONFIG = {
+  seed: 1, // every gameplay random call reads rng(), seeded from this (or ?seed= in the address)
+  volume: { value: 0.5, min: 0, max: 1, step: 0.05 },
+
+  // ---- Tapping the tree
+  tap_base: { value: 1, min: 1, max: 10, step: 1 },              // apples per tap before upgrades and vitamins
+  bites_per_level: { value: 1, min: 1, max: 10, step: 1 },       // Bigger Bites: apples added per tap per level
+  milestone_first: { value: 10, min: 2, max: 100, step: 1 },     // Bigger Bites level of the first tap-power jump
+  milestone_step: { value: 2, min: 1.2, max: 5, step: 0.1 },   // each next jump is at this many times the last level
+  milestone_mult: { value: 2, min: 1, max: 5, step: 0.5 },       // tap power multiplier per jump
+
+  // ---- Prices: each buy costs (growth) times the last
+  cost_growth: { value: 1.14, min: 1.02, max: 2, step: 0.01 },   // shared price growth for upgrades and helpers
+  bites_cost: { value: 10, min: 1, max: 1000, step: 1 },         // Bigger Bites first price
+  juicy_cost: { value: 150, min: 1, max: 5000, step: 5 },        // Juicier Runs first price
+  juicy_max_level: { value: 5, min: 1, max: 50, step: 1 },       // Juicier Runs levels at most
+  juicy_growth: { value: 1.6, min: 1.02, max: 3, step: 0.01 },   // Juicier Runs price growth
+  slow_cost: { value: 400, min: 1, max: 50000, step: 10 },       // Steady Pace first price (loop 2)
+  life_cost: { value: 1500, min: 1, max: 100000, step: 50 },     // Extra Life first price (loop 2)
+  life_growth: { value: 6, min: 1.5, max: 20, step: 0.5 },       // Extra Life price growth (it is strong)
+  help_cost: { value: 5000, min: 1, max: 500000, step: 100 },    // Longer Help first price (loop 3)
+
+  // ---- Helpers: bought bursts that auto-tap for a few seconds (one burst of each at a time)
+  snacklet_cost: { value: 25, min: 1, max: 1000, step: 1 },      // Snacklet first price
+  snacklet_rate: { value: 8, min: 1, max: 60, step: 1 },         // Snacklet taps per second
+  snacklet_time: { value: 4, min: 1, max: 20, step: 0.5 },       // Snacklet burst seconds
+  carus_cost: { value: 600, min: 1, max: 50000, step: 10 },      // Carus with a basket first price (loop 2)
+  carus_rate: { value: 16, min: 1, max: 80, step: 1 },           // Carus taps per second
+  carus_time: { value: 5, min: 1, max: 20, step: 0.5 },          // Carus burst seconds
+  cart_cost: { value: 8000, min: 1, max: 500000, step: 100 },    // Apple Cart first price (loop 3)
+  cart_rate: { value: 32, min: 1, max: 150, step: 1 },           // Apple Cart taps per second
+  cart_time: { value: 6, min: 1, max: 20, step: 0.5 },           // Apple Cart burst seconds
+  help_per_level: { value: 1, min: 0.5, max: 5, step: 0.5 },     // Longer Help: seconds added to every burst per level
+
+  // ---- Golden apple: falls now and then; a tap starts a frenzy
+  golden_first: { value: 20, min: 1, max: 300, step: 1 },       // seconds before the first golden apple of a visit
+  golden_every_min: { value: 40, min: 5, max: 300, step: 5 },    // seconds before the next golden apple, at least
+  golden_every_max: { value: 70, min: 5, max: 600, step: 5 },    // seconds before the next golden apple, at most
+  golden_stay: { value: 7, min: 2, max: 20, step: 0.5 },         // seconds it waits on the lawn
+  frenzy_mult: { value: 5, min: 2, max: 20, step: 1 },           // tap value multiplier during a frenzy
+  frenzy_time: { value: 8, min: 2, max: 30, step: 1 },           // frenzy seconds
+
+  // ---- Appetite: taps (yours and helpers') fill it; full opens a Snack Run
+  appetite_first: { value: 15, min: 1, max: 200, step: 1 },      // taps to fill it the very first time
+  appetite_taps: { value: 40, min: 1, max: 500, step: 1 },       // taps to fill it for the first run of a loop after that
+  appetite_growth: { value: 1.6, min: 1, max: 4, step: 0.05 },   // each run in a loop needs this many times the taps of the last
+
+  // ---- Snack Run (the snake)
+  run_cols: { value: 12, min: 8, max: 20, step: 1 },             // board width in cells (portrait)
+  run_rows: { value: 17, min: 10, max: 28, step: 1 },            // board height in cells
+  start_speed: { value: 6, min: 2, max: 14, step: 0.5 },         // cells per second at the start
+  speed_per_apple: { value: 0.35, min: 0, max: 2, step: 0.05 },  // cells per second added per whole apple
+  max_speed: { value: 12, min: 4, max: 25, step: 0.5 },          // cells per second, the cap
+  slow_per_level: { value: 0.06, min: 0.01, max: 0.35, step: 0.01 }, // Steady Pace: speed gained per apple taken off per level
+  slow_max_level: { value: 4, min: 1, max: 10, step: 1 },        // Steady Pace levels at most
+  life_max_level: { value: 2, min: 1, max: 5, step: 1 },         // Extra Life levels at most (lives per run)
+  start_length: { value: 4, min: 2, max: 10, step: 1 },          // segments Sera starts with
+  ready_time: { value: 0.8, min: 0, max: 3, step: 0.1 },         // seconds before Sera moves
+  // A run multiplies the pool: apples the tree gave (taps, helpers) since the last run
+  bite_share: { value: 0.015, min: 0, max: 0.5, step: 0.005 },   // each bite pays this share of the pool
+  apple_share: { value: 0.035, min: 0, max: 1, step: 0.005 },     // finishing an apple adds this share of the pool
+  big_apple_mult: { value: 3, min: 1, max: 10, step: 0.5 },      // finishing a big apple pays this many times more
+  run_floor_taps: { value: 60, min: 0, max: 1000, step: 5 },     // the pool is never smaller than this many taps' worth
+  juicy_per_level: { value: 0.25, min: 0.05, max: 3, step: 0.05 }, // Juicier Runs: run harvest multiplier added per level
+  big_apple_size: { value: 3, min: 2, max: 4, step: 1 },         // the 10th and 20th apples are this many cells across
+  no_corner_until: { value: 5, min: 0, max: 50, step: 1 },       // apples eaten up to which no apple lands in a corner
+  corner_margin: { value: 3, min: 1, max: 6, step: 1 },          // cells from two walls that count as a corner
+  swipe_px: { value: 12, min: 4, max: 40, step: 1 },             // finger travel (CSS px) that registers a turn
+  revive_time: { value: 1.6, min: 0.5, max: 5, step: 0.1 },      // seconds of the Carus-to-the-rescue card
+  revive_safe: { value: 1.2, min: 0.3, max: 3, step: 0.1 },      // seconds Sera waits after reviving
+  crash_delay: { value: 0.7, min: 0.2, max: 2, step: 0.1 },      // seconds of crash before the harvest card
+
+  // ---- The big snack (jackpot) and club tokens
+  jackpot_at: { value: 10, min: 3, max: 30, step: 1 },           // the big snack is this run's Nth and 2Nth (Sweet Tooth brings it sooner)
+  // Club mode only (?club=1 or the club code): tokens and the claim card, single run, as in Sera's Apple Snack
+  award_silver_at: { value: 10, min: 1, max: 50, step: 1 },      // apples in one run for Silver Tier Gamer: Apple Snacker
+  award_gold_at: { value: 20, min: 1, max: 50, step: 1 },        // apples in one run for Gold Tier Gamer: Doctor Chaser
+
+  // ---- Carus's check-up (the reset) and the loops
+  loop_goal: { value: 4000000, min: 100, max: 1e8, step: 100 },  // apples earned in loop 1 to open the check-up
+  loop_goal_mult: { value: 12, min: 2, max: 100, step: 1 },      // each loop's goal is this many times the last
+  loop_goal_mult_late: { value: 3, min: 1.5, max: 100, step: 0.5 }, // from the clinic on, each loop's goal is this many times the last
+  vitamin_power: { value: 0.55, min: 0.3, max: 1, step: 0.05 },   // from the clinic on: vitamins gained = floor((apples this loop / vitamin_div) ^ this); square root before
+  vitamin_div: { value: 40000, min: 10, max: 1e7, step: 10 },   // vitamins gained = floor(sqrt(apples this loop / this))
+  vitamin_bonus: { value: 0.2, min: 0.05, max: 5, step: 0.05 },  // each vitamin adds this to the multiplier on everything
+  // Loops never end: after the last new content, each loop is a bigger goal for more vitamins.
+
+  // ---- The clinic (stage 2): opens at this loop; patients are the snacks, the blue heart replaces the golden apple
+  clinic_from_loop: { value: 4, min: 2, max: 20, step: 1 },      // loop the clinic opens (its upgrades unlock one per loop after it)
+  patient_scale: { value: 0.8, min: 0.4, max: 1.2, step: 0.05 },  // patient size in runs, against an apple
+  // Patient Crew (helper): a crow hides the stethoscope in the tree; patients arrive one by one and shake it
+  crew_cost: { value: 500000, min: 1, max: 1e12, step: 1000 },  // Patient Crew first price
+  crew_rate: { value: 100, min: 1, max: 300, step: 1 },           // taps per second with all five shaking
+  crew_size: { value: 5, min: 1, max: 5, step: 1 },              // patients who come
+  crew_crow: { value: 1, min: 0.2, max: 3, step: 0.1 },          // seconds of the crow flying in, before any shaking
+  crew_arrive: { value: 0.7, min: 0.1, max: 3, step: 0.1 },      // seconds between patients arriving
+  crew_time: { value: 8, min: 2, max: 30, step: 0.5 },           // burst seconds
+  crew_bonus_taps: { value: 150, min: 0, max: 2000, step: 10 },  // "Got it!": the falling stethoscope pays this many taps' worth
+  // The teddy and the blue heart
+  teddy_throw: { value: 0.9, min: 0.2, max: 3, step: 0.1 },      // seconds the heart flies from the teddy's window
+  bigheart_cost: { value: 3e7, min: 1, max: 1e15, step: 1000 },  // Big Heart first price (clinic loop +1)
+  bigheart_wait_cut: { value: 0.15, min: 0, max: 0.3, step: 0.01 }, // Big Heart: heart waits shorter by this share per level
+  bigheart_frenzy_add: { value: 2, min: 0, max: 10, step: 0.5 },  // Big Heart: frenzy seconds added per level
+  bigheart_max_level: { value: 3, min: 1, max: 6, step: 1 },
+  // Find the Teddy (clinic loop +2): it hides once a loop; finding it gives every helper a free burst
+  teddy_after_min: { value: 90, min: 5, max: 1200, step: 5 },    // seconds into the loop it hides, at least
+  teddy_after_max: { value: 300, min: 5, max: 1800, step: 5 },   // ... at most
+  teddy_stay: { value: 8, min: 2, max: 30, step: 0.5 },          // seconds it peeks before slipping away
+  teddy_retry: { value: 60, min: 5, max: 600, step: 5 },         // seconds before it peeks again if missed (until found)
+  second_cost: { value: 4e8, min: 1, max: 1e16, step: 1000 },    // Second Opinion first price (clinic loop +2)
+  second_per_level: { value: 0.1, min: 0.02, max: 0.25, step: 0.01 }, // Second Opinion: share fewer taps for each run
+  second_max_level: { value: 4, min: 1, max: 8, step: 1 },
+  // Sweet Tooth and the mystery patient (clinic loop +3)
+  sweet_cost: { value: 5e9, min: 1, max: 1e17, step: 1000 },     // Sweet Tooth first price
+  sweet_max_level: { value: 2, min: 1, max: 5, step: 1 },        // each level brings the big snack one sooner (10/20 -> 9/18 -> 8/16)
+  mystery_mult: { value: 3, min: 1, max: 20, step: 0.5 },        // the mystery patient (the big snack from then on) pays this many times more
+  // Double Dose (clinic loop +4): every Nth snack of a run pays more
+  dose_cost: { value: 6e10, min: 1, max: 1e18, step: 1000 },     // Double Dose first price
+  dose_every: { value: 5, min: 2, max: 10, step: 1 },            // every this-many-th snack is a double dose
+  dose_per_level: { value: 1, min: 0.5, max: 5, step: 0.5 },     // ... paying x(1 + this per level)
+  dose_max_level: { value: 3, min: 1, max: 6, step: 1 },
+  // Check-up Plus (clinic loop +5): more vitamins
+  checkplus_cost: { value: 7e11, min: 1, max: 1e19, step: 1000 }, // Check-up Plus first price
+  checkplus_per_level: { value: 0.1, min: 0.02, max: 0.5, step: 0.01 }, // vitamins from a check-up +this share per level
+  checkplus_max_level: { value: 5, min: 1, max: 10, step: 1 },
+  clinic_growth: { value: 4, min: 1.5, max: 20, step: 0.5 },     // price growth of the clinic upgrades
+  // Team Call (clinic loop +6): every idle helper at once, cheaper
+  team_discount: { value: 0.2, min: 0, max: 0.8, step: 0.05 },   // share off the sum of their prices
+
+  // ---- Coming back
+  away_rate: { value: 0.25, min: 0, max: 5, step: 0.05 },        // taps' worth per second earned while away
+  away_cap: { value: 7200, min: 60, max: 86400, step: 60 },      // seconds of away time counted at most
+  away_min: { value: 60, min: 0, max: 3600, step: 10 },          // seconds away before the gift shows
+};

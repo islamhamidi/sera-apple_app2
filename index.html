@@ -1,0 +1,1260 @@
+<!doctype html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<!-- Question: Does a snake-run harvest plus a tap-and-upgrade orchard keep people coming back at home? -->
+<!-- Public version: club tokens only in club mode (?club=1 or the club code); endless loops; the clinic from loop 4. -->
+<!-- Date: 2026-12-01 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#cfe0b1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Sera's Orchard</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #cfe0b1; overflow: hidden; touch-action: none;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+  body { font-variant-numeric: tabular-nums; }
+  canvas { display: block; margin: 0 auto; touch-action: none; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<script src="config.js?v=6"></script>
+<script src="assets/art.js"></script>
+<script>
+'use strict';
+// Sera's Orchard: tap the tree, run the snake for a harvest, buy upgrades and helper bursts,
+// and take Carus's check-up for vitamins. Portrait, phone first.
+
+// ---- Built to be checked ----------------------------------------------------------------
+const params = new URLSearchParams(location.search);
+const tune = new Proxy({}, { get: (_, k) => CONFIG[k].value });
+const STEP = 1 / 60;
+const W = 720, H = 1280;        // logical size, portrait
+const FONT = '"Trebuchet MS", "Segoe UI", system-ui, sans-serif';
+const TITLE = 'Sera\'s Orchard';
+const clock = window.GAME_CLOCK || { now: () => performance.now() / 1000 };
+const CHECKED = !!window.GAME_CLOCK || params.get('test') === '1'; // a check is driving: no dialogs, no saves read or written
+let seed;
+function rng() { // mulberry32; every gameplay random call reads this, never Math.random
+  seed = (seed + 0x6D2B79F5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), seed | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+let fxSeed = 7; // cosmetic randomness, kept apart from gameplay
+function fxr() { fxSeed = (fxSeed * 16807) % 2147483647; return fxSeed / 2147483647; }
+const events = [];
+
+// ---- Palette ------------------------------------------------------------------------------
+const C = {
+  ink: '#5a3527', soft: '#7a5546', green: '#9db57f', greenLight: '#b8cd98', greenDark: '#86a068',
+  cream: '#f4e6b8', paper: '#fffaf0', pink: '#de8bb5', pinkDark: '#c0679a', red: '#b9524c', redDark: '#8f3a36',
+  gold: '#f3c64d', goldDark: '#c8901e', flesh: '#f6e7b9', fleshEdge: '#e9cf8e', grey: '#cfc6b4',
+};
+
+// ---- Screen ---------------------------------------------------------------------------
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+let VIEW = { s: 1, left: 0, top: 0 };
+function fit() {
+  const k = Math.min(innerWidth / W, innerHeight / H), r = k * (devicePixelRatio || 1);
+  canvas.width = Math.round(W * r); canvas.height = Math.round(H * r);
+  canvas.style.width = Math.round(W * k) + 'px'; canvas.style.height = Math.round(H * k) + 'px';
+  canvas.style.marginTop = Math.max(0, Math.floor((innerHeight - H * k) / 2)) + 'px';
+  ctx.setTransform(r, 0, 0, r, 0, 0); ctx.imageSmoothingEnabled = true;
+  VIEW.s = k;
+}
+addEventListener('resize', fit); fit();
+function toLogical(e) { const b = canvas.getBoundingClientRect(); return [(e.clientX - b.left) / VIEW.s, (e.clientY - b.top) / VIEW.s]; }
+function clear(c) { ctx.fillStyle = c; ctx.fillRect(0, 0, W, H); }
+function text(s, x, y, size, c, align = 'center', weight = 'bold', outline = null) {
+  ctx.font = `${weight} ${size}px ${FONT}`; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  if (outline) { ctx.lineWidth = Math.max(4, size / 6); ctx.strokeStyle = outline; ctx.lineJoin = 'round'; ctx.strokeText(s, x, y); }
+  ctx.fillStyle = c; ctx.fillText(s, x, y);
+}
+function fitText(s, x, y, size, maxW, c, align = 'center', weight = 'bold', outline = null) { // shrinks to fit maxW
+  ctx.font = `${weight} ${size}px ${FONT}`;
+  while (size > 12 && ctx.measureText(s).width > maxW) { size -= 1; ctx.font = `${weight} ${size}px ${FONT}`; }
+  text(s, x, y, size, c, align, weight, outline);
+}
+function roundRect(x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function panel(x, y, w, h, r, fill, stroke = C.ink, lw = 3, shadow = true) {
+  if (shadow) { ctx.fillStyle = 'rgba(90,53,39,0.18)'; roundRect(x + 3, y + 5, w, h, r); ctx.fill(); }
+  ctx.fillStyle = fill; roundRect(x, y, w, h, r); ctx.fill();
+  if (stroke) { ctx.lineWidth = lw; ctx.strokeStyle = stroke; ctx.stroke(); }
+}
+
+// ---- Art: the person's pictures, embedded in assets/art.js ---------------------------------
+const IMG = {};
+for (const k in (window.ART || {})) { const im = new Image(); im.onload = () => appleCache.clear(); im.src = window.ART[k]; IMG[k] = im; }
+const ready = im => im && im.complete && im.naturalWidth > 0;
+function pic(k, x, y, w, h) { if (ready(IMG[k])) ctx.drawImage(IMG[k], x, y, w, h); }
+function picC(k, cx, cy, w, h, rot = 0) { if (!ready(IMG[k])) return; ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot); ctx.drawImage(IMG[k], -w / 2, -h / 2, w, h); ctx.restore(); }
+
+// ---- Numbers ------------------------------------------------------------------------------
+const UNITS = ['K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
+for (const a of 'abcdefghijklmnopqrstuvwxyz') for (const b of 'abcdefghijklmnopqrstuvwxyz') UNITS.push(a + b); // loops never end: aa, ab ...
+const fmtX = m => (m < 10 ? String(+m.toFixed(2)) : fmt(m)); // a multiplier: x1.5, x12, x1.2K
+function fmt(n) {
+  n = Math.floor(n + 1e-6);
+  if (n < 1000) return String(n);
+  let i = -1; while (n >= 1000 && i < UNITS.length - 1) { n /= 1000; i++; }
+  return (n < 10 ? n.toFixed(2) : n < 100 ? n.toFixed(1) : Math.floor(n)) + UNITS[i];
+}
+
+// ---- Save, kept on the phone --------------------------------------------------------------
+const SAVE_KEY = 'seras-orchard-public-v1';
+function freshSave() {
+  return { apples: 0, loopApples: 0, totalApples: 0, vitamins: 0, loop: 1,
+    up: { bites: 0, juicy: 0, slow: 0, life: 0, help: 0, bigheart: 0, second: 0, sweet: 0, dose: 0, checkplus: 0 },
+    helpers: { snacklet: 0, carus: 0, cart: 0, crew: 0, team: 0 },
+    appetite: 0, pool: 0, loopRuns: 0, firstRun: true, taps: 0, runs: 0, bestRun: 0, name: '', ctrl: 'arrows', lastSeen: Date.now(), seenLoop: 1,
+    club: false, loopTime: 0, teddyAt: 0, teddyFound: 0 };
+}
+let S = freshSave();
+if (!CHECKED && params.get('reset') !== '1') {
+  try {
+    const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+    if (d) { S = Object.assign(freshSave(), d); S.up = Object.assign(freshSave().up, d.up); S.helpers = Object.assign(freshSave().helpers, d.helpers); }
+  } catch (e) { /* a broken save starts fresh */ }
+}
+// Club mode: the club's link (?club=1) or its code, typed once, turns on tokens and the claim card for good
+const CLUB_CODE = 'SERACLUB'; // placeholder: the club's own code goes here
+if (params.get('club') === '1') S.club = true;
+const isClub = () => S.club;
+function save() {
+  if (CHECKED) return;
+  S.lastSeen = Date.now();
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* private mode */ }
+}
+addEventListener('pagehide', save);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { save(); if (scene === 'run') scene = 'pause'; } });
+
+// ---- Audio and buzz -----------------------------------------------------------------------
+let audio = null, muted = false;
+function startAudio() {
+  if (!audio) {
+    try {
+      const ac = window.GAME_AUDIO || new (window.AudioContext || window.webkitAudioContext)();
+      const out = ac.createGain(); out.gain.value = muted ? 0 : tune.volume; out.connect(ac.destination); audio = { ac, out };
+    } catch (e) { return; }
+  }
+  if (audio.ac.state === 'suspended') audio.ac.resume();
+}
+function setMuted(m) { muted = m; if (audio) audio.out.gain.value = m ? 0 : tune.volume; }
+addEventListener('tune', () => setMuted(muted));
+function tone(freq, dur, type = 'triangle', vol = 0.2, slide = 0, delay = 0) {
+  if (!audio || muted) return;
+  const t = audio.ac.currentTime + delay, o = audio.ac.createOscillator(), g = audio.ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq + slide), t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(audio.out); o.start(t); o.stop(t + dur);
+}
+function crunch(pitch = 1) {
+  if (!audio || muted) return;
+  const ac = audio.ac, n = Math.floor(ac.sampleRate * 0.08), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (fxr() * 2 - 1) * Math.pow(1 - i / n, 2) * (i % 7 < 3 ? 1 : 0.4);
+  const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  src.buffer = buf; f.type = 'bandpass'; f.frequency.value = 2400 * pitch; f.Q.value = 0.9; g.gain.value = 0.8;
+  src.connect(f).connect(g).connect(audio.out); src.start();
+}
+let lastTapSound = 0;
+const sfx = {
+  tap() { const t = clock.now(); if (t - lastTapSound < 0.045) return; lastTapSound = t; tone(620 + fxr() * 320, 0.07, 'triangle', 0.13, 180); },
+  buy() { tone(784, 0.1, 'triangle', 0.18); tone(1175, 0.16, 'triangle', 0.16, 0, 0.07); },
+  no() { tone(220, 0.12, 'square', 0.08, -40); },
+  bite(n) { crunch(1 + n * 0.1); },
+  apple() { [660, 830, 990, 1320].forEach((f, i) => tone(f, 0.12, 'triangle', 0.15, 0, i * 0.06)); },
+  crash() { tone(300, 0.4, 'sawtooth', 0.18, -220); },
+  water() { [880, 740, 988].forEach((f, i) => tone(f, 0.16, 'sine', 0.12, 0, i * 0.1)); },
+  golden() { [988, 1319, 1568, 1976].forEach((f, i) => tone(f, 0.14, 'sine', 0.15, 0, i * 0.05)); },
+  helper() { [523, 659, 784].forEach((f, i) => tone(f, 0.1, 'square', 0.08, 0, i * 0.06)); },
+  ready() { tone(660, 0.1, 'triangle', 0.14); tone(990, 0.18, 'triangle', 0.14, 0, 0.1); },
+  award() { [784, 988, 1175, 1568, 1319, 1568].forEach((f, i) => tone(f, 0.2, 'triangle', 0.15, 0, i * 0.08)); },
+  checkup() { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.25, 'triangle', 0.16, 0, i * 0.1)); },
+};
+let touched = false; // phones allow a buzz only after a real touch
+function buzz(ms) { if (!touched) return; try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* no buzz */ } }
+
+// ---- Input --------------------------------------------------------------------------------
+// Keys by position (event.code). Touch and mouse through pointer events: the tree and the golden
+// apple answer on finger-down (instant), buttons on finger-up over the same button, and in a run a
+// swipe turns Sera the moment the finger has moved swipe_px, chaining turns without lifting.
+const down = new Set(), hit = new Set();
+const pressed = code => hit.has(code);
+addEventListener('keydown', e => {
+  startAudio();
+  if (scene === 'name') { if (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); kbType(e.key, false); } return; }
+  if (!e.repeat) { down.add(e.code); hit.add(e.code); }
+  if (e.code === 'Space' || e.code.startsWith('Arrow') || e.code === 'Tab') e.preventDefault();
+});
+addEventListener('keyup', e => down.delete(e.code));
+addEventListener('blur', () => down.clear());
+let BTN = [];            // buttons drawn this frame: {id, x, y, w, h, fn}
+let pressBtn = null;     // the button a finger went down on
+const swipes = new Map(); // pointerId -> {x, y, last}
+function button(id, x, y, w, h, fn) { BTN.push({ id, x, y, w, h, fn }); }
+function btnAt(x, y) { for (let i = BTN.length - 1; i >= 0; i--) { const b = BTN[i]; if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) return b; } return null; }
+canvas.addEventListener('pointerdown', e => {
+  e.preventDefault(); startAudio(); touched = true;
+  const [x, y] = toLogical(e);
+  if (scene === 'run') {
+    const b = btnAt(x, y); if (b) { pressBtn = b.id; return; }
+    if (S.ctrl === 'arrows') { const d = arrowAt(x, y); if (d) { queueTurn(d); ctrlFx(d); } return; }
+    if (S.ctrl === 'sides') { if (y > 130) { const d = turnFrom(x < W / 2 ? -1 : 1); if (d) { queueTurn(d); ctrlFx(x < W / 2 ? 'ccw' : 'cw'); } } return; }
+    swipes.set(e.pointerId, { x: e.clientX, y: e.clientY, last: null }); return;
+  }
+  if (scenes[scene].down && scenes[scene].down(x, y)) return; // the tree, the golden apple
+  const b = btnAt(x, y); pressBtn = b ? b.id : null;
+});
+canvas.addEventListener('pointermove', e => {
+  if (scene !== 'run') return;
+  const sw = swipes.get(e.pointerId); if (!sw) return;
+  e.preventDefault();
+  const dx = e.clientX - sw.x, dy = e.clientY - sw.y, th = tune.swipe_px;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < th) return;
+  const d = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+  if (d !== sw.last) { queueTurn(d); sw.last = d; }
+  sw.x = e.clientX; sw.y = e.clientY; // measure the next turn from here: one slide can carry several
+});
+function endPointer(e) {
+  startAudio(); // iPhones count finger-up as the gesture that may start sound
+  const [x, y] = toLogical(e);
+  swipes.delete(e.pointerId);
+  const b = btnAt(x, y);
+  if (b && pressBtn === b.id) b.fn();
+  pressBtn = null;
+}
+canvas.addEventListener('pointerup', endPointer);
+canvas.addEventListener('pointercancel', e => { swipes.delete(e.pointerId); pressBtn = null; });
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+document.addEventListener('gesturestart', e => e.preventDefault());
+
+// ---- The economy --------------------------------------------------------------------------
+const mult = () => 1 + S.vitamins * tune.vitamin_bonus;
+// Bigger Bites milestones: tap power doubles at levels first, first*step, first*step^2 ...
+const milestoneAt = k => Math.round(tune.milestone_first * Math.pow(tune.milestone_step, k));
+function milestonesHit(lv = S.up.bites) { let k = 0; while (lv >= milestoneAt(k)) k++; return k; }
+const baseTap = () => (tune.tap_base + S.up.bites * tune.bites_per_level) * Math.pow(tune.milestone_mult, milestonesHit()) * mult();
+const tapValue = () => baseTap() * (T.frenzy > 0 ? tune.frenzy_mult : 1);
+const runMult = () => 1 + S.up.juicy * tune.juicy_per_level;
+// each run in a loop needs more taps than the last; the check-up resets it
+// Second Opinion takes a share off every run's need
+const appetiteNeed = () => {
+  const n = S.firstRun ? tune.appetite_first : Math.round(tune.appetite_taps * Math.pow(tune.appetite_growth, S.loopRuns));
+  return S.up.second > 0 ? Math.max(1, Math.round(n * (1 - S.up.second * tune.second_per_level))) : n;
+};
+// A run multiplies the apples the tree gave since the last run (the pool), never less than a floor.
+const runPool = () => Math.max(S.pool, baseTap() * tune.run_floor_taps);
+const biteValue = () => R.pool * tune.bite_share * runMult();
+const appleValue = n => R.pool * tune.apple_share * runMult() * (n > 2 ? tune.big_apple_mult : 1);
+// goals grow x loop_goal_mult up to the clinic, then x loop_goal_mult_late per loop (loops never end)
+const loopGoal = (l = S.loop) => tune.loop_goal * Math.pow(tune.loop_goal_mult, Math.min(l, CL(0)) - 1) * Math.pow(tune.loop_goal_mult_late, Math.max(0, l - CL(0)));
+const vitaminsNow = () => Math.floor((!inClinic() || tune.vitamin_power === 0.5 ? Math.sqrt(S.loopApples / tune.vitamin_div) : Math.pow(S.loopApples / tune.vitamin_div, tune.vitamin_power)) * (1 + S.up.checkplus * tune.checkplus_per_level)); // Check-up Plus adds a share
+// ---- The clinic (stage 2) and what each snack of a run pays (the balance sim reads these too)
+const CL = k => tune.clinic_from_loop + k;          // clinic content unlocks one loop after another from here
+const inClinic = (l = S.loop) => l >= CL(0);
+const bgKey = () => (inClinic() ? 'clinic-bg' : 'orchard-bg');
+const PATIENTS = ['kid-tee', 'grandpa-djellaba', 'grandma-hijab', 'office-worker', 'mum-abaya', 'dad-workshirt', 'grandpa-balding', 'auntie-skirt', 'kid-shorts', 'big-sister', 'teen-shirt'];
+const snackWord = (k = 2) => (inClinic() ? (k === 1 ? 'patient' : 'patients') : (k === 1 ? 'apple' : 'apples'));
+const jackpotFirst = () => tune.jackpot_at - S.up.sweet;           // Sweet Tooth: the big snack comes sooner
+const isJackpot = i => i === jackpotFirst() || i === 2 * jackpotFirst();
+const foodSize = i => (isJackpot(i) ? tune.big_apple_size : 2);
+const mysteryOn = () => S.loop >= CL(3);                            // the big snack becomes the mystery patient
+const doseMult = i => (S.up.dose > 0 && i % tune.dose_every === 0 ? 1 + S.up.dose * tune.dose_per_level : 1);
+const foodBite = i => biteValue() * doseMult(i);
+const foodBonus = (i, n = foodSize(i)) => appleValue(n) * doseMult(i) * (n > 2 && mysteryOn() ? tune.mystery_mult : 1);
+const heartWait = () => 1 - S.up.bigheart * tune.bigheart_wait_cut; // Big Heart: hearts come sooner
+const frenzyTime = () => tune.frenzy_time + S.up.bigheart * tune.bigheart_frenzy_add;
+const teddyOn = () => S.loop >= CL(2);
+const checkupReady = () => S.loopApples >= loopGoal();
+function gain(v) { S.apples += v; S.loopApples += v; S.totalApples += v; }
+
+const UPGRADES = [
+  { id: 'bites', name: 'Bigger Bites', icon: 'up-bites', loop: 1, cost: () => tune.bites_cost, growth: () => tune.cost_growth, max: () => Infinity,
+    effect: () => { const nx = milestoneAt(milestonesHit()); return S.up.bites + 1 === nx ? `Next level: taps x${tune.milestone_mult}!` : `+${fmt(tune.bites_per_level * Math.pow(tune.milestone_mult, milestonesHit()) * mult())} per tap (x${tune.milestone_mult} at ${nx})`; } },
+  { id: 'juicy', name: 'Juicier Runs', icon: 'up-juicy', loop: 1, cost: () => tune.juicy_cost, growth: () => tune.juicy_growth, max: () => tune.juicy_max_level,
+    effect: () => `Run harvest x${fmtX(runMult())} -> x${fmtX(runMult() + tune.juicy_per_level)}` },
+  { id: 'slow', name: 'Steady Pace', icon: 'up-slow', loop: 2, cost: () => tune.slow_cost, growth: () => 2, max: () => tune.slow_max_level,
+    effect: () => { const pc = lv => Math.round(100 * (1 - speedGain(lv) / tune.speed_per_apple)); return `Speed-up per apple -${pc(S.up.slow)}% -> -${pc(S.up.slow + 1)}%`; } },
+  { id: 'life', name: 'Extra Life', icon: 'up-life', loop: 2, cost: () => tune.life_cost, growth: () => tune.life_growth, max: () => tune.life_max_level,
+    effect: () => `+1 life in every run (${S.up.life} now)` },
+  { id: 'help', name: 'Longer Help', icon: 'snacklet', loop: 3, cost: () => tune.help_cost, growth: () => 2.2, max: () => 5,
+    effect: () => `Every helper bursts +${tune.help_per_level}s longer` },
+];
+const pct = x => Math.round(x * 100);
+const CLINIC_UPS = [
+  { id: 'bigheart', name: 'Big Heart', icon: 'up-bigheart', get loop() { return CL(1); }, cost: () => tune.bigheart_cost, growth: () => tune.clinic_growth, max: () => tune.bigheart_max_level,
+    effect: () => `Hearts ${pct(1 - heartWait())}% -> ${pct(1 - heartWait() + tune.bigheart_wait_cut)}% sooner, frenzy +${tune.bigheart_frenzy_add}s` },
+  { id: 'second', name: 'Second Opinion', icon: 'up-second', get loop() { return CL(2); }, cost: () => tune.second_cost, growth: () => tune.clinic_growth, max: () => tune.second_max_level,
+    effect: () => `Runs need ${pct(S.up.second * tune.second_per_level)}% -> ${pct((S.up.second + 1) * tune.second_per_level)}% fewer taps` },
+  { id: 'sweet', name: 'Sweet Tooth', icon: 'up-sweet', get loop() { return CL(3); }, cost: () => tune.sweet_cost, growth: () => tune.clinic_growth, max: () => tune.sweet_max_level,
+    effect: () => `Big snack at ${jackpotFirst()} & ${2 * jackpotFirst()} -> ${jackpotFirst() - 1} & ${2 * (jackpotFirst() - 1)}` },
+  { id: 'dose', name: 'Double Dose', icon: 'up-dose', get loop() { return CL(4); }, cost: () => tune.dose_cost, growth: () => tune.clinic_growth, max: () => tune.dose_max_level,
+    effect: () => `Every ${tune.dose_every}th snack pays x${fmtX(1 + S.up.dose * tune.dose_per_level)} -> x${fmtX(1 + (S.up.dose + 1) * tune.dose_per_level)}` },
+  { id: 'checkplus', name: 'Check-up Plus', icon: 'up-checkplus', get loop() { return CL(5); }, cost: () => tune.checkplus_cost, growth: () => tune.clinic_growth, max: () => tune.checkplus_max_level,
+    effect: () => `Check-up vitamins +${pct(S.up.checkplus * tune.checkplus_per_level)}% -> +${pct((S.up.checkplus + 1) * tune.checkplus_per_level)}%` },
+];
+const ALL_UPS = [...UPGRADES, ...CLINIC_UPS];
+// things a loop opens that are not in the shop (for the check-up and unlock cards)
+const FEATURES = [
+  { name: 'Blue heart', icon: 'blue-heart', get loop() { return CL(0); } },
+  { name: 'Find the Teddy', icon: 'teddy-peek', get loop() { return CL(2); } },
+  { name: 'Mystery patient', icon: 'mystery', get loop() { return CL(3); } },
+];
+const HELPERS = [
+  { id: 'snacklet', name: 'Snacklet', icon: 'snacklet', loop: 1, cost: () => tune.snacklet_cost, rate: () => tune.snacklet_rate, time: () => tune.snacklet_time },
+  { id: 'carus', name: 'Carus', icon: 'carus-basket', loop: 2, cost: () => tune.carus_cost, rate: () => tune.carus_rate, time: () => tune.carus_time },
+  { id: 'cart', name: 'Apple Cart', icon: 'apple-cart', loop: 3, cost: () => tune.cart_cost, rate: () => tune.cart_rate, time: () => tune.cart_time },
+  { id: 'crew', name: 'Patient Crew', icon: 'crew', get loop() { return CL(0); }, cost: () => tune.crew_cost, rate: b => crewRate(b), time: () => tune.crew_time },
+  { id: 'team', name: 'Team Call', icon: 'team-call', get loop() { return CL(6); }, team: true },
+];
+const newIn = l => [...HELPERS, ...ALL_UPS, ...FEATURES].filter(x => x.loop === l);
+// Patient Crew: nobody shakes while the crow flies in, then one more patient joins every crew_arrive seconds
+function crewArrived(b) { return !b ? tune.crew_size : Math.max(0, Math.min(tune.crew_size, Math.floor((b.t - tune.crew_crow) / tune.crew_arrive) + 1)); }
+function crewRate(b) { return tune.crew_rate * crewArrived(b) / tune.crew_size; }
+// Team Call: every helper that is free right now, at once, for less than their prices together
+const teamList = () => HELPERS.filter(h => !h.team && h.loop <= S.loop && !T.bursts[h.id]);
+const upPrice = u => Math.ceil(u.cost() * Math.pow(u.growth(), S.up[u.id]));
+const helpPrice = h => (h.team ? Math.ceil(teamList().reduce((a, x) => a + helpPrice(x), 0) * (1 - tune.team_discount)) : Math.ceil(h.cost() * Math.pow(tune.cost_growth, S.helpers[h.id])));
+const helpTime = h => h.time() + S.up.help * tune.help_per_level;
+function startBurst(h) {
+  T.bursts[h.id] = { left: helpTime(h), total: helpTime(h), acc: 0, t: 0 };
+  if (h.id === 'crew') T.bursts.crew.who = [0, 1, 2, 3, 4].map(() => PATIENTS[Math.floor(fxr() * PATIENTS.length)]);
+}
+function buyUpgrade(u) {
+  if (u.loop > S.loop || S.up[u.id] >= u.max()) return false;
+  const p = upPrice(u); if (S.apples < p) { sfx.no(); return false; }
+  S.apples -= p; S.up[u.id]++; T.disp = Math.min(T.disp, S.apples);
+  sfx.buy(); buzz(15); T.flash[u.id] = 0.35; events.push({ type: 'buy', id: u.id, level: S.up[u.id] });
+  return true;
+}
+function buyHelper(h) {
+  if (h.loop > S.loop || (h.team ? !teamList().length : T.bursts[h.id])) return false;
+  const p = helpPrice(h); if (S.apples < p) { sfx.no(); return false; }
+  S.apples -= p; S.helpers[h.id]++; T.disp = Math.min(T.disp, S.apples);
+  if (h.team) for (const x of teamList()) { S.helpers[x.id]++; startBurst(x); } else startBurst(h);
+  sfx.helper(); buzz(20); T.flash[h.id] = 0.35; events.push({ type: 'helper', id: h.id });
+  return true;
+}
+
+// ---- Orchard state (not saved) --------------------------------------------------------------
+let T;
+function resetOrchardFx() {
+  T = { t: 0, disp: S.apples, parts: [], pops: [], fly: [], shake: 0, squash: 0, bursts: {}, flash: {}, tab: 'up',
+    golden: null, goldenIn: tune.golden_first, frenzy: 0, basketWobble: 0, readyPinged: false, toast: null, checkupPinged: false,
+    teddy: null, stetho: null, wave: 0, clubMsg: 0 };
+}
+const BASKET = [70, 70];
+const TREE = { x: 152, y: 196, w: 416, h: 468 };
+function tapTree(x, y, auto = false) {
+  const v = tapValue(); gain(v); S.pool += v; S.taps++;
+  if (S.appetite < appetiteNeed()) {
+    S.appetite++;
+    if (S.appetite >= appetiteNeed() && !T.readyPinged) { T.readyPinged = true; sfx.ready(); buzz(30); }
+  }
+  T.shake = 0.09; T.squash = 0.12;
+  if (!auto || fxr() < 0.5) T.fly.push({ sx: x, sy: y, x, y, t: 0, dur: 0.45 + fxr() * 0.2, k: fxr() });
+  if (!auto || fxr() < 0.35) T.pops.push({ x: x + (fxr() - 0.5) * 30, y: y - 20, s: '+' + fmt(v), life: 0.7, c: T.frenzy > 0 ? C.goldDark : C.ink, size: T.frenzy > 0 ? 34 : 28 });
+  if (!auto) { sfx.tap(); for (let i = 0; i < 4; i++) leaf(x, y); }
+  events.push({ type: 'tap', auto });
+}
+function leaf(x, y) {
+  const a = fxr() * Math.PI * 2, v = 120 + fxr() * 160;
+  T.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, life: 0.5 + fxr() * 0.3, r: 4 + fxr() * 4, c: fxr() < 0.6 ? C.green : C.pink, rot: fxr() * 6 });
+}
+function canopyPoint() { // somewhere in the tree's leaves
+  const a = fxr() * Math.PI * 2, r = Math.sqrt(fxr());
+  return [TREE.x + TREE.w / 2 + Math.cos(a) * r * 170, TREE.y + 190 + Math.sin(a) * r * 130];
+}
+
+// ---- The run (the snake) ----------------------------------------------------------------------
+const CELL = 56;
+const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+const KEYMAP = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
+const angleOf = d => Math.atan2(DIRS[d][1], DIRS[d][0]);
+let R = null;
+function startRun() {
+  const cols = tune.run_cols, rows = tune.run_rows;
+  const bx = (W - cols * CELL) / 2, by = 150;
+  const hc = Math.floor(cols / 2) - 1, hr = rows - 5;
+  const body = []; for (let i = 0; i < tune.start_length; i++) body.push([hc, hr + i]);
+  R = { cols, rows, bx, by, body, prev: body.map(p => p.slice()), dir: 'up', queue: [], grow: 0, moveT: 0,
+    ready: tune.ready_time, headAngle: angleOf('up'), chomp: 0, apples: 0, bites: 0, harvest: 0, lives: S.up.life,
+    dead: 0, cause: '', parts: [], pops: [], rings: [], shake: 0, tier: null, revive: 0, t: 0, banner: null,
+    apple: { x: hc, y: hr - 7, n: 2, eaten: [false, false, false, false], born: 0, food: pickFood(2) } };
+  R.pool = runPool(); S.pool = 0; if (!S.firstRun) S.loopRuns++;
+  S.appetite = 0; S.firstRun = false; T.readyPinged = false; S.runs++;
+  swipes.clear(); scene = 'run'; sfx.ready(); events.push({ type: 'run' });
+}
+// Steady Pace lowers how much faster Sera gets per apple; the start speed never changes
+const speedGain = (lv = S.up.slow) => Math.max(0, tune.speed_per_apple - lv * tune.slow_per_level);
+const runSpeed = () => Math.min(tune.max_speed, tune.start_speed + speedGain() * R.apples);
+const rcx = c => R.bx + (c + 0.5) * CELL, rcy = r => R.by + (r + 0.5) * CELL;
+function queueTurn(d) {
+  if (!R || R.dead) return;
+  const last = R.queue.length ? R.queue[R.queue.length - 1] : R.dir;
+  const [lx, ly] = DIRS[last], [nx, ny] = DIRS[d];
+  if (d === last || (lx === -nx && ly === -ny) || R.queue.length >= 2) return;
+  R.queue.push(d);
+}
+// ---- Touch control modes: swipe, arrows (two thumb pads), sides (tap left/right half to turn)
+const CTRL = ['arrows', 'sides', 'swipe'], CTRL_NAME = { arrows: 'Arrows', sides: 'Tap sides', swipe: 'Swipe' };
+const ROT = ['up', 'right', 'down', 'left'];
+function turnFrom(s) { if (!R || R.dead) return null; const last = R.queue.length ? R.queue[R.queue.length - 1] : R.dir; return ROT[(ROT.indexOf(last) + s + 4) % 4]; }
+// pad centres: left/right for the left thumb, up/down for the right thumb (bottom corners)
+const PADS = { left: [95, 1150], right: [255, 1150], up: [625, 990], down: [625, 1150] };
+function arrowAt(x, y) { // generous zones: the whole bottom-left / bottom-right area
+  if (y < 860) return null;
+  if (x < W / 2) return x < 175 ? 'left' : 'right';
+  return y < 1070 ? 'up' : 'down';
+}
+function ctrlFx(k) { if (R) { R.ctrlFx = k; R.ctrlFxT = 0.15; } buzz(8); }
+let ARROW_IMG = null; // drawn once, then only blitted each frame
+function arrowSprite() {
+  if (ARROW_IMG) return ARROW_IMG;
+  const c = document.createElement('canvas'); c.width = c.height = 140; const g = c.getContext('2d');
+  g.fillStyle = '#fffaf0'; g.strokeStyle = '#4a3428'; g.lineWidth = 5;
+  g.beginPath(); g.arc(70, 70, 64, 0, Math.PI * 2); g.fill(); g.stroke();
+  g.fillStyle = '#4a3428'; g.beginPath(); g.moveTo(70, 32); g.lineTo(106, 84); g.lineTo(34, 84); g.closePath(); g.fill();
+  return ARROW_IMG = c;
+}
+function drawControls() {
+  if (S.ctrl === 'arrows') {
+    const img = arrowSprite();
+    for (const d in PADS) {
+      const [cx, cy] = PADS[d], on = R.ctrlFx === d && R.ctrlFxT > 0;
+      ctx.save(); ctx.globalAlpha = on ? 0.8 : 0.32; ctx.translate(cx, cy); ctx.rotate(angleOf(d) + Math.PI / 2);
+      const s = on ? 0.92 : 1; ctx.drawImage(img, -70 * s, -70 * s, 140 * s, 140 * s); ctx.restore();
+    }
+  } else if (S.ctrl === 'sides') {
+    for (const k of ['ccw', 'cw']) {
+      const on = R.ctrlFx === k && R.ctrlFxT > 0;
+      if (on) { ctx.fillStyle = 'rgba(222,139,181,0.18)'; ctx.fillRect(k === 'ccw' ? 0 : W / 2, 130, W / 2, H - 130); }
+      ctx.save(); ctx.globalAlpha = on ? 0.85 : 0.4; ctx.strokeStyle = C.ink; ctx.lineWidth = 11; ctx.lineCap = 'round';
+      const cx = k === 'ccw' ? 90 : W - 90, cy = 1180, dir = k === 'ccw' ? -1 : 1;
+      ctx.fillStyle = '#fffaf0'; ctx.beginPath(); ctx.arc(cx, cy, 62, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 5; ctx.stroke(); ctx.lineWidth = 11;
+      ctx.beginPath(); ctx.arc(cx, cy, 34, -Math.PI / 2 - dir * 0.3, Math.PI * (dir > 0 ? 1 : 0), dir < 0); ctx.stroke();
+      ctx.translate(cx + dir * 34 * Math.sin(0.3), cy - 34 * Math.cos(0.3)); ctx.fillStyle = C.ink;
+      ctx.beginPath(); ctx.moveTo(dir * 16, 0); ctx.lineTo(-dir * 6, -14); ctx.lineTo(-dir * 6, 14); ctx.closePath(); ctx.fill(); ctx.restore();
+    }
+  }
+}
+// what Sera eats: apples in the orchard, patients in the clinic, the mystery patient as the big one (looks only: fxr)
+function pickFood(n) { if (!inClinic()) return 'apple'; if (n > 2 && mysteryOn()) return 'mystery'; return 'patient-' + PATIENTS[Math.floor(fxr() * PATIENTS.length)]; }
+function occupied(x, y) { return R.body.some(p => p[0] === x && p[1] === y); }
+function spawnApple(n = 2) {
+  const spots = [], [hx, hy] = R.body[0];
+  for (let y = 0; y <= R.rows - n; y++) for (let x = 0; x <= R.cols - n; x++) {
+    let free = true;
+    for (let j = 0; j < n && free; j++) for (let i = 0; i < n && free; i++) if (occupied(x + i, y + j)) free = false;
+    if (!free) continue;
+    if (Math.abs(hx - x - (n - 1) / 2) + Math.abs(hy - y - (n - 1) / 2) < n + 1) continue;
+    spots.push([x, y]);
+  }
+  if (R.apples <= tune.no_corner_until) { // early apples never in a corner (near two walls at once)
+    const m = tune.corner_margin;
+    const away = spots.filter(([x, y]) => !((x < m || x + n > R.cols - m) && (y < m || y + n > R.rows - m)));
+    if (away.length) spots.splice(0, spots.length, ...away);
+  }
+  if (!spots.length) return n > 2 ? spawnApple(2) : false;
+  const [x, y] = spots[Math.floor(rng() * spots.length)];
+  R.apple = { x, y, n, eaten: new Array(n * n).fill(false), born: R.t, food: pickFood(n) };
+  if (n > 2) runPop(R.bx + (x + n / 2) * CELL, R.by + y * CELL - 10, R.apple.food === 'mystery' ? 'A mystery patient!' : `A big ${snackWord(1)}!`, C.redDark, 30);
+  return true;
+}
+function runPop(x, y, s, c, size = 28) { R.pops.push({ x, y, s, c, size, life: 0.9 }); }
+function runBurst(x, y, n, colors, spd = 220) {
+  for (let i = 0; i < n; i++) {
+    const a = fxr() * Math.PI * 2, v = spd * (0.4 + fxr() * 0.8);
+    R.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, life: 0.5 + fxr() * 0.4, r: 3 + fxr() * 4, c: colors[Math.floor(fxr() * colors.length)], rot: fxr() * 6 });
+  }
+}
+function moveSnake() {
+  while (R.queue.length) {
+    const d = R.queue.shift(), [ox, oy] = DIRS[R.dir], [nx, ny] = DIRS[d];
+    if (d !== R.dir && !(ox === -nx && oy === -ny)) { R.dir = d; break; }
+  }
+  const [dx, dy] = DIRS[R.dir], [hx, hy] = R.body[0], nx = hx + dx, ny = hy + dy;
+  if (nx < 0 || ny < 0 || nx >= R.cols || ny >= R.rows) return crash('the garden wall');
+  const tailMoves = R.grow === 0;
+  if (R.body.some((p, i) => p[0] === nx && p[1] === ny && !(tailMoves && i === R.body.length - 1))) return crash('her own tail');
+  R.prev = R.body.map(p => p.slice());
+  R.body.unshift([nx, ny]);
+  if (R.grow > 0) R.grow--; else R.body.pop();
+  const a = R.apple, an = a.n, qx = nx - a.x, qy = ny - a.y;
+  if (qx >= 0 && qx < an && qy >= 0 && qy < an && !a.eaten[qy * an + qx]) {
+    a.eaten[qy * an + qx] = true; R.bites++;
+    const n = a.eaten.filter(Boolean).length;
+    const v = foodBite(R.apples + 1);
+    R.harvest += v; R.grow += 1; R.chomp = 0.2;
+    runBurst(rcx(nx), rcy(ny), 12, [C.red, C.redDark, C.flesh, C.fleshEdge], 200);
+    runPop(rcx(nx), rcy(ny) - 26, '+' + fmt(v), C.ink);
+    sfx.bite(n); buzz(8); events.push({ type: 'bite', n });
+    if (n === an * an) {
+      R.apples++;
+      const bonus = foodBonus(R.apples, an), dose = doseMult(R.apples) > 1;
+      R.harvest += bonus;
+      const ax = R.bx + (a.x + an / 2) * CELL, ay = R.by + (a.y + an / 2) * CELL;
+      runBurst(ax, ay, an > 2 ? 50 : 26, [C.red, C.flesh, C.pink, C.green, C.gold], an > 2 ? 400 : 300);
+      R.rings.push({ x: ax, y: ay, life: 0.6 });
+      const mys = a.food === 'mystery';
+      runPop(ax, ay - 50, (mys ? 'Mystery patient! +' : dose ? 'Double Dose! +' : 'Yum! +') + fmt(bonus), mys ? C.goldDark : C.pinkDark, an > 2 ? 40 : 32);
+      if (mys) R.reveal = { food: 'patient-' + PATIENTS[Math.floor(fxr() * PATIENTS.length)], x: ax, y: ay, life: 1.3 };
+      sfx.apple(); events.push({ type: 'apple', apples: R.apples });
+      if (isClub() && R.apples === tune.award_silver_at) { R.tier = 'silver'; R.banner = { s: 'Silver token earned!', life: 2.2, c: '#8a9bb0' }; sfx.award(); }
+      if (isClub() && R.apples === tune.award_gold_at) { R.tier = 'gold'; R.banner = { s: 'Gold token earned!', life: 2.2, c: C.goldDark }; sfx.award(); }
+      if (!spawnApple(foodSize(R.apples + 1))) endRun();
+    }
+  }
+}
+function crash(cause) {
+  R.dead = 0.0001; R.cause = cause; R.shake = 0.3; sfx.crash(); buzz(60);
+  const [hx, hy] = R.body[0]; runBurst(rcx(hx), rcy(hy), 16, [C.green, C.pink, C.cream], 240);
+  events.push({ type: 'crash', cause });
+}
+function revive() {
+  const [hx, hy] = R.body[0];
+  const blocked = (x, y) => x < 0 || y < 0 || x >= R.cols || y >= R.rows || R.body.slice(0, -1).some(p => p[0] === x && p[1] === y);
+  let bestDir = null, bestRun = 0;
+  for (const d in DIRS) { let n = 0, x = hx, y = hy; while (true) { x += DIRS[d][0]; y += DIRS[d][1]; if (blocked(x, y)) break; n++; } if (n > bestRun) { bestRun = n; bestDir = d; } }
+  if (!bestDir) { endRun(); return; }
+  R.dir = bestDir; R.headAngle = angleOf(bestDir); R.queue = []; R.dead = 0; R.moveT = 0;
+  R.prev = R.body.map(p => p.slice()); R.ready = tune.revive_safe;
+  runPop(rcx(hx), rcy(hy) - 30, 'Back on track!', C.greenDark, 28);
+}
+function endRun() {
+  S.bestRun = Math.max(S.bestRun, R.apples); T.claimShown = false;
+  gain(R.harvest); // banked now: closing the app on the harvest card loses nothing
+  scene = R.tier && isClub() ? 'claim' : 'harvest'; T.overT = 0; // the claim card is club mode only
+  if (R.tier) sfx.award();
+  save(); events.push({ type: 'runEnd', apples: R.apples, harvest: R.harvest });
+}
+function collectHarvest() { // the harvest was banked at endRun; this is the fly-in
+  T.disp = Math.max(0, S.apples - R.harvest);
+  for (let i = 0; i < Math.min(40, 8 + R.apples * 3); i++) T.fly.push({ sx: W / 2 + (fxr() - 0.5) * 200, sy: 640 + (fxr() - 0.5) * 120, x: 0, y: 0, t: -fxr() * 0.5, dur: 0.6 + fxr() * 0.3, k: fxr() });
+  T.pops.push({ x: W / 2, y: 600, s: '+' + fmt(R.harvest), life: 1.4, c: C.pinkDark, size: 52 });
+  sfx.apple(); buzz(25); scene = 'play'; save();
+}
+
+// ---- Run drawing --------------------------------------------------------------------------
+const appleCache = new Map();
+const AP = 2.9;
+function appleCanvas(eaten, food = 'apple') {
+  const key = food + ':' + eaten.map(Number).join('');
+  if (appleCache.has(key)) return appleCache.get(key);
+  const n = Math.round(Math.sqrt(eaten.length)), Rz = 2, cs = CELL * Rz;
+  const size = Math.round(AP * (n / 2) * cs), oc = document.createElement('canvas');
+  oc.width = oc.height = size; const g = oc.getContext('2d');
+  const im = IMG[food] || IMG.apple, f = food === 'apple' ? 1 : tune.patient_scale;
+  if (ready(im)) g.drawImage(im, size * (1 - f) / 2, size * (1 - f) / 2, size * f, size * f);
+  else { g.fillStyle = C.red; g.beginPath(); g.arc(size / 2, size / 2, size * 0.33, 0, 7); g.fill(); }
+  const c0 = size / 2, c1 = size / 2 + size * 0.02, ox = c0 - n / 2 * cs, oy = c1 - n / 2 * cs, far = size * 2;
+  const at = (i, j) => i >= 0 && j >= 0 && i < n && j < n && eaten[j * n + i];
+  const bitePath = grow => {
+    const p = new Path2D(), ins = cs * 0.087 - grow, r = cs * 0.145 + grow, ov = cs * 0.06;
+    const teethV = (x, ya, yb) => { for (let k = 0; k <= 4; k++) { const yy = ya + (yb - ya) * k / 4; p.moveTo(x + r, yy); p.arc(x, yy, r, 0, Math.PI * 2); } };
+    const teethH = (y, xa, xb) => { for (let k = 0; k <= 4; k++) { const xx = xa + (xb - xa) * k / 4; p.moveTo(xx + r, y); p.arc(xx, y, r, 0, Math.PI * 2); } };
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      if (!eaten[j * n + i]) continue;
+      const L = ox + i * cs, Rr = L + cs, Tp = oy + j * cs, B = Tp + cs;
+      const x0 = i === 0 ? -far : at(i - 1, j) ? L - ov : L + ins, x1 = i === n - 1 ? far : at(i + 1, j) ? Rr + ov : Rr - ins;
+      const y0 = j === 0 ? -far : at(i, j - 1) ? Tp - ov : Tp + ins, y1 = j === n - 1 ? far : at(i, j + 1) ? B + ov : B - ins;
+      p.rect(x0, y0, x1 - x0, y1 - y0);
+      const ya = j === 0 ? Tp - cs * 0.3 : Tp, yb = j === n - 1 ? B + cs * 0.3 : B, xa = i === 0 ? L - cs * 0.3 : L, xb = i === n - 1 ? Rr + cs * 0.3 : Rr;
+      if (i > 0 && !at(i - 1, j)) teethV(x0, ya, yb);
+      if (i < n - 1 && !at(i + 1, j)) teethV(x1, ya, yb);
+      if (j > 0 && !at(i, j - 1)) teethH(y0, xa, xb);
+      if (j < n - 1 && !at(i, j + 1)) teethH(y1, xa, xb);
+    }
+    return p;
+  };
+  if (eaten.some(Boolean)) {
+    g.save(); g.globalCompositeOperation = 'source-atop';
+    g.fillStyle = C.fleshEdge; g.fill(bitePath(cs * 0.1)); g.fillStyle = C.flesh; g.fill(bitePath(cs * 0.064)); g.restore();
+    g.save(); g.globalCompositeOperation = 'destination-out'; g.fill(bitePath(0)); g.restore();
+  }
+  appleCache.set(key, oc); return oc;
+}
+function drawAppleAt(x, y, eaten, scale = 1, food = 'apple') {
+  const k = Math.sqrt(eaten.length) / 2, s = AP * CELL * scale * k;
+  ctx.fillStyle = 'rgba(90,53,39,0.16)';
+  ctx.beginPath(); ctx.ellipse(x, y + CELL * 0.95 * scale * k, CELL * 0.85 * scale * k, CELL * 0.22 * scale * k, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.drawImage(appleCanvas(eaten, food), x - s / 2, y - s / 2 - CELL * 0.12 * scale * k, s, s);
+}
+const HEAD = { sx: 38, sy: 286, sw: 226, sh: 192, cx: 128, cy: 97, h: 178 };
+function snakePoints() {
+  const sp = runSpeed(), f = R.dead || R.ready > 0 || R.revive > 0 ? 1 : Math.min(1, R.moveT * sp + ALPHA * STEP * sp);
+  return R.body.map((c, i) => { const p = R.prev[i] || R.prev[R.prev.length - 1]; return [rcx(p[0] + (c[0] - p[0]) * f), rcy(p[1] + (c[1] - p[1]) * f)]; });
+}
+function drawSera(pts, headAngle, chomp = 0, flash = false) {
+  if (pts.length < 2) return;
+  const n = pts.length, wMax = CELL * 0.7;
+  const widthAt = i => { const t = i / (n - 1); return t < 0.55 ? wMax : wMax * (1 - (t - 0.55) / 0.45 * 0.55); };
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; if (flash) ctx.globalAlpha = 0.45;
+  ctx.strokeStyle = 'rgba(90,53,39,0.16)';
+  for (let i = n - 1; i > 0; i--) { ctx.lineWidth = widthAt(i); ctx.beginPath(); ctx.moveTo(pts[i][0] + 3, pts[i][1] + 5); ctx.lineTo(pts[i - 1][0] + 3, pts[i - 1][1] + 5); ctx.stroke(); }
+  const [tx, ty] = pts[n - 1], [ux, uy] = pts[n - 2];
+  let ta = Math.atan2(ty - uy, tx - ux); if (tx === ux && ty === uy) ta = Math.atan2(pts[0][1] - ty, pts[0][0] - tx) + Math.PI;
+  ctx.save(); ctx.translate(tx, ty); ctx.rotate(ta); ctx.lineWidth = 2.5; ctx.strokeStyle = C.ink;
+  const rw = widthAt(n - 1);
+  [[rw * 0.25, rw * 0.62], [rw * 0.75, rw * 0.5], [rw * 1.15, rw * 0.38], [rw * 1.45, rw * 0.24]].forEach(([x, r]) => { ctx.fillStyle = C.cream; ctx.beginPath(); ctx.ellipse(x, 0, r * 0.62, r, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); });
+  ctx.restore();
+  ctx.strokeStyle = C.ink; for (let i = n - 1; i > 0; i--) { ctx.lineWidth = widthAt(i) + 6; ctx.beginPath(); ctx.moveTo(...pts[i]); ctx.lineTo(...pts[i - 1]); ctx.stroke(); }
+  ctx.strokeStyle = C.green; for (let i = n - 1; i > 0; i--) { ctx.lineWidth = widthAt(i); ctx.beginPath(); ctx.moveTo(...pts[i]); ctx.lineTo(...pts[i - 1]); ctx.stroke(); }
+  ctx.strokeStyle = C.greenLight; for (let i = n - 1; i > 0; i--) { ctx.lineWidth = widthAt(i) * 0.28; ctx.beginPath(); ctx.moveTo(...pts[i]); ctx.lineTo(...pts[i - 1]); ctx.stroke(); }
+  ctx.fillStyle = C.greenDark; for (let i = 2; i < n - 1; i += 2) { const [x, y] = pts[i]; ctx.beginPath(); ctx.arc(x, y, widthAt(i) * 0.09, 0, Math.PI * 2); ctx.fill(); }
+  const [hx, hy] = pts[0], bulge = 1 + (chomp > 0 ? Math.sin((chomp / 0.2) * Math.PI) * 0.16 : 0);
+  ctx.translate(hx, hy); ctx.rotate(headAngle + Math.PI);
+  const k = (CELL * 1.5 / HEAD.h) * bulge;
+  if (ready(IMG['sera-top'])) ctx.drawImage(IMG['sera-top'], HEAD.sx, HEAD.sy, HEAD.sw, HEAD.sh, -HEAD.cx * k, -HEAD.cy * k, HEAD.sw * k, HEAD.sh * k);
+  ctx.restore();
+}
+function heart(x, y, r) {
+  ctx.save(); ctx.translate(x, y); ctx.beginPath(); ctx.moveTo(0, r * 0.95);
+  ctx.bezierCurveTo(-r * 1.6, -r * 0.1, -r * 0.9, -r * 1.35, 0, -r * 0.45);
+  ctx.bezierCurveTo(r * 0.9, -r * 1.35, r * 1.6, -r * 0.1, 0, r * 0.95); ctx.closePath();
+  ctx.fillStyle = C.red; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = C.ink; ctx.stroke();
+  ctx.fillStyle = C.paper; ctx.fillRect(-r * 0.12, -r * 0.5, r * 0.24, r * 0.8); ctx.fillRect(-r * 0.4, -r * 0.22, r * 0.8, r * 0.24);
+  ctx.restore();
+}
+function drawRun() {
+  BTN = [];
+  pic(bgKey(), 0, 0, W, H);
+  ctx.fillStyle = 'rgba(243,233,210,0.55)'; ctx.fillRect(0, 0, W, H);
+  ctx.save();
+  if (R.shake > 0) { const m = R.shake * 20; ctx.translate(Math.sin(R.t * 90) * m, Math.cos(R.t * 77) * m * 0.6); }
+  const bw = R.cols * CELL, bh = R.rows * CELL;
+  panel(R.bx - 12, R.by - 12, bw + 24, bh + 24, 22, '#cfe0b1', C.ink, 4);
+  ctx.save(); roundRect(R.bx, R.by, bw, bh, 10); ctx.clip();
+  for (let y = 0; y < R.rows; y++) for (let x = 0; x < R.cols; x++) { ctx.fillStyle = (x + y) % 2 ? '#e6efd2' : '#f8f2de'; ctx.fillRect(R.bx + x * CELL, R.by + y * CELL, CELL, CELL); }
+  ctx.restore();
+  // apple
+  const a = R.apple, an = a.n, ax = R.bx + (a.x + an / 2) * CELL, ay = R.by + (a.y + an / 2) * CELL;
+  const age = R.t - a.born, popIn = Math.min(1, age / 0.25);
+  const sc = popIn < 1 ? 0.4 + 0.6 * Math.sin(popIn * Math.PI / 2) * 1.08 : 1 + Math.sin(R.t * (an > 2 ? 5 : 3)) * (an > 2 ? 0.03 : 0.015);
+  const dm = doseMult(R.apples + 1);
+  if (an > 2 || dm > 1) { ctx.save(); ctx.globalAlpha = 0.35 + Math.sin(R.t * 4) * 0.15; ctx.fillStyle = an > 2 ? C.gold : C.pink; ctx.beginPath(); ctx.arc(ax, ay, CELL * an * 0.62, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+  drawAppleAt(ax, ay, a.eaten, sc, a.food);
+  if (dm > 1) text('x' + fmtX(dm), ax + CELL * an * 0.5, ay - CELL * an * 0.55, 30, C.pinkDark, 'center', 'bold', C.paper);
+  if (R.reveal) { const rv = R.reveal, k = Math.min(1, (1.3 - rv.life) / 0.25); ctx.save(); ctx.globalAlpha = Math.min(1, rv.life / 0.4); picC(rv.food, rv.x, rv.y - (1.3 - rv.life) * 60, 150 * k, 150 * k); ctx.restore(); }
+  drawSera(snakePoints(), R.headAngle, R.chomp, R.dead > 0 && Math.floor(R.dead * 12) % 2 === 0);
+  for (const r of R.rings) { const t = 1 - r.life / 0.6; ctx.strokeStyle = `rgba(222,139,181,${1 - t})`; ctx.lineWidth = 6 * (1 - t) + 1; ctx.beginPath(); ctx.arc(r.x, r.y, 20 + t * 90, 0, Math.PI * 2); ctx.stroke(); }
+  drawShards(R.parts);
+  for (const p of R.pops) { ctx.save(); ctx.globalAlpha = Math.min(1, p.life / 0.4); text(p.s, p.x, p.y, p.size, p.c, 'center', 'bold', C.paper); ctx.restore(); }
+  ctx.restore();
+  // HUD
+  panel(16, 14, W - 32, 112, 24, C.paper);
+  pic('basket', 28, 22, 96, 96);
+  text('HARVEST', 136, 46, 18, C.pinkDark, 'left');
+  fitText('+' + fmt(R.harvest), 136, 86, 46, 300, C.ink, 'left');
+  picC(inClinic() ? 'patient-kid-tee' : 'apple', 470, 70, 56, 56); text('x' + R.apples, 500, 72, 34, C.ink, 'left');
+  for (let i = 0; i < R.lives; i++) heart(470 + i * 34, 112, 11);
+  // pause button
+  panel(W - 98, 30, 70, 70, 18, C.cream);
+  ctx.fillStyle = C.ink; ctx.fillRect(W - 74, 48, 8, 34); ctx.fillRect(W - 60, 48, 8, 34);
+  button('pause', W - 110, 18, 94, 94, () => { scene = 'pause'; });
+  // bottom hint
+  const hy = R.by + bh + 40;
+  if (R.t < 4) text({ swipe: 'Swipe anywhere to steer', arrows: 'Tap the arrows', sides: 'Tap left or right to turn' }[S.ctrl], W / 2, S.ctrl === 'swipe' ? hy + 10 : 770, 26, C.ink, 'center', 'bold', C.paper);
+  if (R.t < 4 && S.runs <= 3) text('Change controls in pause (top right)', W / 2, S.ctrl === 'swipe' ? hy + 44 : 735, 22, C.pinkDark, 'center', 'bold', C.paper);
+  if (!R.dead && R.revive <= 0) drawControls();
+  if (R.ready > 0 && !R.dead && R.revive <= 0) text('Go!', W / 2, R.by + bh / 2, 96, C.pink, 'center', 'bold', C.ink);
+  if (R.banner) { ctx.save(); ctx.globalAlpha = Math.min(1, R.banner.life / 0.4); panel(90, 220, W - 180, 80, 24, C.paper, R.banner.c, 5); text(R.banner.s, W / 2, 260, 34, R.banner.c, 'center', 'bold', C.ink); ctx.restore(); }
+  if (R.revive > 0) {
+    ctx.fillStyle = 'rgba(243,233,210,0.75)'; ctx.fillRect(0, 0, W, H);
+    panel(80, 330, W - 160, 560, 30, C.paper);
+    if (ready(IMG['carus-water'])) { const h = 360, w = h * 1740 / 1820; ctx.drawImage(IMG['carus-water'], 60, 60, 1740, 1820, W / 2 - w / 2, 360, w, h); }
+    text('Carus to the rescue!', W / 2, 770, 40, C.pink, 'center', 'bold', C.ink);
+    text('Extra life used', W / 2, 830, 26, C.ink);
+  }
+}
+function drawShards(list) {
+  for (const p of list) {
+    ctx.save(); ctx.globalAlpha = Math.min(1, p.life / 0.3); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+    ctx.fillStyle = p.c; ctx.strokeStyle = C.ink; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(-p.r, -p.r * 0.6); ctx.lineTo(p.r, -p.r * 0.8); ctx.lineTo(p.r * 0.6, p.r); ctx.lineTo(-p.r * 0.8, p.r * 0.7); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+}
+function updateShards(list, dt) {
+  for (const p of list) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 600 * dt; p.vx *= 0.98; p.rot += dt * 8; }
+  return list.filter(p => p.life > 0);
+}
+
+// ---- Orchard drawing ----------------------------------------------------------------------
+// the clinic's left window (the teddy), where it hides, and where the crow leaves the stethoscope
+const TEDDY_WIN = [80, 330], TEDDY_SPOTS = [[600, 440], [668, 520], [44, 470], [688, 335]], STETHO_AT = [430, 330];
+function heartPos(g) { // the heart flies from the teddy's window to where it lands
+  if (!(g.fly > 0)) return [g.x, g.y];
+  const p = 1 - g.fly / tune.teddy_throw;
+  return [TEDDY_WIN[0] + (g.x - TEDDY_WIN[0]) * p, TEDDY_WIN[1] + (g.y - TEDDY_WIN[1]) * p - Math.sin(p * Math.PI) * 70];
+}
+function drawCrew(b) {
+  const t = b.t, cr = tune.crew_crow;
+  if (t < cr + 0.8) { // the crow brings the stethoscope, leaves it in the tree, and flies off
+    let x, y;
+    if (t < cr) { const p = t / cr; x = -120 + p * (STETHO_AT[0] + 120); y = 190 + p * (STETHO_AT[1] - 250) - Math.sin(p * Math.PI) * 40; }
+    else { const p = (t - cr) / 0.8; x = STETHO_AT[0] + p * 420; y = STETHO_AT[1] - 60 - p * 260; }
+    if (t < cr) picC('stethoscope', x + 30, y + 55, 80, 80, Math.sin(T.t * 8) * 0.2);
+    picC('crow', x, y + Math.sin(T.t * 18) * 5, 130, 130);
+  }
+  if (t >= cr) picC('stethoscope', STETHO_AT[0] + Math.sin(T.t * 30) * 3, STETHO_AT[1], 80, 80, 0.3);
+  const n = crewArrived(b); // patients come one by one and shake the trunk
+  for (let k = 0; k < n; k++) {
+    const age = t - cr - k * tune.crew_arrive, slide = Math.max(0, 1 - age / 0.3);
+    picC('back-' + b.who[k], 230 + k * 65 + Math.sin(T.t * 30 + k * 2) * 4, 600 + slide * 160, 120, 120, Math.sin(T.t * 25 + k) * 0.05);
+  }
+}
+function crewDone() { // the stethoscope falls out of the tree: a bonus shower
+  const v = tune.crew_bonus_taps * baseTap(); gain(v); S.pool += v;
+  T.stetho = { y: STETHO_AT[1], vy: -250, life: 1.4 };
+  T.pops.push({ x: STETHO_AT[0], y: STETHO_AT[1] - 40, s: 'Got it! +' + fmt(v), life: 1.6, c: C.pinkDark, size: 40 });
+  for (let i = 0; i < 12; i++) T.fly.push({ sx: STETHO_AT[0] + (fxr() - 0.5) * 160, sy: 560, x: 0, y: 0, t: -fxr() * 0.4, dur: 0.6 + fxr() * 0.3, k: fxr() });
+  sfx.golden(); events.push({ type: 'crewDone' });
+}
+function findTeddy() { // a free burst of every helper
+  S.teddyFound = S.loop; const [x, y] = T.teddy.spot; T.teddy = null;
+  for (const h of HELPERS) if (!h.team && h.loop <= S.loop) startBurst(h);
+  T.pops.push({ x: Math.min(W - 200, Math.max(200, x)), y: y - 60, s: 'Teddy found! Everyone helps!', life: 2, c: C.pinkDark, size: 32 });
+  sfx.award(); buzz(40); events.push({ type: 'teddy' });
+}
+function drawOrchard() {
+  BTN = [];
+  pic(bgKey(), 0, 0, W, H);
+  if (!ready(IMG[bgKey()])) clear('#cfe0b1');
+  if (T.wave > 0) picC('teddy-wave', TEDDY_WIN[0], TEDDY_WIN[1], 124, 124, Math.sin(T.t * 10) * 0.04);
+  if (T.teddy) { const td = T.teddy, rise = Math.min(1, td.age / 0.3); ctx.save(); ctx.globalAlpha = Math.min(1, td.life / 0.4); picC('teddy-peek', td.spot[0], td.spot[1] + (1 - rise) * 30 + Math.sin(T.t * 4) * 3, 110, 110); ctx.restore(); }
+  // tree (shaken pose and a squash on each tap)
+  const sq = T.squash > 0 ? Math.sin(T.squash / 0.12 * Math.PI) * 0.04 : 0;
+  ctx.save(); ctx.translate(TREE.x + TREE.w / 2, TREE.y + TREE.h); ctx.scale(1 + sq, 1 - sq);
+  pic(T.shake > 0 ? 'tree-shake' : 'tree', -TREE.w / 2, -TREE.h, TREE.w, TREE.h); ctx.restore();
+  // helpers at work
+  const bs = T.bursts;
+  if (bs.cart) { const p = 1 - bs.cart.left / bs.cart.total, x = -120 + p * (W + 240); picC('apple-cart', x, 640 + Math.abs(Math.sin(T.t * 14)) * -6, 170, 170); }
+  if (bs.carus) picC('carus-basket', 600, 560 - Math.abs(Math.sin(T.t * 9)) * 18, 190, 190, Math.sin(T.t * 9) * 0.06);
+  if (bs.snacklet) { const a = T.t * 5; picC('snacklet-spin', 360 + Math.cos(a) * 200, 400 + Math.sin(a) * 150, 140, 140); }
+  if (bs.crew) drawCrew(bs.crew);
+  if (T.stetho) picC('stethoscope', STETHO_AT[0], T.stetho.y, 80, 80, T.stetho.y * 0.02);
+  // Sera at the tree's foot, cheering on the first taps
+  picC('sera-face', 112, 612, 120, 120, Math.sin(T.t * 2) * 0.05);
+  if (S.taps < 6 && scene === 'play') { panel(30, 500, 230, 60, 20, C.paper); text('Tap the tree!', 145, 530, 26, C.ink); }
+  // golden apple
+  if (T.golden) { const g = T.golden, a = Math.min(1, g.life / 0.6), [gx, gy0] = heartPos(g), gy = gy0 + (g.fly > 0 ? 0 : Math.sin(T.t * 5) * 8);
+    ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = g.heart ? 'rgba(140,190,240,0.4)' : 'rgba(243,198,77,0.35)'; ctx.beginPath(); ctx.arc(gx, gy, 64 + Math.sin(T.t * 8) * 6, 0, Math.PI * 2); ctx.fill();
+    picC(g.heart ? 'blue-heart' : 'golden-apple', gx, gy, g.heart ? 116 : 104, g.heart ? 116 : 104, Math.sin(T.t * 3) * 0.15); ctx.restore(); }
+  // leaves, pops
+  drawShards(T.parts);
+  // HUD: basket and apples
+  const wob = T.basketWobble > 0 ? Math.sin(T.basketWobble * 40) * 0.08 * T.basketWobble / 0.3 : 0;
+  panel(16, 14, W - 32, 124, 24, C.paper);
+  picC('basket', 72, 76, 104, 104, wob);
+  fitText(fmt(T.disp), 136, 64, 58, 330, C.ink, 'left');
+  text(`+${fmt(tapValue())} per tap${T.frenzy > 0 ? (inClinic() ? '  CARE FRENZY!' : '  FRENZY!') : ''}`, 138, 110, 22, T.frenzy > 0 ? C.goldDark : C.soft, 'left');
+  if (S.vitamins > 0) { panel(520, 34, 172, 84, 20, '#fde9f2', C.ink, 2.5, false); picC('vitamin', 560, 76, 64, 64, -0.3); text('x' + fmtX(mult()), 640, 66, 30, C.pinkDark); text(fmt(S.vitamins) + ' vit.', 640, 98, 17, C.soft); }
+  // loop progress bar, or the check-up button
+  const goal = loopGoal(), p = Math.min(1, S.loopApples / goal), rdy = checkupReady();
+  const by = 148;
+  panel(16, by, W - 32, 52, 18, rdy ? '#fde9f2' : C.paper, rdy ? C.pinkDark : C.ink, rdy ? 4 : 3);
+  ctx.save(); roundRect(20, by + 4, (W - 40) * p, 44, 15); ctx.fillStyle = rdy ? `rgba(222,139,181,${0.55 + Math.sin(T.t * 6) * 0.25})` : 'rgba(157,181,127,0.6)'; ctx.fill(); ctx.restore();
+  const label = rdy ? `Loop ${S.loop} done!  Tap for Carus's check-up (+${fmt(vitaminsNow())} vitamin${vitaminsNow() === 1 ? '' : 's'})` : `Loop ${S.loop}  ·  Check-up at ${fmt(goal)}  (${Math.floor(p * 100)}%)`;
+  fitText(label, W / 2, by + 27, 22, W - 70, C.ink);
+  if (rdy) button('checkup', 16, by, W - 32, 52, () => { scene = 'checkup'; });
+  // Snack Run button with the appetite meter
+  const need = appetiteNeed(), full = S.appetite >= need, ry = 676;
+  const pulse = full ? 1 + Math.sin(T.t * 7) * 0.025 : 1;
+  ctx.save(); ctx.translate(W / 2, ry + 55); ctx.scale(pulse, pulse);
+  panel(-300, -55, 600, 110, 30, full ? C.gold : C.paper, C.ink, 4);
+  if (!full) { ctx.save(); roundRect(-296, -51, 592 * S.appetite / need, 102, 27); ctx.fillStyle = 'rgba(222,139,181,0.55)'; ctx.fill(); ctx.restore(); }
+  picC('sera-face', -230, 0, 84, 84, full ? Math.sin(T.t * 10) * 0.12 : 0);
+  text(full ? 'SNACK RUN!' : 'Snack Run', 30, full ? -4 : -14, full ? 46 : 36, full ? C.paper : C.ink, 'center', 'bold', full ? C.ink : null);
+  if (!full) text(`Tap ${need - S.appetite} more to get Sera hungry`, 30, 26, 20, C.soft, 'center', 'normal');
+  else text('Swipe to steer · big harvest', 30, 34, 18, C.ink, 'center', 'bold');
+  ctx.restore();
+  button('run', 60, ry, 600, 110, () => { if (S.appetite >= appetiteNeed()) startRun(); else { sfx.no(); T.toast = { s: 'Tap the tree to fill her appetite', life: 1.4 }; } });
+  drawShop();
+  // flying apples and pops on top
+  for (const f of T.fly) { if (f.t < 0) continue; picC('apple', f.x, f.y, 34, 34, f.t * 8); }
+  for (const p of T.pops) { ctx.save(); ctx.globalAlpha = Math.min(1, p.life / 0.4); text(p.s, p.x, p.y, p.size, p.c, 'center', 'bold', C.paper); ctx.restore(); }
+  if (T.toast) { ctx.save(); ctx.globalAlpha = Math.min(1, T.toast.life / 0.3); panel(110, 590, W - 220, 64, 20, C.paper); fitText(T.toast.s, W / 2, 622, 24, W - 250, C.ink); ctx.restore(); }
+  // mute
+  text(muted ? 'sound off' : '', W - 24, H - 10, 14, C.soft, 'right', 'normal');
+}
+// the shop's tabs: Upgrades and Helpers, and from the clinic on, Clinic for its upgrades
+const shopTabs = () => (S.loop >= CL(0) ? [['up', 'Upgrades'], ['clinic', 'Clinic'], ['help', 'Helpers']] : [['up', 'Upgrades'], ['help', 'Helpers']]);
+const tabRows = id => (id === 'up' ? UPGRADES : id === 'clinic' ? CLINIC_UPS : HELPERS);
+function drawShop() {
+  const top = 800;
+  panel(12, top, W - 24, H - top - 12, 26, 'rgba(255,250,240,0.96)');
+  // tabs
+  const tabs = shopTabs(), tw = tabs.length === 3 ? 216 : 328;
+  if (!tabs.some(t => t[0] === T.tab)) T.tab = 'up';
+  tabs.forEach(([id, name], i) => {
+    const x = 28 + i * (tw + 8), on = T.tab === id;
+    panel(x, top + 12, tw, 56, 18, on ? C.green : C.cream, C.ink, 3, false);
+    text(name, x + tw / 2, top + 40, 26, on ? C.paper : C.ink, 'center', 'bold', on ? C.ink : null);
+    const any = id === 'help' ? HELPERS.some(h => h.loop <= S.loop && !(h.team ? !teamList().length : T.bursts[h.id]) && S.apples >= helpPrice(h)) : tabRows(id).some(u => u.loop <= S.loop && S.up[u.id] < u.max() && S.apples >= upPrice(u));
+    if (any && !on) { ctx.fillStyle = C.red; ctx.beginPath(); ctx.arc(x + tw - 16, top + 20, 11, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.stroke(); }
+    button('tab-' + id, x, top + 8, tw, 64, () => { T.tab = id; sfx.tap(); });
+  });
+  const rows = tabRows(T.tab), rh = 74;
+  let y = top + 80, idx = 0;
+  for (const it of rows) {
+    if (it.loop > S.loop + 1) continue;
+    idx++;
+    const locked = it.loop > S.loop, isUp = T.tab !== 'help';
+    const lvl = isUp ? S.up[it.id] : S.helpers[it.id], maxed = isUp && lvl >= it.max();
+    const price = isUp ? upPrice(it) : helpPrice(it), burst = !isUp && (it.team ? (teamList().length ? null : { team: true }) : T.bursts[it.id]);
+    const can = !locked && !maxed && !burst && S.apples >= price;
+    const fl = T.flash[it.id] > 0 ? T.flash[it.id] / 0.35 : 0;
+    panel(24, y, W - 48, rh - 8, 18, fl > 0 ? `rgba(243,198,77,${0.3 + fl * 0.5})` : locked ? '#ece6d8' : C.paper, locked ? C.grey : C.ink, 2.5, false);
+    ctx.save(); if (locked) ctx.globalAlpha = 0.4; picC(it.icon, 64, y + 35, 60, 60); ctx.restore();
+    if (locked) {
+      text(it.name, 104, y + 22, 24, C.soft, 'left');
+      text(`Unlocks after check-up ${it.loop - 1}`, 104, y + 50, 18, C.soft, 'left', 'normal');
+    } else {
+      text(it.name + (isUp && lvl > 0 ? `  Lv ${lvl}` : ''), 104, y + 22, 24, C.ink, 'left');
+      const eff = isUp ? (maxed ? 'Maxed!' : it.effect()) : burst ? (burst.team ? 'Everyone is busy' : `Working... ${burst.left.toFixed(1)}s`)
+        : it.team ? `Every free helper at once, -${pct(tune.team_discount)}%` : it.id === 'crew' ? `Up to ${tune.crew_rate}/s for ${helpTime(it)}s, then a bonus` : `Auto-taps ${it.rate()}/s for ${helpTime(it)}s`;
+      fitText(eff, 104, y + 50, 18, 360, burst ? C.pinkDark : C.soft, 'left', 'normal');
+      if (burst && !burst.team) { ctx.fillStyle = 'rgba(222,139,181,0.6)'; roundRect(104, y + 60, 360 * burst.left / burst.total, 6, 3); ctx.fill(); }
+    }
+    // price button
+    const bx = W - 220, bw = 184;
+    if (!locked && !maxed) {
+      const pr = can ? 1 : Math.min(1, S.apples / price);
+      const glow = can ? 1 + Math.sin(T.t * 6 + idx) * 0.03 : 1;
+      ctx.save(); ctx.translate(bx + bw / 2, y + 35); ctx.scale(glow, glow);
+      panel(-bw / 2, -27, bw, 54, 16, can ? C.green : C.cream, C.ink, 3, false);
+      if (!can && !burst) { ctx.save(); roundRect(-bw / 2 + 3, -24, (bw - 6) * pr, 48, 13); ctx.fillStyle = 'rgba(157,181,127,0.45)'; ctx.fill(); ctx.restore(); }
+      picC('apple', -bw / 2 + 28, 0, 34, 34);
+      fitText(burst ? 'busy' : fmt(price), 14, 1, 28, bw - 64, can ? C.paper : C.ink, 'center', 'bold', can ? C.ink : null);
+      ctx.restore();
+      button('buy-' + it.id, 24, y, W - 48, rh - 8, () => { isUp ? buyUpgrade(it) : buyHelper(it); });
+    }
+    y += rh;
+  }
+}
+
+// ---- Cards ------------------------------------------------------------------------------
+function dim(a = 0.7) { ctx.fillStyle = `rgba(243,233,210,${a})`; ctx.fillRect(0, 0, W, H); }
+function bigButton(id, label, x, y, w, h, fill, fn) {
+  panel(x, y, w, h, 26, fill); text(label, x + w / 2, y + h / 2, 34, C.paper, 'center', 'bold', C.ink); button(id, x, y, w, h, fn);
+}
+function drawTitle() {
+  BTN = [];
+  pic(bgKey(), 0, 0, W, H);
+  pic('tree', 192, 330, 336, 378);
+  picC('snacklet', 200, 690, 170, 170, Math.sin(T.t * 2) * 0.05);
+  picC('carus-basket', 540, 680, 190, 190, Math.sin(T.t * 2 + 1) * 0.05);
+  panel(50, 120, W - 100, 170, 34, C.paper);
+  text(TITLE, W / 2, 190, 70, C.green, 'center', 'bold', C.ink);
+  text('Tap · Snack · Grow', W / 2, 252, 26, C.pinkDark);
+  const blink = 0.75 + Math.sin(T.t * 5) * 0.25;
+  ctx.save(); ctx.globalAlpha = blink; text('Tap to start', W / 2, 900, 54, C.pink, 'center', 'bold', C.ink); ctx.restore();
+  if (S.totalApples > 0) text(`Welcome back${S.name ? ', ' + S.name : ''}!  Loop ${S.loop}`, W / 2, 970, 26, C.ink, 'center', 'bold', C.paper);
+  text('Swipe in runs · tap everything else', W / 2, 1246, 20, C.ink, 'center', 'normal', C.paper);
+  button('start', 0, 0, W, H, startGame);
+  // club members turn on tokens with the club's code (registered after start, so it does not start the game)
+  if (isClub()) text(T.clubMsg > 0 ? 'Club mode on! Tokens are back' : 'Club mode  ♥', W / 2, 1186, 24, C.pinkDark, 'center', 'bold', C.paper);
+  else { panel(210, 1160, W - 420, 52, 20, C.cream, C.ink, 2.5, false); text('Club member? Tap here', W / 2, 1186, 22, C.ink); button('club', 210, 1160, W - 420, 52, () => openKeyboard('code')); }
+  // thanks to the artist: a tappable credit that opens her Instagram
+  panel(130, 1048, W - 260, 92, 28, C.paper, C.pink, 4);
+  text('Sera & Carus original concept art by', W / 2, 1076, 20, C.soft, 'center', 'normal');
+  text('@rine._.ishere  ♥', W / 2, 1112, 30, C.pinkDark, 'center', 'bold');
+  button('artist', 130, 1048, W - 260, 92, () => window.open('https://www.instagram.com/rine._.ishere/', '_blank', 'noopener'));
+}
+function drawHarvest() {
+  BTN = []; drawRun(); BTN = []; dim(0.8);
+  panel(60, 260, W - 120, 700, 34, C.paper);
+  text(R.cause ? `Sera bumped ${R.cause}` : 'Sera is full!', W / 2, 320, 28, C.soft);
+  text('Harvest!', W / 2, 390, 64, C.pink, 'center', 'bold', C.ink);
+  picC('basket', W / 2, 540, 220, 220, Math.sin(T.t * 3) * 0.05);
+  fitText('+' + fmt(R.harvest), W / 2, 700, 72, W - 180, C.green, 'center', 'bold', C.ink);
+  text(`${R.apples} ${snackWord(R.apples)} · ${R.bites} bites · best ${S.bestRun}`, W / 2, 770, 24, C.soft, 'center', 'normal');
+  bigButton('collect', 'Collect', 150, 830, W - 300, 100, C.green, collectHarvest);
+}
+function drawClaim() {
+  BTN = []; drawRun(); BTN = []; dim(0.85);
+  const gold = R.tier === 'gold', col = gold ? C.goldDark : '#8a9bb0', light = gold ? '#fff4d6' : '#eef2f7';
+  panel(40, 110, W - 80, 1060, 34, light, col, 6);
+  text('You earned a club token!', W / 2, 170, 34, C.ink);
+  ctx.save(); ctx.translate(W / 2, 360); ctx.rotate(T.t * 0.4); ctx.fillStyle = col; ctx.globalAlpha = 0.18;
+  for (let i = 0; i < 12; i++) { ctx.rotate(Math.PI / 6); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-22, -180); ctx.lineTo(22, -180); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+  picC(gold ? 'token-gold' : 'token-silver', W / 2, 360, 300 + Math.sin(T.t * 3) * 6, 300 + Math.sin(T.t * 3) * 6);
+  text(gold ? 'Gold Tier Gamer' : 'Silver Tier Gamer', W / 2, 545, 30, col, 'center', 'bold', C.ink);
+  text(gold ? 'Doctor Chaser' : 'Apple Snacker', W / 2, 600, 56, C.paper, 'center', 'bold', C.ink);
+  drawQR(`${S.name || 'Player'} | ${R.apples} apples | pizza`, W / 2 - 130, 650, 260);
+  text(S.name || 'Player', W / 2, 935, 26, C.ink);
+  text('Show this screen to a club member', W / 2, 985, 26, C.ink);
+  text('to claim your token.', W / 2, 1020, 26, C.ink);
+  bigButton('claim-ok', 'Continue', 170, 1060, W - 340, 86, C.green, () => { scene = 'harvest'; });
+}
+function drawCheckup() {
+  BTN = []; drawOrchard(); BTN = []; dim(0.82);
+  panel(36, 120, W - 72, 1040, 34, C.paper);
+  text("Carus's check-up", W / 2, 180, 46, C.pink, 'center', 'bold', C.ink);
+  if (ready(IMG.checkup)) { ctx.save(); roundRect(60, 225, W - 120, 350, 18); ctx.clip(); ctx.drawImage(IMG.checkup, 60, 225, W - 120, 350); ctx.restore(); ctx.lineWidth = 3; ctx.strokeStyle = C.ink; roundRect(60, 225, W - 120, 350, 18); ctx.stroke(); }
+  const v = vitaminsNow(), m2 = 1 + (S.vitamins + v) * tune.vitamin_bonus;
+  picC('vitamin', 150, 660, 100, 100, -0.3);
+  fitText(`+${fmt(v)} vitamin${v === 1 ? '' : 's'}`, 220, 645, 44, W - 300, C.pinkDark, 'left', 'bold', C.ink);
+  text(`Everything x${fmtX(mult())} -> x${fmtX(m2)}`, 220, 690, 26, C.ink, 'left');
+  text('Starts over: apples, upgrades, helpers', W / 2, 770, 24, C.soft, 'center', 'normal');
+  const nxt = S.loop + 1, news = newIn(nxt);
+  if (news.length) { text(nxt === CL(0) ? `Loop ${nxt}: the clinic opens!` : `New in loop ${nxt}:`, W / 2, 830, 26, C.ink); news.forEach((x, i) => { const cx = W / 2 + (i - (news.length - 1) / 2) * 150; picC(x.icon, cx, 900, 76, 76); fitText(x.name, cx, 952, 20, 140, C.ink); }); }
+  else { text(`Loop ${nxt}: a bigger goal,`, W / 2, 850, 28, C.ink); text('so more vitamins at its check-up', W / 2, 890, 28, C.ink); }
+  bigButton('do-checkup', 'Check-up!', 70, 1010, 330, 110, C.pink, doCheckup);
+  panel(420, 1010, 230, 110, 26, C.cream); text('Not yet', 535, 1065, 30, C.ink); button('not-yet', 420, 1010, 230, 110, () => { scene = 'play'; });
+}
+function doCheckup() {
+  const v = vitaminsNow();
+  S.vitamins += v; S.loop++;
+  S.apples = 0; S.loopApples = 0; S.up = freshSave().up; S.helpers = freshSave().helpers; S.appetite = tune.appetite_taps; S.pool = 0; S.loopRuns = 0;
+  S.loopTime = 0; S.teddyAt = 0;
+  T.bursts = {}; T.disp = 0; T.frenzy = 0; T.readyPinged = true; T.teddy = null; T.golden = null;
+  sfx.checkup(); buzz(60); events.push({ type: 'checkup', loop: S.loop, vitamins: S.vitamins });
+  scene = 'unlock'; T.overT = 0; save();
+}
+function drawUnlock() {
+  BTN = []; drawOrchard(); BTN = []; dim(0.85);
+  panel(50, 220, W - 100, 820, 34, C.paper);
+  const news = newIn(S.loop), done = !news.length;
+  text(S.loop === CL(0) ? 'The clinic opens!' : `Loop ${S.loop}!`, W / 2, 300, 60, C.pink, 'center', 'bold', C.ink);
+  picC('vitamin', W / 2, 440, 150, 150, Math.sin(T.t * 3) * 0.2);
+  text(`Everything x${fmtX(mult())}`, W / 2, 560, 40, C.pinkDark, 'center', 'bold', C.ink);
+  if (done) {
+    picC('snacklet-spin', W / 2, 700, 170, 170);
+    text('A bigger goal this loop,', W / 2, 820, 28, C.ink);
+    text('and more vitamins at its end!', W / 2, 858, 28, C.ink);
+  } else {
+    text('New:', W / 2, 640, 30, C.ink);
+    news.forEach((x, i) => { const cx = W / 2 + (i - (news.length - 1) / 2) * 190; picC(x.icon, cx, 740, 120, 120, Math.sin(T.t * 3 + i) * 0.08); fitText(x.name, cx, 830, 24, 180, C.ink); });
+  }
+  bigButton('unlock-ok', "Let's grow!", 160, 920, W - 320, 96, C.green, () => { scene = 'play'; });
+}
+function drawAway() {
+  BTN = []; drawOrchard(); BTN = []; dim(0.8);
+  panel(70, 330, W - 140, 600, 34, C.paper);
+  text('While you were away', W / 2, 400, 40, C.ink);
+  if (inClinic()) { picC('teddy-basket', W / 2, 560, 250, 250); text('Teddy kept these for you', W / 2, 715, 28, C.soft, 'center', 'normal'); }
+  else { picC('tree-shake', W / 2, 560, 230, 260); text('the tree dropped', W / 2, 715, 28, C.soft, 'center', 'normal'); }
+  fitText('+' + fmt(T.awayGift), W / 2, 775, 64, W - 200, C.green, 'center', 'bold', C.ink);
+  bigButton('away-ok', 'Collect', 180, 820, W - 360, 90, C.green, () => {
+    gain(T.awayGift); for (let i = 0; i < 20; i++) T.fly.push({ sx: W / 2 + (fxr() - 0.5) * 200, sy: 600, x: 0, y: 0, t: -fxr() * 0.4, dur: 0.6 + fxr() * 0.3, k: fxr() });
+    sfx.apple(); scene = 'play';
+  });
+}
+
+// ---- Player name and the club code: an on-screen keyboard (no browser dialogs), and the claim QR ----
+let K = null; // {mode: 'name' | 'code', text, msg, shake, keys, flash}
+const KB_ROWS = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
+function openKeyboard(mode) { K = { mode, text: '', msg: '', shake: 0, keys: [], flash: null, flashT: 0 }; scene = 'name'; hit.clear(); down.clear(); sfx.tap(); }
+function kbType(k, onScreen) {
+  if (k === 'Enter') return kbDone();
+  if (k === 'Escape') return kbCancel();
+  if (k === 'Backspace') { K.text = K.text.slice(0, -1); K.msg = ''; return; }
+  if (k.length !== 1 || K.text.length >= (K.mode === 'name' ? 16 : 12)) return;
+  if (k === ' ' && (!K.text || K.text.endsWith(' '))) return;
+  // on-screen keys capitalise each word of a name; a real keyboard types what it types
+  if (onScreen) k = K.mode === 'code' || !K.text || K.text.endsWith(' ') ? k.toUpperCase() : k.toLowerCase();
+  K.text += k; K.msg = '';
+}
+function kbDone() {
+  if (K.mode === 'name') { S.name = K.text.trim() || 'Player'; save(); events.push({ type: 'name', name: S.name }); enterOrchard(); return; }
+  if (K.text.trim().toUpperCase() === CLUB_CODE) { S.club = true; save(); sfx.award(); T.clubMsg = 3; scene = 'title'; events.push({ type: 'club' }); }
+  else { K.msg = 'That code is not right'; K.shake = 0.4; sfx.no(); buzz(30); }
+}
+function kbCancel() { if (K.mode === 'name') { S.name = 'Player'; save(); enterOrchard(); } else scene = 'title'; }
+function drawName() {
+  BTN = []; pic(bgKey(), 0, 0, W, H); dim(0.55);
+  const code = K.mode === 'code';
+  panel(40, 120, W - 80, 380, 34, C.paper);
+  text(code ? 'Club code' : "What's your name?", W / 2, 190, 46, C.pink, 'center', 'bold', C.ink);
+  text(code ? 'Type the code from the club' : isClub() ? 'It goes on your club token' : 'So Sera knows who feeds her', W / 2, 246, 24, C.soft, 'center', 'normal');
+  const sx = K.shake > 0 ? Math.sin(K.shake * 60) * 10 : 0;
+  panel(80 + sx, 290, W - 160, 100, 22, '#ffffff', C.ink, 3, false);
+  fitText(K.text + (Math.floor(T.t * 2) % 2 ? '|' : ' '), W / 2 + sx, 341, 48, W - 200, K.text ? C.ink : C.grey);
+  if (K.msg) text(K.msg, W / 2, 444, 26, C.red);
+  K.keys = [];
+  const kw = 62, kh = 84, gap = 7, top = 560;
+  KB_ROWS.forEach((row, r) => { let x = (W - (row.length * kw + (row.length - 1) * gap)) / 2; for (const ch of row) { K.keys.push({ k: ch, label: ch, x, y: top + r * (kh + gap), w: kw, h: kh }); x += kw + gap; } });
+  const by = top + 3 * (kh + gap);
+  K.keys.push({ k: 'Backspace', label: 'Delete', x: 40, y: by, w: 170, h: kh }, { k: ' ', label: 'space', x: 220, y: by, w: 270, h: kh }, { k: 'Enter', label: 'OK', x: 500, y: by, w: 180, h: kh });
+  for (const key of K.keys) {
+    const on = K.flash === key.k && K.flashT > 0, ok = key.k === 'Enter';
+    panel(key.x, key.y + (on ? 3 : 0), key.w, key.h, 14, on ? C.pink : ok ? C.green : C.cream, C.ink, 3, !on);
+    text(key.label, key.x + key.w / 2, key.y + key.h / 2 + (on ? 3 : 0), key.label.length > 1 ? 28 : 34, ok ? C.paper : C.ink, 'center', 'bold', ok ? C.ink : null);
+  }
+  const cy = by + kh + 40;
+  panel(W / 2 - 120, cy, 240, 70, 22, C.paper); text(code ? 'Back' : 'Skip', W / 2, cy + 35, 28, C.soft);
+  button('kb-cancel', W / 2 - 120, cy, 240, 70, kbCancel);
+}
+// A small QR encoder: byte mode, error correction L, versions 1 to 5 (up to 106 bytes), mask 0.
+function qrMatrix(textIn) {
+  const bytes = Array.from(new TextEncoder().encode(textIn)).slice(0, 106);
+  const DATA = [19, 34, 55, 80, 108], ECC = [7, 10, 15, 20, 26];
+  let v = 1; while (4 + 8 + bytes.length * 8 > DATA[v - 1] * 8) v++;
+  const nd = DATA[v - 1], ne = ECC[v - 1], size = 17 + 4 * v;
+  const bits = []; const put = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+  put(4, 4); put(bytes.length, 8); bytes.forEach(b => put(b, 8));
+  put(0, Math.min(4, nd * 8 - bits.length)); while (bits.length % 8) bits.push(0);
+  const data = []; for (let i = 0; i < bits.length; i += 8) data.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+  for (let pad = 0xEC; data.length < nd; pad ^= 0xEC ^ 0x11) data.push(pad);
+  const mul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z; };
+  const div = new Array(ne - 1).fill(0); div.push(1); let root = 1;
+  for (let i = 0; i < ne; i++) { for (let j = 0; j < div.length; j++) { div[j] = mul(div[j], root); if (j + 1 < div.length) div[j] ^= div[j + 1]; } root = mul(root, 2); }
+  const rem = div.map(() => 0);
+  for (const b of data) { const f = b ^ rem.shift(); rem.push(0); div.forEach((c, i) => { rem[i] ^= mul(c, f); }); }
+  const all = data.concat(rem);
+  const m = [], fn = []; for (let y = 0; y < size; y++) { m.push(new Array(size).fill(false)); fn.push(new Array(size).fill(false)); }
+  const set = (x, y, d) => { m[y][x] = d; fn[y][x] = true; };
+  for (let i = 0; i < size; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  for (const [fx, fy] of [[3, 3], [size - 4, 3], [3, size - 4]]) for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+    const x = fx + dx, y = fy + dy, d = Math.max(Math.abs(dx), Math.abs(dy));
+    if (x >= 0 && y >= 0 && x < size && y < size) set(x, y, d !== 2 && d !== 4);
+  }
+  if (v > 1) for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(size - 7 + dx, size - 7 + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+  let r = 1 << 3; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+  const fb = ((1 << 3) << 10 | r) ^ 0x5412, bit = i => ((fb >>> i) & 1) === 1;
+  for (let i = 0; i <= 5; i++) set(8, i, bit(i));
+  set(8, 7, bit(6)); set(8, 8, bit(7)); set(7, 8, bit(8));
+  for (let i = 9; i < 15; i++) set(14 - i, 8, bit(i));
+  for (let i = 0; i < 8; i++) set(size - 1 - i, 8, bit(i));
+  for (let i = 8; i < 15; i++) set(8, size - 15 + i, bit(i));
+  set(8, size - 8, true);
+  let k = 0;
+  for (let right = size - 1; right >= 1; right -= 2) {
+    if (right === 6) right = 5;
+    for (let vert = 0; vert < size; vert++) for (let j = 0; j < 2; j++) {
+      const x = right - j, y = ((right + 1) & 2) === 0 ? size - 1 - vert : vert;
+      if (fn[y][x]) continue;
+      const d = k < all.length * 8 ? ((all[k >>> 3] >>> (7 - (k & 7))) & 1) === 1 : false; k++;
+      m[y][x] = d !== ((x + y) % 2 === 0);
+    }
+  }
+  return m;
+}
+const qrCache = {};
+function drawQR(textIn, x, y, s) {
+  const m = qrCache[textIn] || (qrCache[textIn] = qrMatrix(textIn)), n = m.length, q = s / (n + 8);
+  ctx.fillStyle = '#ffffff'; roundRect(x, y, s, s, 12); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = C.ink; ctx.stroke();
+  ctx.fillStyle = '#000000';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (m[r][c]) ctx.fillRect(x + (c + 4) * q, y + (r + 4) * q, q + 0.3, q + 0.3);
+}
+
+// ---- Scenes -----------------------------------------------------------------------------
+let scene;
+function startGame() { // asks a new player's name first, on the on-screen keyboard
+  if (!S.name) { if (CHECKED) S.name = 'Tester'; else { openKeyboard('name'); return; } }
+  enterOrchard();
+}
+function enterOrchard() {
+  hit.clear();
+  const away = Math.min(tune.away_cap, (Date.now() - S.lastSeen) / 1000);
+  T.awayGift = !CHECKED && S.totalApples > 0 && away >= tune.away_min ? Math.floor(away * tune.away_rate * baseTap()) : 0;
+  scene = T.awayGift > 0 ? 'away' : 'play';
+  sfx.ready();
+}
+function orchardUpdate(dt) {
+  T.t += dt; T.shake = Math.max(0, T.shake - dt); T.squash = Math.max(0, T.squash - dt);
+  T.basketWobble = Math.max(0, T.basketWobble - dt); T.frenzy = Math.max(0, T.frenzy - dt);
+  for (const k in T.flash) T.flash[k] = Math.max(0, T.flash[k] - dt);
+  if (T.disp > S.apples) T.disp = S.apples;
+  T.disp += (S.apples - T.disp) * Math.min(1, dt * 10); if (Math.abs(S.apples - T.disp) < 0.5) T.disp = S.apples;
+  // helper bursts auto-tap
+  for (const h of HELPERS) {
+    const b = T.bursts[h.id]; if (!b) continue;
+    b.left -= dt; b.t += dt; b.acc += h.rate(b) * dt;
+    while (b.acc >= 1) { b.acc -= 1; const [x, y] = canopyPoint(); tapTree(x, y, true); }
+    if (b.left <= 0) { delete T.bursts[h.id]; if (h.id === 'crew') crewDone(); }
+  }
+  S.loopTime += dt; T.wave = Math.max(0, T.wave - dt);
+  if (T.stetho) { const st = T.stetho; st.vy += 1400 * dt; st.y += st.vy * dt; if (st.y > 640) { st.y = 640; st.vy *= -0.4; } st.life -= dt; if (st.life <= 0) T.stetho = null; }
+  // Find the Teddy: it hides once a loop until found (when: rng, it is gameplay; where: fxr, it is looks)
+  if (teddyOn() && S.teddyFound !== S.loop) {
+    if (!S.teddyAt) S.teddyAt = tune.teddy_after_min + rng() * (tune.teddy_after_max - tune.teddy_after_min);
+    if (T.teddy) { T.teddy.age += dt; T.teddy.life -= dt; if (T.teddy.life <= 0) { T.teddy = null; S.teddyAt = S.loopTime + tune.teddy_retry; } }
+    else if (scene === 'play' && S.loopTime >= S.teddyAt) T.teddy = { spot: TEDDY_SPOTS[Math.floor(fxr() * TEDDY_SPOTS.length)], life: tune.teddy_stay, age: 0 };
+  }
+  // golden apple
+  // in the clinic it is the blue heart, thrown by the teddy from its window (Big Heart: sooner)
+  if (T.golden) { if (T.golden.fly > 0) T.golden.fly -= dt; else T.golden.life -= dt; if (T.golden.life <= 0) T.golden = null; }
+  else if (scene === 'play') { T.goldenIn -= dt; if (T.goldenIn <= 0) {
+    T.golden = { x: 110 + rng() * (W - 220), y: 250 + rng() * 330, life: tune.golden_stay };
+    T.goldenIn = (tune.golden_every_min + rng() * (tune.golden_every_max - tune.golden_every_min)) * heartWait(); sfx.golden();
+    if (inClinic()) { T.golden.heart = true; T.golden.fly = tune.teddy_throw; T.wave = tune.teddy_throw + 0.8; }
+  } }
+  // fliers and pops
+  for (const f of T.fly) {
+    f.t += dt; if (f.t < 0) continue;
+    const p = Math.min(1, f.t / f.dur), e = 1 - Math.pow(1 - p, 2), ctrlY = Math.min(f.sy, BASKET[1]) - 120 - f.k * 80;
+    f.x = (1 - e) * (1 - e) * f.sx + 2 * (1 - e) * e * ((f.sx + BASKET[0]) / 2) + e * e * BASKET[0];
+    f.y = (1 - e) * (1 - e) * f.sy + 2 * (1 - e) * e * ctrlY + e * e * BASKET[1];
+    if (p >= 1) { f.done = true; T.basketWobble = 0.3; }
+  }
+  T.fly = T.fly.filter(f => !f.done).slice(-80);
+  for (const p of T.pops) { p.life -= dt; p.y -= 50 * dt; }
+  T.pops = T.pops.filter(p => p.life > 0).slice(-30);
+  T.parts = updateShards(T.parts, dt).slice(-80);
+  if (T.toast) { T.toast.life -= dt; if (T.toast.life <= 0) T.toast = null; }
+}
+let saveTimer = 0;
+const scenes = {
+  title: {
+    update(dt) { T.t += dt; T.clubMsg = Math.max(0, T.clubMsg - dt); if (pressed('Space') || pressed('Enter')) startGame(); },
+    draw: drawTitle,
+  },
+  name: {
+    down(x, y) { // keys answer on finger-down, like the tree
+      const key = K.keys.find(k => x >= k.x && x <= k.x + k.w && y >= k.y && y <= k.y + k.h); if (!key) return false;
+      K.flash = key.k; K.flashT = 0.12; sfx.tap(); buzz(8); kbType(key.k, true); return true;
+    },
+    update(dt) { T.t += dt; K.shake = Math.max(0, K.shake - dt); K.flashT = Math.max(0, K.flashT - dt); },
+    draw: drawName,
+  },
+  play: {
+    down(x, y) {
+      if (T.golden) { const [gx, gy] = heartPos(T.golden); if (Math.hypot(x - gx, y - gy) < 75) {
+        const heart = T.golden.heart; T.frenzy = frenzyTime(); T.golden = null; sfx.golden(); buzz(40);
+        T.pops.push({ x, y: y - 30, s: `${heart ? 'CARE FRENZY' : 'FRENZY'} x${tune.frenzy_mult}!`, life: 1.6, c: heart ? '#3f78b8' : C.goldDark, size: 44 });
+        events.push({ type: 'golden' }); return true;
+      } }
+      if (T.teddy && Math.hypot(x - T.teddy.spot[0], y - T.teddy.spot[1]) < 75) { findTeddy(); return true; }
+      if (x >= TREE.x && x <= TREE.x + TREE.w && y >= TREE.y + 20 && y <= TREE.y + TREE.h) { tapTree(x, y); return true; }
+      return false;
+    },
+    update(dt) {
+      orchardUpdate(dt);
+      if (pressed('Space')) { const [x, y] = canopyPoint(); tapTree(x, y); }
+      if (pressed('KeyR') || pressed('Enter')) { if (S.appetite >= appetiteNeed()) startRun(); }
+      if (pressed('KeyC') && checkupReady()) scene = 'checkup';
+      if (pressed('Tab') || pressed('KeyH')) { const ts = shopTabs().map(t => t[0]); T.tab = ts[(ts.indexOf(T.tab) + 1) % ts.length]; }
+      for (let i = 1; i <= 5; i++) if (pressed('Digit' + i)) {
+        const list = tabRows(T.tab).filter(x => x.loop <= S.loop);
+        const it = list[i - 1]; if (it) T.tab === 'help' ? buyHelper(it) : buyUpgrade(it);
+      }
+      if (checkupReady() && !T.checkupPinged) { T.checkupPinged = true; sfx.ready(); }
+      if (!checkupReady()) T.checkupPinged = false;
+      saveTimer += dt; if (saveTimer > 5) { saveTimer = 0; save(); }
+    },
+    draw: drawOrchard,
+  },
+  run: {
+    update(dt) {
+      if (pressed('KeyP') || pressed('Escape')) { scene = 'pause'; return; }
+      orchardUpdate(dt); // helper bursts finish while you run
+      R.t += dt;
+      for (const k in KEYMAP) if (pressed(k)) queueTurn(KEYMAP[k]);
+      R.parts = updateShards(R.parts, dt);
+      for (const p of R.pops) { p.life -= dt; p.y -= 40 * dt; } R.pops = R.pops.filter(p => p.life > 0);
+      for (const r of R.rings) r.life -= dt; R.rings = R.rings.filter(r => r.life > 0);
+      if (R.banner) { R.banner.life -= dt; if (R.banner.life <= 0) R.banner = null; }
+      if (R.reveal) { R.reveal.life -= dt; if (R.reveal.life <= 0) R.reveal = null; }
+      R.ctrlFxT = Math.max(0, (R.ctrlFxT || 0) - dt);
+      R.shake = Math.max(0, R.shake - dt); R.chomp = Math.max(0, R.chomp - dt);
+      if (R.revive > 0) { R.revive -= dt; if (R.revive <= 0) revive(); return; }
+      if (R.dead > 0) {
+        R.dead += dt;
+        if (R.dead >= tune.crash_delay) { if (R.lives > 0) { R.lives--; R.revive = tune.revive_time; sfx.water(); } else endRun(); }
+        return;
+      }
+      const target = angleOf(R.queue.length && R.ready > 0 ? R.queue[0] : R.dir);
+      let da = target - R.headAngle; da = Math.atan2(Math.sin(da), Math.cos(da)); R.headAngle += da * Math.min(1, 22 * dt);
+      if (R.ready > 0) { R.ready -= dt; return; }
+      R.moveT += dt;
+      const interval = 1 / runSpeed();
+      if (R.moveT >= interval) { R.moveT -= interval; moveSnake(); }
+    },
+    draw: drawRun,
+  },
+  pause: {
+    update() { if (pressed('KeyP') || pressed('Escape') || pressed('Space')) scene = 'run'; },
+    draw() {
+      drawRun(); BTN = []; dim(0.7);
+      panel(110, 420, W - 220, 440, 30, C.paper);
+      text('Paused', W / 2, 490, 56, C.green, 'center', 'bold', C.ink);
+      bigButton('resume', 'Resume', 170, 560, W - 340, 100, C.green, () => { scene = 'run'; });
+      text('Controls', W / 2, 712, 26, C.pinkDark, 'center', 'bold');
+      bigButton('ctrl', CTRL_NAME[S.ctrl], 170, 735, W - 340, 90, C.pink, () => { S.ctrl = CTRL[(CTRL.indexOf(S.ctrl) + 1) % CTRL.length]; swipes.clear(); save(); });
+    },
+  },
+  harvest: {
+    update(dt) { orchardUpdate(dt); R.t += dt; R.parts = updateShards(R.parts, dt); if (pressed('Space') || pressed('Enter')) collectHarvest(); },
+    draw: drawHarvest,
+  },
+  claim: {
+    update(dt) { orchardUpdate(dt); R.t += dt; if (pressed('Space') || pressed('Enter')) scene = 'harvest'; },
+    draw: drawClaim,
+  },
+  checkup: {
+    update(dt) { orchardUpdate(dt); if (pressed('Enter') || pressed('Space')) doCheckup(); if (pressed('Escape')) scene = 'play'; },
+    draw: drawCheckup,
+  },
+  unlock: {
+    update(dt) { orchardUpdate(dt); if (pressed('Enter') || pressed('Space')) scene = 'play'; },
+    draw: drawUnlock,
+  },
+  away: {
+    update(dt) { orchardUpdate(dt); if (pressed('Enter') || pressed('Space')) { gain(T.awayGift); scene = 'play'; } },
+    draw: drawAway,
+  },
+  figures: {
+    update(dt) { T.t += dt; },
+    draw() {
+      BTN = []; clear('#f3e9d2');
+      text('Figures', W / 2, 40, 34, C.ink);
+      const items = [['tree', 'Tree'], ['tree-shake', 'Tree (tap)'], ['snacklet', 'Snacklet'], ['snacklet-spin', 'Snacklet (busy)'], ['carus-basket', 'Carus'], ['apple-cart', 'Apple Cart'],
+        ['golden-apple', 'Golden apple'], ['basket', 'Basket'], ['vitamin', 'Vitamin'], ['up-bites', 'Bigger Bites'], ['up-juicy', 'Juicier Runs'], ['up-slow', 'Steady Pace'],
+        ['up-life', 'Extra Life'], ['token-silver', 'Silver token'], ['token-gold', 'Gold token'], ['sera-face', 'Sera']];
+      items.forEach(([k, name], i) => { const cx = 110 + (i % 4) * 167, cy = 150 + Math.floor(i / 4) * 200; picC(k, cx, cy, 140, 140); fitText(name, cx, cy + 88, 20, 160, C.ink); });
+      const pts = []; for (let i = 0; i < 12; i++) { const t = i / 11; pts.push([600 - t * 480, 1000 + Math.sin(t * Math.PI * 2) * 50]); }
+      drawSera(pts, 0, 0); text('Sera (runs)', 360, 1090, 22, C.ink);
+      [[false, false, false, false], [false, false, true, true], [true, false, true, true, false, false, true, true, false]].forEach((e, i) => drawAppleAt(150 + i * 210, 1190, e, e.length > 4 ? 0.6 : 0.85));
+    },
+  },
+};
+
+// ---- Loop: fixed step, frame time clamped ---------------------------------------------
+function step() {
+  if (pressed('KeyM')) { setMuted(!muted); hit.delete('KeyM'); }
+  scenes[scene].update(STEP); hit.clear();
+}
+let last, acc = 0, ALPHA = 1;
+function tick() {
+  const now = clock.now();
+  acc += Math.min(now - last, 0.25); last = now;
+  while (acc >= STEP) { step(); acc -= STEP; }
+  ALPHA = acc / STEP;
+  drawFrame();
+}
+function drawFrame() { scenes[scene].draw(); }
+function frame() { tick(); requestAnimationFrame(frame); }
+function timer() { if (document.visibilityState === 'visible' && clock.now() - last > 0.1) tick(); }
+
+// ---- What a check can read and drive (?manual=1 stops the loop; players never see it) ----
+window.game = {
+  get scene() { return scene; },
+  get state() { return { name: S.name, club: S.club, apples: Math.floor(S.apples), loopApples: Math.floor(S.loopApples), loop: S.loop, vitamins: S.vitamins, up: S.up, helpers: S.helpers, appetite: S.appetite, runs: S.runs, run: R && { apples: R.apples, bites: R.bites, harvest: Math.floor(R.harvest), dir: R.dir, head: R.body[0], apple: R.apple && [R.apple.x, R.apple.y, R.apple.n], lives: R.lives, queue: R.queue.slice(), ready: +R.ready.toFixed(2) } }; },
+  press(code) { hit.add(code); },
+  hold(code, on) { on ? down.add(code) : down.delete(code); },
+  get events() { return events; },
+  step(n = 1, draw = true, alpha = 1) { for (let i = 0; i < n; i++) step(); if (draw) { ALPHA = alpha; drawFrame(); } },
+};
+
+seed = Number(params.get('seed')) || CONFIG.seed;
+resetOrchardFx();
+scene = params.get('scene') || 'title';
+last = clock.now();
+if (params.get('manual') === '1') drawFrame();
+else { requestAnimationFrame(frame); setInterval(timer, 50); }
+</script>
+</body>
+</html>
