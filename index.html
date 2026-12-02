@@ -1,7 +1,7 @@
 <!doctype html>
 <!-- PROTOTYPE - NOT FOR PRODUCTION -->
 <!-- Question: Does a snake-run harvest plus a tap-and-upgrade orchard keep people coming back at home? -->
-<!-- Public version: club tokens only in club mode (?club=1 or the club code); endless loops; the clinic from loop 4. -->
+<!-- Public version: club tokens only in club mode (?club=1 or the club code); endless loops; stage 1 loops 1-5, the clinic loops 6-12. -->
 <!-- Date: 2026-12-01 -->
 <html lang="en">
 <head>
@@ -20,7 +20,7 @@
 </head>
 <body>
 <canvas id="game"></canvas>
-<script src="config.js?v=8"></script>
+<script src="config.js?v=10"></script>
 <script src="assets/art.js"></script>
 <script>
 'use strict';
@@ -246,20 +246,20 @@ const baseTap = () => (tune.tap_base + S.up.bites * tune.bites_per_level) * Math
 const tapValue = () => baseTap() * (T.frenzy > 0 ? tune.frenzy_mult : 1);
 const runMult = () => 1 + S.up.juicy * tune.juicy_per_level;
 // each run in a loop needs more taps than the last; the check-up resets it
-// Each run needs more taps than the last, but never more than appetite_cap_bursts bursts of the best
-// helper unlocked so far; Second Opinion takes a share off
+// Each run needs more taps than the last; from late_from_loop on, never more than appetite_cap_bursts bursts
+// of the best helper unlocked so far. Second Opinion takes a share off
 const appetiteNeed = () => {
   let n = S.firstRun ? tune.appetite_first : Math.round(tune.appetite_taps * Math.pow(tune.appetite_growth, S.loopRuns));
-  if (!S.firstRun) n = Math.min(n, Math.ceil(tune.appetite_cap_bursts * bestBurstTaps()));
+  if (!S.firstRun && S.loop >= tune.late_from_loop) n = Math.min(n, Math.ceil(tune.appetite_cap_bursts * bestBurstTaps()));
   return S.up.second > 0 ? Math.max(1, Math.round(n * (1 - S.up.second * tune.second_per_level))) : n;
 };
 // A run multiplies the apples the tree gave since the last run (the pool), never less than a floor.
 const runPool = () => Math.max(S.pool, baseTap() * tune.run_floor_taps);
 const biteValue = () => R.pool * tune.bite_share * runMult();
 const appleValue = n => R.pool * tune.apple_share * runMult() * (n > 2 ? tune.big_apple_mult : 1);
-// goals grow x loop_goal_mult up to the clinic, then x loop_goal_mult_late per loop (loops never end)
-const loopGoal = (l = S.loop) => tune.loop_goal * Math.pow(tune.loop_goal_mult, Math.min(l, CL(0)) - 1) * Math.pow(tune.loop_goal_mult_late, Math.max(0, l - CL(0)));
-const vitaminsNow = () => Math.floor((!inClinic() || tune.vitamin_power === 0.5 ? Math.sqrt(S.loopApples / tune.vitamin_div) : Math.pow(S.loopApples / tune.vitamin_div, tune.vitamin_power)) * (1 + S.up.checkplus * tune.checkplus_per_level)); // Check-up Plus adds a share
+// goals grow x loop_goal_mult (as in the club version) until late_from_loop, then x loop_goal_mult_late per loop (loops never end)
+const loopGoal = (l = S.loop) => tune.loop_goal * Math.pow(tune.loop_goal_mult, Math.min(l, tune.late_from_loop - 1) - 1) * Math.pow(tune.loop_goal_mult_late, Math.max(0, l - tune.late_from_loop + 1));
+const vitaminsNow = () => Math.floor((S.loop + 1 < tune.late_from_loop || tune.vitamin_power === 0.5 ? Math.sqrt(S.loopApples / tune.vitamin_div) : Math.pow(S.loopApples / tune.vitamin_div, tune.vitamin_power)) * (1 + S.up.checkplus * tune.checkplus_per_level)); // Check-up Plus adds a share
 // ---- The clinic (stage 2) and what each snack of a run pays (the balance sim reads these too)
 const CL = k => tune.clinic_from_loop + k;          // clinic content unlocks one loop after another from here
 const inClinic = (l = S.loop) => l >= CL(0);
