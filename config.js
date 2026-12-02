@@ -98,9 +98,10 @@ window.CONFIG = {
 
   // ---- The big snack (jackpot) and club tokens
   jackpot_at: { value: 10, min: 3, max: 30, step: 1 },           // the big snack is this run's Nth and 2Nth (Sweet Tooth brings it sooner)
-  // Club mode only (?club=1 or the club code): tokens and the claim card, single run, as in Sera's Apple Snack
+  // Club tokens and the claim card, single run, as in Sera's Apple Snack (for everyone)
   award_silver_at: { value: 10, min: 1, max: 50, step: 1 },      // apples in one run for Silver Tier Gamer: Apple Snacker
   award_gold_at: { value: 20, min: 1, max: 50, step: 1 },        // apples in one run for Gold Tier Gamer: Doctor Chaser
+  award_diamond_at: { value: 30, min: 1, max: 80, step: 1 },     // apples in one run for Diamond Tier Gamer (and diamond snacklets for good)
 
   // ---- Carus's check-up (the reset) and the loops
   loop_goal: { value: 1000000000, min: 100, max: 1e15, step: 100 },  // apples earned in loop 1 to open the check-up

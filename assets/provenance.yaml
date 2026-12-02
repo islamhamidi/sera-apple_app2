@@ -192,6 +192,16 @@
   credit: "Sera & Carus original concept art by @rine._.ishere (https://www.instagram.com/rine._.ishere/)"
   date: 2026-12-01
   ships: true
+- path: assets/snacklet-diamond.webp
+  origin: you
+  tool: "the diamond snacklet picture the person pasted in chat on 2026-12-02 (512x512 PNG), scaled to 300x300 WebP with ffmpeg"
+  date: 2026-12-02
+  ships: true
+- path: assets/snacklet-spin-diamond.webp
+  origin: you
+  tool: "the spinning diamond snacklet picture the person pasted in chat on 2026-12-02 (512x512 PNG), scaled to 300x300 WebP with ffmpeg"
+  date: 2026-12-02
+  ships: true
 - path: assets/snacklet-spin.webp
   origin: you
   tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art), resized; converted to WebP (same size) on 2026-12-02"
@@ -225,6 +235,11 @@
 - path: assets/teddy-wave.webp
   origin: you
   tool: "from C:/Users/Asus/Desktop/incremantal snack/teddy_waving_window_1024.png (the person's AI-generated art), trimmed and resized, WebP"
+  date: 2026-12-02
+  ships: true
+- path: assets/token-diamond.webp
+  origin: you
+  tool: "the diamond snake token picture the person pasted in chat on 2026-12-02, scaled to 290 and centred on a 420x420 transparent WebP (like the gold and silver tokens) with ffmpeg"
   date: 2026-12-02
   ships: true
 - path: assets/token-gold.webp

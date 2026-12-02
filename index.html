@@ -1,7 +1,7 @@
 <!doctype html>
 <!-- PROTOTYPE - NOT FOR PRODUCTION -->
 <!-- Question: Does a snake-run harvest plus a tap-and-upgrade orchard keep people coming back at home? -->
-<!-- Public version: club tokens only in club mode (?club=1 or the club code); endless loops; stage 1 loops 1-5, the clinic loops 6-12. -->
+<!-- Public version: club tokens for everyone (silver 10, gold 20, diamond 30 apples in a run; diamond turns the snacklets diamond); endless loops; stage 1 loops 1-5, the clinic loops 6-12. -->
 <!-- Date: 2026-12-01 -->
 <html lang="en">
 <head>
@@ -20,7 +20,7 @@
 </head>
 <body>
 <canvas id="game"></canvas>
-<script src="config.js?v=15"></script>
+<script src="config.js?v=17"></script>
 <script src="assets/art.js"></script>
 <script>
 'use strict';
@@ -149,9 +149,11 @@ function panel(x, y, w, h, r, fill, stroke = C.ink, lw = 3, shadow = true) {
 const IMG = {};
 for (const k in (window.ART || {})) { const im = new Image(); im.onload = () => appleCache.clear(); im.src = window.ART[k]; IMG[k] = im; }
 const ready = im => im && im.complete && im.naturalWidth > 0;
-function pic(k, x, y, w, h) { if (ready(IMG[k])) ctx.drawImage(sprite(k, w, h), x, y, w, h); }
+const SKIN = { snacklet: 'snacklet-diamond', 'snacklet-spin': 'snacklet-spin-diamond' };
+const skin = k => (S.bestTier === 'diamond' && SKIN[k]) || k; // the diamond token turns the snacklets diamond
+function pic(k, x, y, w, h) { k = skin(k); if (ready(IMG[k])) ctx.drawImage(sprite(k, w, h), x, y, w, h); }
 function picC(k, cx, cy, w, h, rot = 0) {
-  if (!ready(IMG[k])) return; const im = sprite(k, w, h);
+  k = skin(k); if (!ready(IMG[k])) return; const im = sprite(k, w, h);
   if (!rot) { ctx.drawImage(im, cx - w / 2, cy - h / 2, w, h); return; }
   ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot); ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore();
 }
@@ -174,7 +176,7 @@ function freshSave() {
     up: { bites: 0, juicy: 0, slow: 0, life: 0, help: 0, bigheart: 0, second: 0, sweet: 0, dose: 0, checkplus: 0 },
     helpers: { snacklet: 0, carus: 0, cart: 0, crew: 0, team: 0 },
     appetite: 0, pool: 0, loopRuns: 0, firstRun: true, taps: 0, runs: 0, bestRun: 0, name: '', ctrl: 'arrows', lastSeen: Date.now(), seenLoop: 1,
-    club: false, loopTime: 0, teddyAt: 0, teddyFound: 0, buyMode: 1, unitSeen: 0 };
+    club: false, bestTier: null, loopTime: 0, teddyAt: 0, teddyFound: 0, buyMode: 1, unitSeen: 0 };
 }
 let S = freshSave();
 if (!CHECKED && params.get('reset') !== '1') {
@@ -653,12 +655,15 @@ function moveSnake() {
       runPop(ax, ay - 50, (mys ? 'Mystery patient! +' : dose ? 'Double Dose! +' : 'Yum! +') + fmt(bonus), mys ? C.goldDark : C.pinkDark, an > 2 ? 40 : 32);
       if (mys) R.reveal = { food: 'patient-' + PATIENTS[Math.floor(fxr() * PATIENTS.length)], x: ax, y: ay, life: 1.3 };
       sfx.apple(); events.push({ type: 'apple', apples: R.apples });
-      if (isClub() && R.apples === tune.award_silver_at) { R.tier = 'silver'; R.banner = { s: 'Silver token earned!', life: 2.2, c: '#8a9bb0' }; sfx.award(); }
-      if (isClub() && R.apples === tune.award_gold_at) { R.tier = 'gold'; R.banner = { s: 'Gold token earned!', life: 2.2, c: C.goldDark }; sfx.award(); }
+      if (R.apples === tune.award_silver_at) { R.tier = 'silver'; R.banner = { s: 'Silver token earned!', life: 2.2, c: '#8a9bb0' }; sfx.award(); }
+      if (R.apples === tune.award_gold_at) { R.tier = 'gold'; R.banner = { s: 'Gold token earned!', life: 2.2, c: C.goldDark }; sfx.award(); }
+      if (R.apples === tune.award_diamond_at) { R.tier = 'diamond'; R.banner = { s: 'Diamond token! Snacklets shine', life: 2.6, c: '#5f9fc9' }; sfx.award(); }
+      if (R.tier && TIER_RANK[R.tier] > TIER_RANK[S.bestTier || 'none']) { S.bestTier = R.tier; save(); } // the best token, kept (top bar)
       if (!spawnApple(foodSize(R.apples + 1))) endRun();
     }
   }
 }
+const TIER_RANK = { none: 0, silver: 1, gold: 2, diamond: 3 };
 function crash(cause) {
   R.dead = 0.0001; R.cause = cause; R.shake = 0.3; sfx.crash(); buzz(60);
   const [hx, hy] = R.body[0]; runBurst(rcx(hx), rcy(hy), 16, [C.green, C.pink, C.cream], 240);
@@ -677,7 +682,7 @@ function revive() {
 function endRun() {
   S.bestRun = Math.max(S.bestRun, R.apples); T.claimShown = false;
   gain(R.harvest); // banked now: closing the app on the harvest card loses nothing
-  scene = R.tier && isClub() ? 'claim' : 'harvest'; T.overT = 0; // the claim card is club mode only
+  scene = R.tier ? 'claim' : 'harvest'; T.overT = 0;
   if (R.tier) sfx.award();
   save(); events.push({ type: 'runEnd', apples: R.apples, harvest: R.harvest });
 }
@@ -903,9 +908,11 @@ function drawOrchard() {
   const wob = T.basketWobble > 0 ? Math.sin(T.basketWobble * 40) * 0.08 * T.basketWobble / 0.3 : 0;
   panel(16, 14, W - 32, 124, 24, C.paper);
   picC('basket', 72, 76, 104, 104, wob);
-  fitText(fmt(T.disp), 136, 64, 58, 330, C.ink, 'left');
-  fitText(`+${fmt(tapValue())} per tap · +${fmt(T.rate)}/s${T.frenzy > 0 ? (inClinic() ? '  CARE FRENZY!' : '  FRENZY!') : ''}`, 138, 110, 22, 370, T.frenzy > 0 ? C.goldDark : C.soft, 'left');
-  if (S.vitamins > 0) { panel(520, 34, 172, 84, 20, '#fde9f2', C.ink, 2.5, false); picC('vitamin', 560, 76, 64, 64, -0.3); text('x' + fmtX(mult()), 640, 66, 30, C.pinkDark); text(fmt(S.vitamins) + ' vit.', 640, 98, 17, C.soft); }
+  const tokW = S.bestTier ? 84 : 0; // the best token earned sits between the apples and the vitamins
+  fitText(fmt(T.disp), 136, 64, 58, 290 - tokW / 2, C.ink, 'left');
+  fitText(`+${fmt(tapValue())} per tap · +${fmt(T.rate)}/s${T.frenzy > 0 ? (inClinic() ? '  CARE FRENZY!' : '  FRENZY!') : ''}`, 138, 110, 22, 340 - tokW, T.frenzy > 0 ? C.goldDark : C.soft, 'left');
+  if (S.bestTier) picC('token-' + S.bestTier, 456, 76, 86, 86, Math.sin(T.t * 2) * 0.06);
+  if (S.vitamins > 0) { panel(512, 34, 180, 84, 20, '#fde9f2', C.ink, 2.5, false); picC('vitamin', 546, 76, 44, 44, -0.3); fitText('x' + fmtX(mult()), 626, 64, 30, 110, C.pinkDark); fitText(fmt(S.vitamins) + ' vit.', 626, 98, 17, 110, C.soft); }
   // loop progress bar, or the check-up button
   const goal = loopGoal(), p = Math.min(1, S.loopApples / goal), rdy = checkupReady();
   const by = 148;
@@ -1019,10 +1026,9 @@ function drawTitle() {
   if (S.totalApples > 0) text(`Welcome back${S.name ? ', ' + S.name : ''}!  Loop ${S.loop}`, W / 2, 970, 26, C.ink, 'center', 'bold', C.paper);
   text('Swipe in runs · tap everything else', W / 2, 1246, 20, C.ink, 'center', 'normal', C.paper);
   button('start', 0, 0, W, H, startGame);
-  // club members turn on tokens with the club's code (registered after start, so it does not start the game)
-  if (isClub()) text(T.clubMsg > 0 ? 'Club mode on! Tokens are back' : 'Club mode  ♥', W / 2, 1186, 24, C.pinkDark, 'center', 'bold', C.paper);
-  else { panel(210, 1160, W - 420, 52, 20, C.cream, C.ink, 2.5, false); text('Club member? Tap here', W / 2, 1186, 22, C.ink); }
-  button('club', 210, 1160, W - 420, 52, () => openKeyboard('code')); // in club mode too: the admin code goes in the same box
+  // a code box (the admin code; registered after start, so it does not start the game)
+  panel(210, 1160, W - 420, 52, 20, C.cream, C.ink, 2.5, false); text('Have a code? Tap here', W / 2, 1186, 22, C.ink);
+  button('club', 210, 1160, W - 420, 52, () => openKeyboard('code'));
   // thanks to the artist: a tappable credit that opens her Instagram
   panel(130, 1048, W - 260, 92, 28, C.paper, C.pink, 4);
   text('Sera & Carus original concept art by', W / 2, 1076, 20, C.soft, 'center', 'normal');
@@ -1041,15 +1047,16 @@ function drawHarvest() {
 }
 function drawClaim() {
   BTN = []; drawRun(); BTN = []; dim(0.85);
-  const gold = R.tier === 'gold', col = gold ? C.goldDark : '#8a9bb0', light = gold ? '#fff4d6' : '#eef2f7';
+  const TIERS = { silver: ['#8a9bb0', '#eef2f7', 'Silver Tier Gamer', 'Apple Snacker'], gold: [C.goldDark, '#fff4d6', 'Gold Tier Gamer', 'Doctor Chaser'], diamond: ['#5f9fc9', '#e6f4fc', 'Diamond Tier Gamer', 'Diamond Snacker'] };
+  const [col, light, tierName, title] = TIERS[R.tier];
   panel(40, 110, W - 80, 1060, 34, light, col, 6);
   text('You earned a club token!', W / 2, 170, 34, C.ink);
   ctx.save(); ctx.translate(W / 2, 360); ctx.rotate(T.t * 0.4); ctx.fillStyle = col; ctx.globalAlpha = 0.18;
   for (let i = 0; i < 12; i++) { ctx.rotate(Math.PI / 6); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-22, -180); ctx.lineTo(22, -180); ctx.closePath(); ctx.fill(); }
   ctx.restore();
-  picC(gold ? 'token-gold' : 'token-silver', W / 2, 360, 300 + Math.sin(T.t * 3) * 6, 300 + Math.sin(T.t * 3) * 6);
-  text(gold ? 'Gold Tier Gamer' : 'Silver Tier Gamer', W / 2, 545, 30, col, 'center', 'bold', C.ink);
-  text(gold ? 'Doctor Chaser' : 'Apple Snacker', W / 2, 600, 56, C.paper, 'center', 'bold', C.ink);
+  picC('token-' + R.tier, W / 2, 360, 300 + Math.sin(T.t * 3) * 6, 300 + Math.sin(T.t * 3) * 6);
+  text(tierName, W / 2, 545, 30, col, 'center', 'bold', C.ink);
+  fitText(title, W / 2, 600, 56, W - 140, C.paper, 'center', 'bold', C.ink);
   drawQR(`${S.name || 'Player'} | ${R.apples} apples | pizza`, W / 2 - 130, 650, 260);
   text(S.name || 'Player', W / 2, 935, 26, C.ink);
   text('Show this screen to a club member', W / 2, 985, 26, C.ink);
@@ -1152,7 +1159,7 @@ function jumpToLoop(n) { // a fresh start of loop n: like arriving there by chec
 }
 function drawAdmin() {
   BTN = []; pic(bgKey(), 0, 0, W, H); dim(0.6);
-  panel(60, 200, W - 120, 860, 34, C.paper);
+  panel(60, 130, W - 120, 1080, 34, C.paper);
   text('Admin', W / 2, 270, 52, C.pink, 'center', 'bold', C.ink);
   text('Pick a loop to jump to', W / 2, 330, 26, C.soft, 'center', 'normal');
   fitText(`Loop ${A.loop}`, W / 2, 470, 96, W - 200, C.green, 'center', 'bold', C.ink);
@@ -1162,15 +1169,23 @@ function drawAdmin() {
   step(-5, '-5', 90); step(-1, '-1', 230); step(1, '+1', 360); step(5, '+5', 500);
   bigButton('adm-go', `Go to loop ${A.loop}`, 110, 810, W - 220, 100, C.green, () => jumpToLoop(A.loop));
   text('Starts that loop fresh: apples, upgrades and helpers reset', W / 2, 950, 20, C.soft, 'center', 'normal');
-  panel(W / 2 - 120, 980, 240, 64, 22, C.cream); text('Back', W / 2, 1012, 28, C.ink); button('adm-back', W / 2 - 120, 980, 240, 64, () => { scene = 'title'; });
+  // give a token: sets the best token kept (the top bar; diamond turns the snacklets diamond)
+  text('Best token', W / 2, 1000, 26, C.ink);
+  [null, 'silver', 'gold', 'diamond'].forEach((t, i) => {
+    const x = 90 + i * 140, on = S.bestTier === t;
+    panel(x, 1030, 120, 100, 20, on ? '#fde9f2' : C.cream, on ? C.pinkDark : C.ink, on ? 4 : 2.5);
+    if (t) picC('token-' + t, x + 60, 1080, 92, 92); else text('None', x + 60, 1080, 24, C.soft);
+    button('adm-tok-' + (t || 'none'), x, 1030, 120, 100, () => { S.bestTier = t; save(); sfx.tap(); });
+  });
+  panel(W / 2 - 120, 1140, 240, 56, 22, C.cream); text('Back', W / 2, 1168, 26, C.ink); button('adm-back', W / 2 - 120, 1140, 240, 56, () => { scene = 'title'; });
 }
 function kbCancel() { if (K.mode === 'name') { S.name = 'Player'; save(); enterOrchard(); } else scene = 'title'; }
 function drawName() {
   BTN = []; pic(bgKey(), 0, 0, W, H); dim(0.55);
   const code = K.mode === 'code';
   panel(40, 120, W - 80, 380, 34, C.paper);
-  text(code ? 'Club code' : "What's your name?", W / 2, 190, 46, C.pink, 'center', 'bold', C.ink);
-  text(code ? 'Type the code from the club' : isClub() ? 'It goes on your club token' : 'So Sera knows who feeds her', W / 2, 246, 24, C.soft, 'center', 'normal');
+  text(code ? 'Code' : "What's your name?", W / 2, 190, 46, C.pink, 'center', 'bold', C.ink);
+  text(code ? 'Type your code' : 'It goes on your club token', W / 2, 246, 24, C.soft, 'center', 'normal');
   const sx = K.shake > 0 ? Math.sin(K.shake * 60) * 10 : 0;
   panel(80 + sx, 290, W - 160, 100, 22, '#ffffff', C.ink, 3, false);
   fitText(K.text + (Math.floor(T.t * 2) % 2 ? '|' : ' '), W / 2 + sx, 341, 48, W - 200, K.text ? C.ink : C.grey);
@@ -1408,7 +1423,7 @@ const scenes = {
       text('Figures', W / 2, 40, 34, C.ink);
       const items = [['tree', 'Tree'], ['tree-shake', 'Tree (tap)'], ['snacklet', 'Snacklet'], ['snacklet-spin', 'Snacklet (busy)'], ['carus-basket', 'Carus'], ['apple-cart', 'Apple Cart'],
         ['golden-apple', 'Golden apple'], ['basket', 'Basket'], ['vitamin', 'Vitamin'], ['up-bites', 'Bigger Bites'], ['up-juicy', 'Juicier Runs'], ['up-slow', 'Steady Pace'],
-        ['up-life', 'Extra Life'], ['token-silver', 'Silver token'], ['token-gold', 'Gold token'], ['sera-face', 'Sera']];
+        ['up-life', 'Extra Life'], ['token-silver', 'Silver token'], ['token-gold', 'Gold token'], ['token-diamond', 'Diamond token'], ['snacklet-diamond', 'Diamond snacklet'], ['sera-face', 'Sera']];
       items.forEach(([k, name], i) => { const cx = 110 + (i % 4) * 167, cy = 150 + Math.floor(i / 4) * 200; picC(k, cx, cy, 140, 140); fitText(name, cx, cy + 88, 20, 160, C.ink); });
       const pts = []; for (let i = 0; i < 12; i++) { const t = i / 11; pts.push([600 - t * 480, 1000 + Math.sin(t * Math.PI * 2) * 50]); }
       drawSera(pts, 0, 0); text('Sera (runs)', 360, 1090, 22, C.ink);
