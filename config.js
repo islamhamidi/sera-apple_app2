@@ -17,12 +17,19 @@ window.CONFIG = {
   tap_base: { value: 1, min: 1, max: 10, step: 1 },              // apples per tap before upgrades and vitamins
   bites_per_level: { value: 1, min: 1, max: 10, step: 1 },       // Bigger Bites: apples added per tap per level
   milestone_first: { value: 10, min: 2, max: 100, step: 1 },     // Bigger Bites level of the first tap-power jump
-  milestone_step: { value: 2, min: 1.2, max: 5, step: 0.1 },   // each next jump is at this many times the last level
-  milestone_mult: { value: 2, min: 1, max: 5, step: 0.5 },       // tap power multiplier per jump
+  milestone_second: { value: 25, min: 3, max: 200, step: 1 },    // ...the second jump; after it each jump is at milestone_step times the last level
+  milestone_step: { value: 2, min: 1.2, max: 5, step: 0.1 },     // 10, 25, 50, 100, 200 ...
+  milestone_mult: { value: 2, min: 1, max: 5, step: 0.5 },       // tap power multiplier of the first two jumps
+  milestone_mult_big: { value: 3, min: 1, max: 10, step: 0.5 },  // ...of the third
+  milestone_mult_huge: { value: 3, min: 1, max: 20, step: 0.5 }, // ...of every jump after that
+  crit_chance: { value: 0.01, min: 0, max: 0.2, step: 0.005 },   // chance a tap (yours or a helper's) is a critical crunch
+  crit_mult: { value: 50, min: 2, max: 500, step: 1 },           // ...paying this many taps
 
   // ---- Prices: each buy costs (growth) times the last
   cost_growth: { value: 1.14, min: 1.02, max: 2, step: 0.01 },   // shared price growth for upgrades and helpers
-  bites_cost: { value: 10, min: 1, max: 1000, step: 1 },         // Bigger Bites first price
+  early_growth: { value: 1.07, min: 1.01, max: 2, step: 0.01 },  // ...but the first early_levels buys of Bigger Bites and helpers grow only this much
+  early_levels: { value: 10, min: 0, max: 100, step: 1 },
+  bites_cost: { value: 5, min: 1, max: 1000, step: 1 },          // Bigger Bites first price
   juicy_cost: { value: 150, min: 1, max: 5000, step: 5 },        // Juicier Runs first price
   juicy_max_level: { value: 5, min: 1, max: 50, step: 1 },       // Juicier Runs levels at most
   juicy_growth: { value: 1.6, min: 1.02, max: 3, step: 0.01 },   // Juicier Runs price growth
@@ -42,6 +49,9 @@ window.CONFIG = {
   cart_rate: { value: 32, min: 1, max: 150, step: 1 },           // Apple Cart taps per second
   cart_time: { value: 6, min: 1, max: 20, step: 0.5 },           // Apple Cart burst seconds
   help_per_level: { value: 1, min: 0.5, max: 5, step: 0.5 },     // Longer Help: seconds added to every burst per level
+  helper_max_stack: { value: 3, min: 1, max: 20, step: 1 },      // buying a working helper stacks it: up to this many layers, each tapping its full rate
+  helper_level_every: { value: 10, min: 2, max: 100, step: 1 },  // every this many buys of a helper (in a loop) is a new helper level...
+  helper_level_mult: { value: 1.5, min: 1, max: 10, step: 0.5 },   // ...multiplying its taps by this
 
   // ---- Golden apple: falls now and then; a tap starts a frenzy
   golden_first: { value: 20, min: 1, max: 300, step: 1 },       // seconds before the first golden apple of a visit
@@ -73,7 +83,11 @@ window.CONFIG = {
   apple_share: { value: 0.035, min: 0, max: 1, step: 0.005 },     // finishing an apple adds this share of the pool
   big_apple_mult: { value: 3, min: 1, max: 10, step: 0.5 },      // finishing a big apple pays this many times more
   run_floor_taps: { value: 60, min: 0, max: 1000, step: 5 },     // the pool is never smaller than this many taps' worth
+  run_floor_secs: { value: 120, min: 0, max: 600, step: 5 },      // ...and never smaller than this many seconds of the current apples per second
   juicy_per_level: { value: 0.25, min: 0.05, max: 3, step: 0.05 }, // Juicier Runs: run harvest multiplier added per level
+  run_combo: { value: 1.2, min: 1, max: 2, step: 0.05 },         // each snack of a run pays this many times the one before (apple 10 pays x5.2)
+  golden_run_chance: { value: 0.1, min: 0, max: 1, step: 0.01 }, // chance a run (from the third) is a golden run
+  golden_run_mult: { value: 5, min: 1, max: 50, step: 0.5 },     // ...where everything pays this many times
   big_apple_size: { value: 3, min: 2, max: 4, step: 1 },         // the 10th and 20th apples are this many cells across
   no_corner_until: { value: 5, min: 0, max: 50, step: 1 },       // apples eaten up to which no apple lands in a corner
   corner_margin: { value: 3, min: 1, max: 6, step: 1 },          // cells from two walls that count as a corner
@@ -89,14 +103,15 @@ window.CONFIG = {
   award_gold_at: { value: 20, min: 1, max: 50, step: 1 },        // apples in one run for Gold Tier Gamer: Doctor Chaser
 
   // ---- Carus's check-up (the reset) and the loops
-  loop_goal: { value: 4000000, min: 100, max: 1e8, step: 100 },  // apples earned in loop 1 to open the check-up
+  loop_goal: { value: 1000000000, min: 100, max: 1e15, step: 100 },  // apples earned in loop 1 to open the check-up
   loop_goal_mult: { value: 12, min: 2, max: 100, step: 1 },      // each loop's goal is this many times the last
   // Loops before late_from_loop play exactly like the club version; from it on the goals grow more gently
   late_from_loop: { value: 5, min: 2, max: 20, step: 1 },        // first loop with the gentler goal, the bigger check-ups (into it) and the run cap
-  loop_goal_mult_late: { value: 2, min: 1.5, max: 100, step: 0.5 }, // from late_from_loop on, each loop's goal is this many times the last
+  loop_goal_mult_late: { value: 3, min: 1.5, max: 100, step: 0.5 }, // from late_from_loop on, each loop's goal is this many times the last
   vitamin_power: { value: 0.5, min: 0.3, max: 1, step: 0.05 },   // check-ups leading into late loops: vitamins = floor((apples this loop / vitamin_div) ^ this); square root before
   vitamin_div: { value: 40000, min: 10, max: 1e7, step: 10 },   // vitamins gained = floor(sqrt(apples this loop / this))
   vitamin_bonus: { value: 0.2, min: 0.05, max: 5, step: 0.05 },  // each vitamin adds this to the multiplier on everything
+  keep_bites_share: { value: 0.2, min: 0, max: 1, step: 0.05 },  // a check-up keeps this share of Bigger Bites levels: a head start for the next loop
   // Loops never end: after the last new content, each loop is a bigger goal for more vitamins.
 
   // ---- The clinic (stage 2): opens at this loop; patients are the snacks, the blue heart replaces the golden apple

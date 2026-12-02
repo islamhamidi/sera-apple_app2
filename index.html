@@ -20,7 +20,7 @@
 </head>
 <body>
 <canvas id="game"></canvas>
-<script src="config.js?v=11"></script>
+<script src="config.js?v=15"></script>
 <script src="assets/art.js"></script>
 <script>
 'use strict';
@@ -174,7 +174,7 @@ function freshSave() {
     up: { bites: 0, juicy: 0, slow: 0, life: 0, help: 0, bigheart: 0, second: 0, sweet: 0, dose: 0, checkplus: 0 },
     helpers: { snacklet: 0, carus: 0, cart: 0, crew: 0, team: 0 },
     appetite: 0, pool: 0, loopRuns: 0, firstRun: true, taps: 0, runs: 0, bestRun: 0, name: '', ctrl: 'arrows', lastSeen: Date.now(), seenLoop: 1,
-    club: false, loopTime: 0, teddyAt: 0, teddyFound: 0 };
+    club: false, loopTime: 0, teddyAt: 0, teddyFound: 0, buyMode: 1, unitSeen: 0 };
 }
 let S = freshSave();
 if (!CHECKED && params.get('reset') !== '1') {
@@ -325,9 +325,14 @@ document.addEventListener('gesturestart', e => e.preventDefault());
 // ---- The economy --------------------------------------------------------------------------
 const mult = () => 1 + S.vitamins * tune.vitamin_bonus;
 // Bigger Bites milestones: tap power doubles at levels first, first*step, first*step^2 ...
-const milestoneAt = k => Math.round(tune.milestone_first * Math.pow(tune.milestone_step, k));
+// Bigger Bites milestones: levels 10, 25, 50, 100, 200 ... (first, then second x step^n); each multiplies tap power:
+// the first two by milestone_mult, the third by milestone_mult_big, the rest by milestone_mult_huge
+const milestoneAt = k => (k === 0 ? tune.milestone_first : Math.round(tune.milestone_second * Math.pow(tune.milestone_step, k - 1)));
+const milestoneX = k => (k < 2 ? tune.milestone_mult : k === 2 ? tune.milestone_mult_big : tune.milestone_mult_huge);
 function milestonesHit(lv = S.up.bites) { let k = 0; while (lv >= milestoneAt(k)) k++; return k; }
-const baseTap = () => (tune.tap_base + S.up.bites * tune.bites_per_level) * Math.pow(tune.milestone_mult, milestonesHit()) * mult();
+function milestonePower(n = milestonesHit()) { let m = 1; for (let k = 0; k < n; k++) m *= milestoneX(k); return m; }
+// #14 critical crunch: now and then a tap pays crit_mult times
+const baseTap = () => (tune.tap_base + S.up.bites * tune.bites_per_level) * milestonePower() * mult();
 const tapValue = () => baseTap() * (T.frenzy > 0 ? tune.frenzy_mult : 1);
 const runMult = () => 1 + S.up.juicy * tune.juicy_per_level;
 // each run in a loop needs more taps than the last; the check-up resets it
@@ -339,7 +344,8 @@ const appetiteNeed = () => {
   return S.up.second > 0 ? Math.max(1, Math.round(n * (1 - S.up.second * tune.second_per_level))) : n;
 };
 // A run multiplies the apples the tree gave since the last run (the pool), never less than a floor.
-const runPool = () => Math.max(S.pool, baseTap() * tune.run_floor_taps);
+// ...and never less than run_floor_secs of the current apples per second, so a run is always a jackpot
+const runPool = () => Math.max(S.pool, baseTap() * tune.run_floor_taps, (T ? T.rate : 0) * tune.run_floor_secs);
 const biteValue = () => R.pool * tune.bite_share * runMult();
 const appleValue = n => R.pool * tune.apple_share * runMult() * (n > 2 ? tune.big_apple_mult : 1);
 // goals grow x loop_goal_mult (as in the club version) until late_from_loop, then x loop_goal_mult_late per loop (loops never end)
@@ -356,17 +362,31 @@ const isJackpot = i => i === jackpotFirst() || i === 2 * jackpotFirst();
 const foodSize = i => (isJackpot(i) ? tune.big_apple_size : 2);
 const mysteryOn = () => S.loop >= CL(3);                            // the big snack becomes the mystery patient
 const doseMult = i => (S.up.dose > 0 && i % tune.dose_every === 0 ? 1 + S.up.dose * tune.dose_per_level : 1);
-const foodBite = i => biteValue() * doseMult(i);
-const foodBonus = (i, n = foodSize(i)) => appleValue(n) * doseMult(i) * (n > 2 && mysteryOn() ? tune.mystery_mult : 1);
+const comboMult = i => Math.pow(tune.run_combo, i - 1);                       // #4 each snack of a run pays run_combo times the last
+const goldMult = () => (R && R.golden ? tune.golden_run_mult : 1);             // #7 a golden run pays golden_run_mult times
+const foodBite = i => biteValue() * doseMult(i) * comboMult(i) * goldMult();
+const foodBonus = (i, n = foodSize(i)) => appleValue(n) * doseMult(i) * comboMult(i) * goldMult() * (n > 2 && mysteryOn() ? tune.mystery_mult : 1);
 const heartWait = () => 1 - S.up.bigheart * tune.bigheart_wait_cut; // Big Heart: hearts come sooner
 const frenzyTime = () => tune.frenzy_time + S.up.bigheart * tune.bigheart_frenzy_add;
 const teddyOn = () => S.loop >= CL(2);
 const checkupReady = () => S.loopApples >= loopGoal();
-function gain(v) { S.apples += v; S.loopApples += v; S.totalApples += v; }
+const UNIT_NAMES = ['Thousand', 'Million', 'Billion', 'Trillion', 'Quadrillion', 'Quintillion', 'Sextillion', 'Septillion', 'Octillion', 'Nonillion', 'Decillion'];
+function gain(v) {
+  S.apples += v; S.loopApples += v; S.totalApples += v;
+  while (S.loopApples >= Math.pow(1000, S.unitSeen + 1)) { // #17 a banner for 1 Million, 1 Billion ... (once a loop)
+    S.unitSeen++;
+    if (S.unitSeen >= 2 && T) celebrate(`1 ${UNIT_NAMES[S.unitSeen - 1] || fmt(Math.pow(1000, S.unitSeen))} ${snackWord(2)}!`, C.goldDark);
+  }
+}
+// one banner at a time across the orchard, with a shake and a confetti of leaves
+function celebrate(s, c = C.pinkDark) {
+  T.banner = { s, life: 2, c }; T.quake = 0.35; sfx.award(); buzz(40);
+  for (let i = 0; i < 24; i++) leaf(W / 2 + (fxr() - 0.5) * 300, 300);
+}
 
 const UPGRADES = [
   { id: 'bites', name: 'Bigger Bites', icon: 'up-bites', loop: 1, cost: () => tune.bites_cost, growth: () => tune.cost_growth, max: () => Infinity,
-    effect: () => { const nx = milestoneAt(milestonesHit()); return S.up.bites + 1 === nx ? `Next level: taps x${tune.milestone_mult}!` : `+${fmt(tune.bites_per_level * Math.pow(tune.milestone_mult, milestonesHit()) * mult())} per tap (x${tune.milestone_mult} at ${nx})`; } },
+    effect: () => { const k = milestonesHit(), nx = milestoneAt(k); return S.up.bites + 1 === nx ? `Next level: taps x${milestoneX(k)}!` : `+${fmt(tune.bites_per_level * milestonePower(k) * mult())} per tap (x${milestoneX(k)} at ${nx})`; } },
   { id: 'juicy', name: 'Juicier Runs', icon: 'up-juicy', loop: 1, cost: () => tune.juicy_cost, growth: () => tune.juicy_growth, max: () => tune.juicy_max_level,
     effect: () => `Run harvest x${fmtX(runMult())} -> x${fmtX(runMult() + tune.juicy_per_level)}` },
   { id: 'slow', name: 'Steady Pace', icon: 'up-slow', loop: 2, cost: () => tune.slow_cost, growth: () => 2, max: () => tune.slow_max_level,
@@ -415,26 +435,50 @@ function burstTaps(h) {
 }
 const bestBurstTaps = () => burstTaps(HELPERS.filter(h => !h.team && h.loop <= S.loop).pop());
 // Team Call: every helper that is free right now, at once, for less than their prices together
-const teamList = () => HELPERS.filter(h => !h.team && h.loop <= S.loop && !T.bursts[h.id]);
-const upPrice = u => Math.ceil(u.cost() * Math.pow(u.growth(), S.up[u.id]));
-const helpPrice = h => (h.team ? Math.ceil(teamList().reduce((a, x) => a + helpPrice(x), 0) * (1 - tune.team_discount)) : Math.ceil(h.cost() * Math.pow(tune.cost_growth, S.helpers[h.id])));
+const stackFull = h => { const b = T.bursts[h.id]; return !!b && b.layers >= tune.helper_max_stack; };
+const teamList = () => HELPERS.filter(h => !h.team && h.loop <= S.loop && !stackFull(h));
+// #1 the first early_levels buys of Bigger Bites and every helper grow by early_growth, then by their own growth
+const priceAt = (cost, growth, lv) => (growth === tune.cost_growth ? cost * Math.pow(tune.early_growth, Math.min(lv, tune.early_levels)) * Math.pow(growth, Math.max(0, lv - tune.early_levels)) : cost * Math.pow(growth, lv));
+const upPrice1 = (u, lv = S.up[u.id]) => Math.ceil(priceAt(u.cost(), u.growth(), lv));
+// #3 the shop's buy mode: 1, 10, or 0 for as many as you can afford
+function bulkCount(u) {
+  const room = u.max() - S.up[u.id]; if (room <= 0) return 0;
+  if (S.buyMode === 1) return 1;
+  if (S.buyMode === 10) return Math.min(10, room);
+  let n = 0, sum = 0; while (n < room && n < 1000) { const p = upPrice1(u, S.up[u.id] + n); if (sum + p > S.apples) break; sum += p; n++; }
+  return Math.max(1, n);
+}
+function bulkPrice(u, n = bulkCount(u)) { let sum = 0; for (let i = 0; i < n; i++) sum += upPrice1(u, S.up[u.id] + i); return sum; }
+const upPrice = u => bulkPrice(u);
+const helpPrice = h => (h.team ? Math.ceil(teamList().reduce((a, x) => a + helpPrice(x), 0) * (1 - tune.team_discount)) : Math.ceil(priceAt(h.cost(), tune.cost_growth, S.helpers[h.id])));
+// #12 every helper_level_every buys of a helper (this loop) multiply its taps by helper_level_mult
+const helperLevel = h => Math.floor(S.helpers[h.id] / tune.helper_level_every);
+const helperPower = h => Math.pow(tune.helper_level_mult, helperLevel(h));
 const helpTime = h => h.time() + S.up.help * tune.help_per_level;
-function startBurst(h) {
-  T.bursts[h.id] = { left: helpTime(h), total: helpTime(h), acc: 0, t: 0 };
+function startBurst(h) { // #11 a helper already working gets another layer (taps that many times as fast) and a fresh timer
+  const b = T.bursts[h.id];
+  if (b) { b.layers = Math.min(tune.helper_max_stack, b.layers + 1); b.left = b.total = helpTime(h); return; }
+  T.bursts[h.id] = { left: helpTime(h), total: helpTime(h), acc: 0, t: 0, layers: 1 };
   if (h.id === 'crew') T.bursts.crew.who = [0, 1, 2, 3, 4].map(() => PATIENTS[Math.floor(fxr() * PATIENTS.length)]);
 }
 function buyUpgrade(u) {
   if (u.loop > S.loop || S.up[u.id] >= u.max()) return false;
-  const p = upPrice(u); if (S.apples < p) { sfx.no(); return false; }
-  S.apples -= p; S.up[u.id]++; T.disp = Math.min(T.disp, S.apples);
+  const n = bulkCount(u), p = bulkPrice(u, n); if (S.apples < p) { sfx.no(); return false; }
+  const before = u.id === 'bites' ? milestonesHit() : 0;
+  S.apples -= p; S.up[u.id] += n; T.disp = Math.min(T.disp, S.apples);
+  if (u.id === 'bites') for (let k = before; k < milestonesHit(); k++) celebrate(`Bigger Bites ${milestoneAt(k)}: taps x${milestoneX(k)}!`); // #2
   sfx.buy(); buzz(15); T.flash[u.id] = 0.35; events.push({ type: 'buy', id: u.id, level: S.up[u.id] });
   return true;
 }
+function helperBought(h) { // counts the buy; a new helper level gets a banner (#12)
+  const lv = helperLevel(h); S.helpers[h.id]++; startBurst(h);
+  if (helperLevel(h) > lv) celebrate(`${h.name} level ${helperLevel(h) + 1}: taps x${fmtX(helperPower(h))}!`);
+}
 function buyHelper(h) {
-  if (h.loop > S.loop || (h.team ? !teamList().length : T.bursts[h.id])) return false;
+  if (h.loop > S.loop || (h.team ? !teamList().length : stackFull(h))) return false;
   const p = helpPrice(h); if (S.apples < p) { sfx.no(); return false; }
-  S.apples -= p; S.helpers[h.id]++; T.disp = Math.min(T.disp, S.apples);
-  if (h.team) for (const x of teamList()) { S.helpers[x.id]++; startBurst(x); } else startBurst(h);
+  S.apples -= p; T.disp = Math.min(T.disp, S.apples);
+  if (h.team) { S.helpers.team++; for (const x of teamList()) helperBought(x); } else helperBought(h);
   sfx.helper(); buzz(20); T.flash[h.id] = 0.35; events.push({ type: 'helper', id: h.id });
   return true;
 }
@@ -444,19 +488,21 @@ let T;
 function resetOrchardFx() {
   T = { t: 0, disp: S.apples, parts: [], pops: [], fly: [], shake: 0, squash: 0, bursts: {}, flash: {}, tab: 'up',
     golden: null, goldenIn: tune.golden_first, frenzy: 0, basketWobble: 0, readyPinged: false, toast: null, checkupPinged: false,
-    teddy: null, stetho: null, wave: 0, clubMsg: 0 };
+    teddy: null, stetho: null, wave: 0, clubMsg: 0, banner: null, quake: 0, rate: 0, rateAcc: 0, rateT: 0 };
 }
 const BASKET = [70, 70];
 const TREE = { x: 152, y: 196, w: 416, h: 468 };
 function tapTree(x, y, auto = false) {
-  const v = tapValue(); gain(v); S.pool += v; S.taps++;
+  const crit = rng() < tune.crit_chance, v = tapValue() * (crit ? tune.crit_mult : 1);
+  gain(v); S.pool += v; S.taps++; T.rateAcc += v;
+  if (crit) { T.pops.push({ x, y: y - 40, s: 'CRUNCH! +' + fmt(v), life: 1.2, c: C.redDark, size: 44 }); if (!auto) { sfx.golden(); buzz(25); } }
   if (S.appetite < appetiteNeed()) {
     S.appetite++;
     if (S.appetite >= appetiteNeed() && !T.readyPinged) { T.readyPinged = true; sfx.ready(); buzz(30); }
   }
   T.shake = 0.09; T.squash = 0.12;
   if (!auto || fxr() < 0.5) T.fly.push({ sx: x, sy: y, x, y, t: 0, dur: 0.45 + fxr() * 0.2, k: fxr() });
-  if (!auto || fxr() < 0.35) T.pops.push({ x: x + (fxr() - 0.5) * 30, y: y - 20, s: '+' + fmt(v), life: 0.7, c: T.frenzy > 0 ? C.goldDark : C.ink, size: T.frenzy > 0 ? 34 : 28 });
+  if (!crit && (!auto || fxr() < 0.35)) T.pops.push({ x: x + (fxr() - 0.5) * 30, y: y - 20, s: '+' + fmt(v), life: 0.7, c: T.frenzy > 0 ? C.goldDark : C.ink, size: Math.round((T.frenzy > 0 ? 34 : 26) + Math.min(14, Math.log10(Math.max(1, v)) * 1.5)) });
   if (!auto) { sfx.tap(); for (let i = 0; i < 4; i++) leaf(x, y); }
   events.push({ type: 'tap', auto });
 }
@@ -480,10 +526,12 @@ function startRun() {
   const bx = (W - cols * CELL) / 2, by = 150;
   const hc = Math.floor(cols / 2) - 1, hr = rows - 5;
   const body = []; for (let i = 0; i < tune.start_length; i++) body.push([hc, hr + i]);
+  const golden = !S.firstRun && S.runs >= 2 && rng() < tune.golden_run_chance;
   R = { cols, rows, bx, by, body, prev: body.map(p => p.slice()), dir: 'up', queue: [], grow: 0, moveT: 0,
     ready: tune.ready_time, headAngle: angleOf('up'), chomp: 0, apples: 0, bites: 0, harvest: 0, lives: S.up.life,
     dead: 0, cause: '', parts: [], pops: [], rings: [], shake: 0, tier: null, revive: 0, t: 0, banner: null,
-    apple: { x: hc, y: hr - 7, n: 2, eaten: [false, false, false, false], born: 0, food: pickFood(2) } };
+    apple: { x: hc, y: hr - 7, n: 2, eaten: [false, false, false, false], born: 0, food: pickFood(2, golden) }, golden };
+  if (golden) R.banner = { s: `GOLDEN RUN! Everything x${tune.golden_run_mult}`, life: 2.4, c: C.goldDark };
   R.pool = runPool(); S.pool = 0; if (!S.firstRun) S.loopRuns++;
   S.appetite = 0; S.firstRun = false; T.readyPinged = false; S.runs++;
   swipes.clear(); scene = 'run'; sfx.ready(); events.push({ type: 'run' });
@@ -542,7 +590,9 @@ function drawControls() {
   }
 }
 // what Sera eats: apples in the orchard, patients in the clinic, the mystery patient as the big one (looks only: fxr)
-function pickFood(n) { if (!inClinic()) return 'apple'; if (n > 2 && mysteryOn()) return 'mystery'; return 'patient-' + PATIENTS[Math.floor(fxr() * PATIENTS.length)]; }
+function pickFood(n, golden = R && R.golden) {
+  if (golden) return inClinic() ? 'mystery' : 'golden-apple';
+  if (!inClinic()) return 'apple'; if (n > 2 && mysteryOn()) return 'mystery'; return 'patient-' + PATIENTS[Math.floor(fxr() * PATIENTS.length)]; }
 function occupied(x, y) { return R.body.some(p => p[0] === x && p[1] === y); }
 function spawnApple(n = 2) {
   const spots = [], [hx, hy] = R.body[0];
@@ -647,7 +697,7 @@ function appleCanvas(eaten, food = 'apple') {
   const n = Math.round(Math.sqrt(eaten.length)), Rz = 2, cs = CELL * Rz;
   const size = Math.round(AP * (n / 2) * cs), oc = document.createElement('canvas');
   oc.width = oc.height = size; const g = oc.getContext('2d');
-  const im = IMG[food] || IMG.apple, f = food === 'apple' ? 1 : tune.patient_scale;
+  const im = IMG[food] || IMG.apple, f = food === 'apple' || food === 'golden-apple' ? 1 : tune.patient_scale;
   if (ready(im)) g.drawImage(im, size * (1 - f) / 2, size * (1 - f) / 2, size * f, size * f);
   else { g.fillStyle = C.red; g.beginPath(); g.arc(size / 2, size / 2, size * 0.33, 0, 7); g.fill(); }
   const c0 = size / 2, c1 = size / 2 + size * 0.02, ox = c0 - n / 2 * cs, oy = c1 - n / 2 * cs, far = size * 2;
@@ -749,7 +799,7 @@ function drawRun() {
   // HUD
   panel(16, 14, W - 32, 112, 24, C.paper);
   pic('basket', 28, 22, 96, 96);
-  text('HARVEST', 136, 46, 18, C.pinkDark, 'left');
+  fitText(`HARVEST${R.golden ? ` · GOLDEN x${tune.golden_run_mult}` : ''}${R.apples ? ' · COMBO x' + fmtX(comboMult(R.apples + 1)) : ''}`, 136, 46, 18, 320, R.golden ? C.goldDark : C.pinkDark, 'left');
   fitText('+' + fmt(R.harvest), 136, 86, 46, 300, C.ink, 'left');
   picC(inClinic() ? 'patient-kid-tee' : 'apple', 470, 70, 56, 56); text('x' + R.apples, 500, 72, 34, C.ink, 'left');
   for (let i = 0; i < R.lives; i++) heart(470 + i * 34, 112, 11);
@@ -809,8 +859,8 @@ function drawCrew(b) {
     picC('back-' + b.who[k], 230 + k * 65 + Math.sin(T.t * 30 + k * 2) * 4, 600 + slide * 160, 120, 120, Math.sin(T.t * 25 + k) * 0.05);
   }
 }
-function crewDone() { // the stethoscope falls out of the tree: a bonus shower
-  const v = tune.crew_bonus_taps * baseTap(); gain(v); S.pool += v;
+function crewDone(b) { // the stethoscope falls out of the tree: a bonus shower (more for a stacked crew)
+  const v = tune.crew_bonus_taps * baseTap() * (b ? b.layers : 1); gain(v); S.pool += v;
   T.stetho = { y: STETHO_AT[1], vy: -250, life: 1.4 };
   T.pops.push({ x: STETHO_AT[0], y: STETHO_AT[1] - 40, s: 'Got it! +' + fmt(v), life: 1.6, c: C.pinkDark, size: 40 });
   for (let i = 0; i < 12; i++) T.fly.push({ sx: STETHO_AT[0] + (fxr() - 0.5) * 160, sy: 560, x: 0, y: 0, t: -fxr() * 0.4, dur: 0.6 + fxr() * 0.3, k: fxr() });
@@ -824,6 +874,7 @@ function findTeddy() { // a free burst of every helper
 }
 function drawOrchard() {
   BTN = [];
+  ctx.save(); if (T.quake > 0) { const m = T.quake * 22; ctx.translate(Math.sin(T.t * 80) * m, Math.cos(T.t * 67) * m * 0.6); }
   pic(bgKey(), 0, 0, W, H);
   if (!ready(IMG[bgKey()])) clear('#cfe0b1');
   if (T.wave > 0) picC('teddy-wave', TEDDY_WIN[0], TEDDY_WIN[1], 124, 124, Math.sin(T.t * 10) * 0.04);
@@ -853,7 +904,7 @@ function drawOrchard() {
   panel(16, 14, W - 32, 124, 24, C.paper);
   picC('basket', 72, 76, 104, 104, wob);
   fitText(fmt(T.disp), 136, 64, 58, 330, C.ink, 'left');
-  text(`+${fmt(tapValue())} per tap${T.frenzy > 0 ? (inClinic() ? '  CARE FRENZY!' : '  FRENZY!') : ''}`, 138, 110, 22, T.frenzy > 0 ? C.goldDark : C.soft, 'left');
+  fitText(`+${fmt(tapValue())} per tap · +${fmt(T.rate)}/s${T.frenzy > 0 ? (inClinic() ? '  CARE FRENZY!' : '  FRENZY!') : ''}`, 138, 110, 22, 370, T.frenzy > 0 ? C.goldDark : C.soft, 'left');
   if (S.vitamins > 0) { panel(520, 34, 172, 84, 20, '#fde9f2', C.ink, 2.5, false); picC('vitamin', 560, 76, 64, 64, -0.3); text('x' + fmtX(mult()), 640, 66, 30, C.pinkDark); text(fmt(S.vitamins) + ' vit.', 640, 98, 17, C.soft); }
   // loop progress bar, or the check-up button
   const goal = loopGoal(), p = Math.min(1, S.loopApples / goal), rdy = checkupReady();
@@ -880,6 +931,9 @@ function drawOrchard() {
   for (const f of T.fly) { if (f.t < 0) continue; picC('apple', f.x, f.y, 34, 34, f.t * 8); }
   for (const p of T.pops) { ctx.save(); ctx.globalAlpha = Math.min(1, p.life / 0.4); text(p.s, p.x, p.y, p.size, p.c, 'center', 'bold', C.paper); ctx.restore(); }
   if (T.toast) { ctx.save(); ctx.globalAlpha = Math.min(1, T.toast.life / 0.3); panel(110, 590, W - 220, 64, 20, C.paper); fitText(T.toast.s, W / 2, 622, 24, W - 250, C.ink); ctx.restore(); }
+  if (T.banner) { const bn = T.banner, k = Math.min(1, (2 - bn.life) / 0.15); ctx.save(); ctx.globalAlpha = Math.min(1, bn.life / 0.4); ctx.translate(W / 2, 290); ctx.scale(0.8 + 0.2 * k, 0.8 + 0.2 * k);
+    panel(-300, -46, 600, 92, 28, C.paper, bn.c, 5); fitText(bn.s, 0, 0, 36, 560, bn.c, 'center', 'bold', C.ink); ctx.restore(); }
+  ctx.restore();
   // mute
   text(muted ? 'sound off' : '', W - 24, H - 10, 14, C.soft, 'right', 'normal');
 }
@@ -890,13 +944,17 @@ function drawShop() {
   const top = 800;
   panel(12, top, W - 24, H - top - 12, 26, 'rgba(255,250,240,0.96)');
   // tabs
-  const tabs = shopTabs(), tw = tabs.length === 3 ? 216 : 328;
+  const tabs = shopTabs(), tw = tabs.length === 3 ? 172 : 264;
+  // #3 buy x1 / x10 / Max (upgrades)
+  panel(W - 148, top + 12, 120, 56, 18, S.buyMode === 1 ? C.cream : C.gold, C.ink, 3, false);
+  text(S.buyMode === 1 ? 'Buy x1' : S.buyMode === 10 ? 'Buy x10' : 'Buy Max', W - 88, top + 40, 22, C.ink);
+  button('buy-mode', W - 148, top + 8, 120, 64, () => { S.buyMode = S.buyMode === 1 ? 10 : S.buyMode === 10 ? 0 : 1; sfx.tap(); save(); });
   if (!tabs.some(t => t[0] === T.tab)) T.tab = 'up';
   tabs.forEach(([id, name], i) => {
     const x = 28 + i * (tw + 8), on = T.tab === id;
     panel(x, top + 12, tw, 56, 18, on ? C.green : C.cream, C.ink, 3, false);
     text(name, x + tw / 2, top + 40, 26, on ? C.paper : C.ink, 'center', 'bold', on ? C.ink : null);
-    const any = id === 'help' ? HELPERS.some(h => h.loop <= S.loop && !(h.team ? !teamList().length : T.bursts[h.id]) && S.apples >= helpPrice(h)) : tabRows(id).some(u => u.loop <= S.loop && S.up[u.id] < u.max() && S.apples >= upPrice(u));
+    const any = id === 'help' ? HELPERS.some(h => h.loop <= S.loop && !(h.team ? !teamList().length : stackFull(h)) && S.apples >= helpPrice(h)) : tabRows(id).some(u => u.loop <= S.loop && S.up[u.id] < u.max() && S.apples >= upPrice(u));
     if (any && !on) { ctx.fillStyle = C.red; ctx.beginPath(); ctx.arc(x + tw - 16, top + 20, 11, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.stroke(); }
     button('tab-' + id, x, top + 8, tw, 64, () => { T.tab = id; sfx.tap(); });
   });
@@ -907,7 +965,8 @@ function drawShop() {
     idx++;
     const locked = it.loop > S.loop, isUp = T.tab !== 'help';
     const lvl = isUp ? S.up[it.id] : S.helpers[it.id], maxed = isUp && lvl >= it.max();
-    const price = isUp ? upPrice(it) : helpPrice(it), burst = !isUp && (it.team ? (teamList().length ? null : { team: true }) : T.bursts[it.id]);
+    const price = isUp ? upPrice(it) : helpPrice(it), wb = !isUp && !it.team && T.bursts[it.id];
+    const burst = !isUp && (it.team ? (teamList().length ? null : { team: true }) : stackFull(it) ? wb : null); // busy only at a full stack
     const can = !locked && !maxed && !burst && S.apples >= price;
     const fl = T.flash[it.id] > 0 ? T.flash[it.id] / 0.35 : 0;
     panel(24, y, W - 48, rh - 8, 18, fl > 0 ? `rgba(243,198,77,${0.3 + fl * 0.5})` : locked ? '#ece6d8' : C.paper, locked ? C.grey : C.ink, 2.5, false);
@@ -916,11 +975,13 @@ function drawShop() {
       text(it.name, 104, y + 22, 24, C.soft, 'left');
       text(`Unlocks after check-up ${it.loop - 1}`, 104, y + 50, 18, C.soft, 'left', 'normal');
     } else {
-      text(it.name + (isUp && lvl > 0 ? `  Lv ${lvl}` : ''), 104, y + 22, 24, C.ink, 'left');
-      const eff = isUp ? (maxed ? 'Maxed!' : it.effect()) : burst ? (burst.team ? 'Everyone is busy' : `Working... ${burst.left.toFixed(1)}s`)
-        : it.team ? `Every free helper at once, -${pct(tune.team_discount)}%` : it.id === 'crew' ? `Up to ${tune.crew_rate}/s for ${helpTime(it)}s, then a bonus` : `Auto-taps ${it.rate()}/s for ${helpTime(it)}s`;
-      fitText(eff, 104, y + 50, 18, 360, burst ? C.pinkDark : C.soft, 'left', 'normal');
-      if (burst && !burst.team) { ctx.fillStyle = 'rgba(222,139,181,0.6)'; roundRect(104, y + 60, 360 * burst.left / burst.total, 6, 3); ctx.fill(); }
+      const nb = isUp ? bulkCount(it) : 0;
+      fitText(it.name + (isUp && lvl > 0 ? `  Lv ${lvl}` : '') + (isUp && nb > 1 && !maxed ? ` -> ${lvl + nb}` : '') + (!isUp && !it.team && lvl > 0 ? `  Lv ${helperLevel(it) + 1}` : ''), 104, y + 22, 24, 360, C.ink, 'left');
+      const hp = !isUp && !it.team ? helperPower(it) : 1, toLv = !isUp && !it.team ? tune.helper_level_every - lvl % tune.helper_level_every : 0;
+      const eff = isUp ? (maxed ? 'Maxed!' : it.effect()) : burst && burst.team ? 'Everyone is busy' : wb ? `Working x${wb.layers}${stackFull(it) ? ' (max)' : ' · buy to stack'} · ${wb.left.toFixed(1)}s`
+        : it.team ? `+1 layer on every helper, -${pct(tune.team_discount)}%` : it.id === 'crew' ? `Up to ${fmt(tune.crew_rate * hp)}/s for ${helpTime(it)}s, then a bonus` : `Auto-taps ${fmt(it.rate() * hp)}/s for ${helpTime(it)}s · x${fmtX(tune.helper_level_mult)} in ${toLv}`;
+      fitText(eff, 104, y + 50, 18, 360, wb ? C.pinkDark : C.soft, 'left', 'normal');
+      if (wb) { const burst = wb; ctx.fillStyle = 'rgba(222,139,181,0.6)'; roundRect(104, y + 60, 360 * burst.left / burst.total, 6, 3); ctx.fill(); }
     }
     // price button
     const bx = W - 220, bw = 184;
@@ -1003,7 +1064,7 @@ function drawCheckup() {
   picC('vitamin', 150, 660, 100, 100, -0.3);
   fitText(`+${fmt(v)} vitamin${v === 1 ? '' : 's'}`, 220, 645, 44, W - 300, C.pinkDark, 'left', 'bold', C.ink);
   text(`Everything x${fmtX(mult())} -> x${fmtX(m2)}`, 220, 690, 26, C.ink, 'left');
-  text('Starts over: apples, upgrades, helpers', W / 2, 770, 24, C.soft, 'center', 'normal');
+  text(`Starts over: apples, upgrades, helpers (keeps ${pct(tune.keep_bites_share)}% of Bigger Bites)`, W / 2, 770, 22, C.soft, 'center', 'normal');
   const nxt = S.loop + 1, news = newIn(nxt);
   if (news.length) { text(nxt === CL(0) ? `Loop ${nxt}: the clinic opens!` : `New in loop ${nxt}:`, W / 2, 830, 26, C.ink); news.forEach((x, i) => { const cx = W / 2 + (i - (news.length - 1) / 2) * 150; picC(x.icon, cx, 900, 76, 76); fitText(x.name, cx, 952, 20, 140, C.ink); }); }
   else { text(`Loop ${nxt}: a bigger goal,`, W / 2, 850, 28, C.ink); text('so more vitamins at its check-up', W / 2, 890, 28, C.ink); }
@@ -1013,8 +1074,9 @@ function drawCheckup() {
 function doCheckup() {
   const v = vitaminsNow();
   S.vitamins += v; S.loop++;
+  const keep = Math.floor(S.up.bites * tune.keep_bites_share); // #9 a head start: the next loop opens with these levels
   S.apples = 0; S.loopApples = 0; S.up = freshSave().up; S.helpers = freshSave().helpers; S.appetite = tune.appetite_taps; S.pool = 0; S.loopRuns = 0;
-  S.loopTime = 0; S.teddyAt = 0;
+  S.up.bites = keep; S.loopTime = 0; S.teddyAt = 0; S.unitSeen = 0; T.keptBites = keep;
   T.bursts = {}; T.disp = 0; T.frenzy = 0; T.readyPinged = true; T.teddy = null; T.golden = null;
   sfx.checkup(); buzz(60); events.push({ type: 'checkup', loop: S.loop, vitamins: S.vitamins });
   scene = 'unlock'; T.overT = 0; save();
@@ -1025,6 +1087,7 @@ function drawUnlock() {
   const news = newIn(S.loop), done = !news.length;
   text(S.loop === CL(0) ? 'The clinic opens!' : `Loop ${S.loop}!`, W / 2, 300, 60, C.pink, 'center', 'bold', C.ink);
   picC('vitamin', W / 2, 440, 150, 150, Math.sin(T.t * 3) * 0.2);
+  if (T.keptBites) text(`Head start: Bigger Bites Lv ${T.keptBites}`, W / 2, 600, 24, C.green, 'center', 'bold', C.ink);
   text(`Everything x${fmtX(mult())}`, W / 2, 560, 40, C.pinkDark, 'center', 'bold', C.ink);
   if (done) {
     picC('snacklet-spin', W / 2, 700, 170, 170);
@@ -1168,11 +1231,13 @@ function orchardUpdate(dt) {
   // helper bursts auto-tap
   for (const h of HELPERS) {
     const b = T.bursts[h.id]; if (!b) continue;
-    b.left -= dt; b.t += dt; b.acc += h.rate(b) * dt;
+    b.left -= dt; b.t += dt; b.acc += h.rate(b) * b.layers * helperPower(h) * dt;
     while (b.acc >= 1) { b.acc -= 1; const [x, y] = canopyPoint(); tapTree(x, y, true); }
-    if (b.left <= 0) { delete T.bursts[h.id]; if (h.id === 'crew') crewDone(); }
+    if (b.left <= 0) { delete T.bursts[h.id]; if (h.id === 'crew') crewDone(b); }
   }
-  S.loopTime += dt; T.wave = Math.max(0, T.wave - dt);
+  S.loopTime += dt; T.wave = Math.max(0, T.wave - dt); T.quake = Math.max(0, T.quake - dt);
+  if (T.banner) { T.banner.life -= dt; if (T.banner.life <= 0) T.banner = null; }
+  T.rateT += dt; if (T.rateT >= 0.5) { T.rate = T.rate * 0.5 + (T.rateAcc / T.rateT) * 0.5; T.rateAcc = 0; T.rateT = 0; } // #16
   if (T.stetho) { const st = T.stetho; st.vy += 1400 * dt; st.y += st.vy * dt; if (st.y > 640) { st.y = 640; st.vy *= -0.4; } st.life -= dt; if (st.life <= 0) T.stetho = null; }
   // Find the Teddy: it hides once a loop until found (when: rng, it is gameplay; where: fxr, it is looks)
   if (teddyOn() && S.teddyFound !== S.loop) {

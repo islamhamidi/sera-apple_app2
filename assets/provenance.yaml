@@ -112,8 +112,8 @@
   ships: true
 - path: assets/golden-apple.webp
   origin: you
-  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art), resized; converted to WebP (same size) on 2026-12-02"
-  date: 2026-12-01
+  tool: "from C:/Users/Asus/Desktop/incremantal snack/golden_apple_256x256.png (the person's AI-generated art), WebP at 256 (sharp enough for golden runs)"
+  date: 2026-12-02
   ships: true
 - path: assets/mystery.webp
   origin: you
