@@ -7,6 +7,12 @@ window.CONFIG = {
   seed: 1, // every gameplay random call reads rng(), seeded from this (or ?seed= in the address)
   volume: { value: 0.5, min: 0, max: 1, step: 0.05 },
 
+  // ---- Screen and touch
+  max_pixel_ratio: { value: 2, min: 1, max: 4, step: 0.5 },     // draw at most this many device pixels per screen pixel (3x phones draw at 2x)
+  button_guard: { value: 0.2, min: 0, max: 1, step: 0.05 },      // seconds a fresh screen ignores button touches (a finger already there)
+  hold_delay: { value: 0.35, min: 0.1, max: 2, step: 0.05 },     // holding a buy button: seconds before it starts repeating
+  hold_every: { value: 0.08, min: 0.03, max: 0.5, step: 0.01 },  // ...then it buys again every this many seconds
+
   // ---- Tapping the tree
   tap_base: { value: 1, min: 1, max: 10, step: 1 },              // apples per tap before upgrades and vitamins
   bites_per_level: { value: 1, min: 1, max: 10, step: 1 },       // Bigger Bites: apples added per tap per level
