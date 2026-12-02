@@ -1021,7 +1021,8 @@ function drawTitle() {
   button('start', 0, 0, W, H, startGame);
   // club members turn on tokens with the club's code (registered after start, so it does not start the game)
   if (isClub()) text(T.clubMsg > 0 ? 'Club mode on! Tokens are back' : 'Club mode  ♥', W / 2, 1186, 24, C.pinkDark, 'center', 'bold', C.paper);
-  else { panel(210, 1160, W - 420, 52, 20, C.cream, C.ink, 2.5, false); text('Club member? Tap here', W / 2, 1186, 22, C.ink); button('club', 210, 1160, W - 420, 52, () => openKeyboard('code')); }
+  else { panel(210, 1160, W - 420, 52, 20, C.cream, C.ink, 2.5, false); text('Club member? Tap here', W / 2, 1186, 22, C.ink); }
+  button('club', 210, 1160, W - 420, 52, () => openKeyboard('code')); // in club mode too: the admin code goes in the same box
   // thanks to the artist: a tappable credit that opens her Instagram
   panel(130, 1048, W - 260, 92, 28, C.paper, C.pink, 4);
   text('Sera & Carus original concept art by', W / 2, 1076, 20, C.soft, 'center', 'normal');
@@ -1128,8 +1129,40 @@ function kbType(k, onScreen) {
 }
 function kbDone() {
   if (K.mode === 'name') { S.name = K.text.trim() || 'Player'; save(); events.push({ type: 'name', name: S.name }); enterOrchard(); return; }
+  if (K.text.trim().toUpperCase() === ADMIN_CODE) { A = { loop: S.loop }; scene = 'admin'; sfx.award(); events.push({ type: 'admin' }); return; }
   if (K.text.trim().toUpperCase() === CLUB_CODE) { S.club = true; save(); sfx.award(); T.clubMsg = 3; scene = 'title'; events.push({ type: 'club' }); }
   else { K.msg = 'That code is not right'; K.shake = 0.4; sfx.no(); buzz(30); }
+}
+// ---- Admin: the admin code opens a loop picker that jumps straight to any loop (for testing and showing off)
+const ADMIN_CODE = 'SERAADMIN', ADMIN_MAX_LOOP = 99;
+let A = null; // {loop}: the loop picked on the admin screen
+// vitamins a player would hold on reaching loop n, as if each earlier loop ended right at its goal (no Check-up Plus)
+function vitaminsBefore(n) {
+  let v = 0;
+  for (let l = 1; l < n; l++) { const a = loopGoal(l) / tune.vitamin_div; v += Math.floor(l + 1 < tune.late_from_loop || tune.vitamin_power === 0.5 ? Math.sqrt(a) : Math.pow(a, tune.vitamin_power)); }
+  return v;
+}
+function jumpToLoop(n) { // a fresh start of loop n: like arriving there by check-up, with that loop's vitamins
+  S.loop = n; S.vitamins = vitaminsBefore(n);
+  S.apples = 0; S.loopApples = 0; S.up = freshSave().up; S.helpers = freshSave().helpers; S.appetite = tune.appetite_taps; S.pool = 0; S.loopRuns = 0;
+  S.loopTime = 0; S.teddyAt = 0; S.teddyFound = 0; S.unitSeen = 0; T.keptBites = 0;
+  T.bursts = {}; T.disp = 0; T.frenzy = 0; T.readyPinged = true; T.teddy = null; T.golden = null;
+  sfx.checkup(); events.push({ type: 'jump', loop: n }); save();
+  scene = 'unlock'; T.overT = 0;
+}
+function drawAdmin() {
+  BTN = []; pic(bgKey(), 0, 0, W, H); dim(0.6);
+  panel(60, 200, W - 120, 860, 34, C.paper);
+  text('Admin', W / 2, 270, 52, C.pink, 'center', 'bold', C.ink);
+  text('Pick a loop to jump to', W / 2, 330, 26, C.soft, 'center', 'normal');
+  fitText(`Loop ${A.loop}`, W / 2, 470, 96, W - 200, C.green, 'center', 'bold', C.ink);
+  text(A.loop >= CL(0) ? 'The clinic' : 'The orchard', W / 2, 560, 28, C.ink);
+  fitText(`Everything x${fmtX(1 + vitaminsBefore(A.loop) * tune.vitamin_bonus)} · goal ${fmt(loopGoal(A.loop))}`, W / 2, 610, 26, W - 180, C.soft, 'center', 'normal');
+  const step = (d, label, x) => { panel(x, 670, 130, 100, 24, C.cream); text(label, x + 65, 720, 36, C.ink); button('adm' + label, x, 670, 130, 100, () => { A.loop = Math.max(1, Math.min(ADMIN_MAX_LOOP, A.loop + d)); sfx.tap(); }, { repeat: true }); };
+  step(-5, '-5', 90); step(-1, '-1', 230); step(1, '+1', 360); step(5, '+5', 500);
+  bigButton('adm-go', `Go to loop ${A.loop}`, 110, 810, W - 220, 100, C.green, () => jumpToLoop(A.loop));
+  text('Starts that loop fresh: apples, upgrades and helpers reset', W / 2, 950, 20, C.soft, 'center', 'normal');
+  panel(W / 2 - 120, 980, 240, 64, 22, C.cream); text('Back', W / 2, 1012, 28, C.ink); button('adm-back', W / 2 - 120, 980, 240, 64, () => { scene = 'title'; });
 }
 function kbCancel() { if (K.mode === 'name') { S.name = 'Player'; save(); enterOrchard(); } else scene = 'title'; }
 function drawName() {
@@ -1281,6 +1314,7 @@ const scenes = {
     update(dt) { T.t += dt; K.shake = Math.max(0, K.shake - dt); K.flashT = Math.max(0, K.flashT - dt); },
     draw: drawName,
   },
+  admin: { update(dt) { T.t += dt; }, draw: drawAdmin },
   play: {
     down(x, y) {
       if (T.golden) { const [gx, gy] = heartPos(T.golden); if (Math.hypot(x - gx, y - gy) < 75) {
