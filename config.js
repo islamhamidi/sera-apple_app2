@@ -104,6 +104,7 @@ window.CONFIG = {
   award_diamond_at: { value: 30, min: 1, max: 80, step: 1 },     // apples in one run for Diamond Tier Gamer (and diamond snacklets for good)
 
   // ---- Carus's check-up (the reset) and the loops
+  max_loops: { value: 24, min: 3, max: 99, step: 1 },            // final loop: the game ends with a completion card after check-up 24
   loop_goal: { value: 1000000000, min: 100, max: 1e15, step: 100 },  // apples earned in loop 1 to open the check-up
   loop_goal_mult: { value: 12, min: 2, max: 100, step: 1 },      // each loop's goal is this many times the last
   // Loops before late_from_loop play exactly like the club version; from it on the goals grow more gently
@@ -156,6 +157,64 @@ window.CONFIG = {
   clinic_growth: { value: 4, min: 1.5, max: 20, step: 0.5 },     // price growth of the clinic upgrades
   // Team Call (clinic loop +6): every idle helper at once, cheaper
   team_discount: { value: 0.2, min: 0, max: 0.8, step: 0.05 },   // share off the sum of their prices
+
+  // ---- The garden (stage 3): the awareness path, loops 13-20. Pink ribbons on the left (October),
+  // blue moustache ribbons on the right (November). The clinic's upgrades and gates stay on.
+  garden_from_loop: { value: 13, min: 2, max: 40, step: 1 },     // loop the garden opens: bare at +0, decorated from +1, golden from +4
+  // Ribbon pops in the bushes: pink = stronger taps and appetite, blue = faster helpers, both = the United Stand
+  pop_first: { value: 15, min: 1, max: 120, step: 1 },           // seconds into a garden visit before the first pop
+  pop_every_min: { value: 7, min: 1, max: 60, step: 0.5 },       // seconds between pops, at least
+  pop_every_max: { value: 14, min: 1, max: 120, step: 0.5 },     // ... at most
+  pop_stay: { value: 4.5, min: 1, max: 15, step: 0.5 },          // seconds a pop waits in the bushes
+  pop_pair_chance: { value: 0.4, min: 0, max: 1, step: 0.05 },   // chance pink and blue pop together (a United Stand chance)
+  pink_time: { value: 8, min: 1, max: 30, step: 0.5 },           // pink rose: seconds of stronger taps
+  pink_tap_mult: { value: 3, min: 1, max: 20, step: 0.5 },       // ... taps (yours and helpers') pay this many times
+  pink_appetite: { value: 0.25, min: 0, max: 1, step: 0.05 },    // ... and this share of Sera's appetite fills at once
+  blue_time: { value: 8, min: 1, max: 30, step: 0.5 },           // blue moustache: seconds of supercharged helpers
+  blue_helper_mult: { value: 3, min: 1, max: 20, step: 0.5 },    // ... helpers tap this many times as fast
+  united_window: { value: 3, min: 0.5, max: 10, step: 0.5 },     // tap pink and blue within this many seconds: the United Stand
+  united_time: { value: 6, min: 1, max: 30, step: 0.5 },         // United Stand: frenzy seconds
+  united_taps: { value: 200, min: 0, max: 5000, step: 10 },      // ... a shower worth this many taps
+  united_run_mult: { value: 2, min: 1, max: 10, step: 0.5 },     // ... and the next run pays this many times
+  // Ribbon Booth (helper, garden loop +0): taps, and catches the pops you miss while it works
+  booth_cost: { value: 3e7, min: 1, max: 1e15, step: 1000 },     // Ribbon Booth first price
+  booth_rate: { value: 150, min: 1, max: 1000, step: 1 },        // taps per second
+  booth_time: { value: 6, min: 1, max: 30, step: 0.5 },          // burst seconds
+  // Weeds in runs: bump one and Sera stops; eating a treat turns the nearest weed into flowers
+  weed_after: { value: 8, min: 1, max: 40, step: 1 },            // the first weed sprouts after this many treats in a run, then one after each treat
+  weed_after_late: { value: 5, min: 1, max: 40, step: 1 },       // ... from garden loop +2, sooner
+  weed_spread_every: { value: 7, min: 1, max: 60, step: 0.5 },   // from garden loop +2, a weed spreads to a cell beside it this often (seconds)
+  weed_max: { value: 6, min: 1, max: 20, step: 1 },              // weeds on the board at most
+  weed_bonus: { value: 0.5, min: 0, max: 5, step: 0.05 },        // flowers pay this share of the treat's bonus
+  // Early Screening (garden loop +1): shows where the next treat grows; treats pay more
+  screen_cost: { value: 3e12, min: 1, max: 1e22, step: 1000 },   // first price
+  screen_bonus: { value: 0.25, min: 0, max: 2, step: 0.05 },     // treats pay +this share per level
+  screen_max_level: { value: 3, min: 1, max: 10, step: 1 },
+  // Stronger Together (garden loop +2): a bigger, longer United Stand
+  together_cost: { value: 1e13, min: 1, max: 1e22, step: 1000 },
+  together_per_level: { value: 0.5, min: 0, max: 5, step: 0.1 }, // United Stand shower and seconds +this share per level
+  together_max_level: { value: 4, min: 1, max: 10, step: 1 },
+  // Blooming Orchard (garden loop +3): the check-up keeps more Bigger Bites; more crunches
+  blooming_cost: { value: 3e13, min: 1, max: 1e22, step: 1000 },
+  blooming_keep_add: { value: 0.05, min: 0, max: 0.3, step: 0.01 }, // Bigger Bites kept at a check-up +this per level (20% -> 35% at 3)
+  blooming_crit_add: { value: 0.005, min: 0, max: 0.05, step: 0.001 }, // critical crunch chance +this per level
+  blooming_max_level: { value: 3, min: 1, max: 10, step: 1 },
+  // Stache Power (garden loop +4): golden runs come more often; helper levels multiply more
+  stache_cost: { value: 1e14, min: 1, max: 1e22, step: 1000 },
+  stache_golden_add: { value: 0.035, min: 0, max: 0.2, step: 0.005 }, // golden run chance +this per level (1 in 10 -> about 1 in 6 at 2)
+  stache_level_add: { value: 0.25, min: 0, max: 2, step: 0.05 }, // helper level multiplier +this per level
+  stache_max_level: { value: 2, min: 1, max: 6, step: 1 },
+  // Awareness Walk (helper, garden loop +5): a parade that calls another helper now and then
+  walk_cost: { value: 3e10, min: 1, max: 1e18, step: 1000 },     // first price
+  walk_rate: { value: 250, min: 1, max: 2000, step: 1 },         // taps per second
+  walk_time: { value: 8, min: 1, max: 30, step: 0.5 },           // burst seconds
+  walk_call_every: { value: 3, min: 0.5, max: 20, step: 0.5 },   // seconds between its calls (each starts one other helper's burst)
+  // Spread the Word (garden loop +6): more vitamins for every run this loop
+  spread_cost: { value: 1e15, min: 1, max: 1e22, step: 1000 },
+  spread_per_run: { value: 0.01, min: 0, max: 0.2, step: 0.005 }, // vitamins +this share per run this loop, per level
+  spread_max_runs: { value: 50, min: 1, max: 500, step: 1 },     // runs counted at most
+  spread_max_level: { value: 3, min: 1, max: 10, step: 1 },
+  garden_growth: { value: 4, min: 1.5, max: 20, step: 0.5 },     // price growth of the garden upgrades
 
   // ---- Coming back
   away_rate: { value: 0.25, min: 0, max: 5, step: 0.05 },        // taps' worth per second earned while away
