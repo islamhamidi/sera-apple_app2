@@ -324,3 +324,148 @@
   model: "claude-opus-5-5"
   date: 2026-12-02
   ships: false
+- path: assets/garden-bg-1.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art) garden_path_booth_1080x1920.png, scaled to 720x1280 WebP with ffmpeg (stage 3, the garden)"
+  date: 2026-12-05
+  ships: true
+- path: assets/garden-bg-2.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art) garden_path_booth_decorated_1080x1920.png, scaled to 720x1280 WebP with ffmpeg (stage 3, the garden)"
+  date: 2026-12-05
+  ships: true
+- path: assets/garden-bg-3.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art) garden_path_booth_golden_hour_1080x1920.png, scaled to 720x1280 WebP with ffmpeg (stage 3, the garden)"
+  date: 2026-12-05
+  ships: true
+- path: assets/comic-weeds.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art) comic_weed_macaron_flowers.png, scaled to 960x536 WebP with ffmpeg (stage 3, the garden)"
+  date: 2026-12-05
+  ships: true
+- path: assets/pop-rose.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art) pink_rose_ribbon_1024.png, scaled to 256x256 WebP with ffmpeg (stage 3, the garden)"
+  date: 2026-12-05
+  ships: true
+- path: assets/pop-stache.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art) blue_ribbon_moustache_1024.png, scaled to 256x256 WebP with ffmpeg (stage 3, the garden)"
+  date: 2026-12-05
+  ships: true
+- path: assets/united.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art) pink_blue_heart_ribbon_1024.png, scaled to 256x256 WebP with ffmpeg (stage 3, the garden)"
+  date: 2026-12-05
+  ships: true
+- path: assets/booth.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art) volunteer_booth_snake_1024.png, scaled to 300x300 WebP with ffmpeg (stage 3, the garden)"
+  date: 2026-12-05
+  ships: true
+- path: assets/booth-busy.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art) volunteer_booth_snake_tossing_1024.png, scaled to 300x300 WebP with ffmpeg (stage 3, the garden)"
+  date: 2026-12-05
+  ships: true
+- path: assets/walk.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art) awareness_walk_parade_1024x512.png, scaled to 512x256 WebP with ffmpeg (stage 3, the garden)"
+  date: 2026-12-05
+  ships: true
+- path: assets/walk-icon.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art) awareness_walk_parade_1024x512.png, scaled to its middle two walkers cropped, 160x160 WebP with ffmpeg (stage 3, the garden)"
+  date: 2026-12-05
+  ships: true
+- path: assets/treat-pink.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art) strawberry_macaron_ribbon_1024.png, scaled to 256x256 WebP with ffmpeg (stage 3, the garden)"
+  date: 2026-12-05
+  ships: true
+- path: assets/treat-blue.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art) chocolate_muffin_blue_cup_1024.png, scaled to 256x256 WebP with ffmpeg (stage 3, the garden)"
+  date: 2026-12-05
+  ships: true
+- path: assets/weed.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art) grumpy_weed_sprout_1024.png, scaled to 160x160 WebP with ffmpeg (stage 3, the garden)"
+  date: 2026-12-05
+  ships: true
+- path: assets/weed-big.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art) grumpy_weed_bushy_1024.png, scaled to 160x160 WebP with ffmpeg (stage 3, the garden)"
+  date: 2026-12-05
+  ships: true
+- path: assets/weed-gone.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art) dirt_patch_flowers_pop_1024.png, scaled to 200x200 WebP with ffmpeg (stage 3, the garden)"
+  date: 2026-12-05
+  ships: true
+- path: assets/up-screening.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art) upgrade_early_screening_1024.png, scaled to 160x160 WebP with ffmpeg (stage 3, the garden)"
+  date: 2026-12-05
+  ships: true
+- path: assets/up-together.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art) upgrade_stronger_together_1024.png, scaled to 160x160 WebP with ffmpeg (stage 3, the garden)"
+  date: 2026-12-05
+  ships: true
+- path: assets/up-blooming.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art) upgrade_blooming_orchard_1024.png, scaled to 160x160 WebP with ffmpeg (stage 3, the garden)"
+  date: 2026-12-05
+  ships: true
+- path: assets/up-stache.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art) upgrade_stache_power_1024.png, scaled to 160x160 WebP with ffmpeg (stage 3, the garden)"
+  date: 2026-12-05
+  ships: true
+- path: assets/up-spread.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art) upgrade_spread_the_word_1024.png, scaled to 160x160 WebP with ffmpeg (stage 3, the garden)"
+  date: 2026-12-05
+  ships: true
+- path: assets/snacklet-rose.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art) snacklet_idle_rose_512x512.png, scaled to 300x300 WebP with ffmpeg (stage 3, the garden)"
+  date: 2026-12-05
+  ships: true
+- path: assets/snacklet-stache.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art) snacklet_idle_moustache_512x512.png, scaled to 300x300 WebP with ffmpeg (stage 3, the garden)"
+  date: 2026-12-05
+  ships: true
+- path: assets/snacklet-spin-rose.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art) snacklet_spinning_rose_512x512.png, scaled to 300x300 WebP with ffmpeg (stage 3, the garden)"
+  date: 2026-12-05
+  ships: true
+- path: assets/snacklet-spin-stache.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art) snacklet_spinning_moustache_512x512.png, scaled to 300x300 WebP with ffmpeg (stage 3, the garden)"
+  date: 2026-12-05
+  ships: true
+- path: assets/snacklet-diamond-rose.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art) snacklet_diamond_idle_quartz_rose_512x512.png, scaled to 300x300 WebP with ffmpeg (stage 3, the garden)"
+  date: 2026-12-05
+  ships: true
+- path: assets/snacklet-diamond-stache.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art) snacklet_diamond_idle_glass_moustache_512x512.png, scaled to 300x300 WebP with ffmpeg (stage 3, the garden)"
+  date: 2026-12-05
+  ships: true
+- path: assets/snacklet-spin-diamond-rose.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art) snacklet_diamond_spinning_quartz_rose_512x512.png, scaled to 300x300 WebP with ffmpeg (stage 3, the garden)"
+  date: 2026-12-05
+  ships: true
+- path: assets/snacklet-spin-diamond-stache.webp
+  origin: you
+  tool: "from C:/Users/Asus/Desktop/incremantal snack (the person's AI-generated art) snacklet_diamond_spinning_glass_moustache_512x512.png, scaled to 300x300 WebP with ffmpeg (stage 3, the garden)"
+  date: 2026-12-05
+  ships: true
