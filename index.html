@@ -1334,7 +1334,8 @@ function bigButton(id, label, x, y, w, h, fill, fn) {
 function drawTitle() {
   BTN = [];
   pic(bgKey(), 0, 0, W, H);
-  pic('tree', 192, 330, 336, 378);
+  if (inGarden()) drawGardenBooth(0);
+  else pic('tree', 192, 330, 336, 378);
   picC('snacklet', 200, 690, 170, 170, Math.sin(T.t * 2) * 0.05);
   picC('carus-basket', 540, 680, 190, 190, Math.sin(T.t * 2 + 1) * 0.05);
   panel(50, 120, W - 100, 170, 34, C.paper);
