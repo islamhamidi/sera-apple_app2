@@ -1,0 +1,24 @@
+{
+  "name": "Sera's Orchard",
+  "short_name": "Sera's Orchard",
+  "description": "Tap Sera's orchard, swipe through Snack Runs, unlock the Clinic & Awareness Garden, and grow your harvest.",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#cfe0b1",
+  "theme_color": "#cfe0b1",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
