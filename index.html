@@ -91,7 +91,7 @@
   <div class="side-stage" id="sp-st3"><b>3. Awareness Garden</b><span>Loops 13–24 · Ribbons & Trials</span></div>
   <div class="side-stat" id="side-progress">Loop 1 / 24 · Best Run: 0</div>
 </aside>
-<script src="config.js?v=25"></script>
+<script src="config.js?v=26"></script>
 <script src="assets/art.js?v=20"></script>
 <script>
 'use strict';
@@ -408,7 +408,7 @@ const I18N = {
     snackRun: 'Snack Run', snackRunGo: 'SNACK RUN!', bridgeCallout: 'Tap pool × Run combo = HUGE harvest!',
     paused: 'Paused', resume: 'Resume', controls: 'Controls', soundOn: 'Sound: On', soundOff: 'Sound: Off',
     endRun: 'End Run (Keep Harvest)', harvest: 'Harvest!', collect: 'Collect', runAgain: 'Run Again!', shareRun: 'Share',
-    copied: 'Copied!', missions: 'Missions', dailyRun: 'Daily', map: 'Map', saveBackup: 'Save',
+    copied: 'Copied!', missions: 'Missions', dailyRun: 'Daily', endlessRun: 'Endless', map: 'Map', saveBackup: 'Save',
     tabUp: 'Upgrades', tabClinic: 'Clinic', tabGarden: 'Garden', tabHelp: 'Helpers',
     awayTitle: 'While you were away', awayHint: "Helpers gather up to 8h while you're away",
     rotateH: 'Please rotate your phone', rotateP: "Sera's Orchard plays best in portrait mode.",
@@ -425,7 +425,7 @@ const I18N = {
     snackRun: 'جولة الأفعى', snackRunGo: 'ابدأ الجولة!', bridgeCallout: 'مخزون الضغط × كومبو الجولة = حصاد ضخم!',
     paused: 'إيقاف مؤقت', resume: 'متابعة', controls: 'التحكم', soundOn: 'الصوت: تشغيل', soundOff: 'الصوت: كتم',
     endRun: 'إنهاء الجولة (حفظ الحصاد)', harvest: 'الحصاد!', collect: 'جمع', runAgain: 'العب مجدداً!', shareRun: 'مشاركة',
-    copied: 'تم النسخ!', missions: 'المهام', dailyRun: 'اليومي', map: 'الخريطة', saveBackup: 'حفظ',
+    copied: 'تم النسخ!', missions: 'المهام', dailyRun: 'اليومي', endlessRun: 'لانهائي', map: 'الخريطة', saveBackup: 'حفظ',
     tabUp: 'تطويرات', tabClinic: 'العيادة', tabGarden: 'الحديقة', tabHelp: 'المساعدون',
     awayTitle: 'أثناء غيابك', awayHint: 'المساعدون يجمعون حتى 8 ساعات أثناء غيابك',
     rotateH: 'يرجى تدوير الهاتف', rotateP: 'تعمل اللعبة بشكل أفضل في الوضع العمودي.',
@@ -442,7 +442,7 @@ const I18N = {
     snackRun: 'Carrera Snack', snackRunGo: '¡A CORRER!', bridgeCallout: '¡Pozo × Combo = GRAN cosecha!',
     paused: 'Pausa', resume: 'Seguir', controls: 'Controles', soundOn: 'Sonido: Sí', soundOff: 'Sonido: No',
     endRun: 'Terminar (Guardar)', harvest: '¡Cosecha!', collect: 'Recoger', runAgain: '¡Otra vez!', shareRun: 'Compartir',
-    copied: '¡Copiado!', missions: 'Misiones', dailyRun: 'Diario', map: 'Mapa', saveBackup: 'Guardar',
+    copied: '¡Copiado!', missions: 'Misiones', dailyRun: 'Diario', endlessRun: 'Infinito', map: 'Mapa', saveBackup: 'Guardar',
     tabUp: 'Mejoras', tabClinic: 'Clínica', tabGarden: 'Jardín', tabHelp: 'Ayuda',
     awayTitle: 'Mientras no estabas', awayHint: 'Los ayudantes recogen hasta 8h sin conexión',
     rotateH: 'Gira tu teléfono', rotateP: "Sera's Orchard se juega mejor en vertical.",
@@ -459,7 +459,7 @@ const I18N = {
     snackRun: 'Corrida Snack', snackRunGo: 'CORRER!', bridgeCallout: 'Poço × Combo = COLHEITA ENORME!',
     paused: 'Pausado', resume: 'Continuar', controls: 'Controles', soundOn: 'Som: Ligado', soundOff: 'Som: Mudo',
     endRun: 'Encerrar (Manter)', harvest: 'Colheita!', collect: 'Coletar', runAgain: 'De novo!', shareRun: 'Partilhar',
-    copied: 'Copiado!', missions: 'Missões', dailyRun: 'Diário', map: 'Mapa', saveBackup: 'Salvar',
+    copied: 'Copiado!', missions: 'Missões', dailyRun: 'Diário', endlessRun: 'Infinito', map: 'Mapa', saveBackup: 'Salvar',
     tabUp: 'Melhorias', tabClinic: 'Clínica', tabGarden: 'Jardim', tabHelp: 'Ajudantes',
     awayTitle: 'Enquanto você esteve fora', awayHint: 'Ajudantes colhem até 8h enquanto você dorme',
     rotateH: 'Gire seu celular', rotateP: "Sera's Orchard funciona melhor na vertical.",
@@ -476,7 +476,7 @@ const I18N = {
     snackRun: 'Course Snack', snackRunGo: 'EN COURSE !', bridgeCallout: 'Réserve × Combo = MÉGA récolte !',
     paused: 'Pause', resume: 'Reprendre', controls: 'Contrôles', soundOn: 'Son : Oui', soundOff: 'Son : Non',
     endRun: 'Finir (Garder récolte)', harvest: 'Récolte !', collect: 'Collecter', runAgain: 'Rejouer !', shareRun: 'Partager',
-    copied: 'Copié !', missions: 'Missions', dailyRun: 'Défi', map: 'Carte', saveBackup: 'Sauv.',
+    copied: 'Copié !', missions: 'Missions', dailyRun: 'Défi', endlessRun: 'Infini', map: 'Carte', saveBackup: 'Sauv.',
     tabUp: 'Amélior.', tabClinic: 'Clinique', tabGarden: 'Jardin', tabHelp: 'Aides',
     awayTitle: 'Pendant votre absence', awayHint: 'Vos aides récoltent jusqu’à 8h hors ligne',
     rotateH: 'Tournez votre téléphone', rotateP: "Sera's Orchard se joue en mode portrait.",
@@ -493,7 +493,7 @@ const I18N = {
     snackRun: 'Atıştırma Koşusu', snackRunGo: 'KOŞU BAŞLASIN!', bridgeCallout: 'Havuz × Kombo = DEV hasat!',
     paused: 'Duraklatıldı', resume: 'Devam Et', controls: 'Kontroller', soundOn: 'Ses: Açık', soundOff: 'Ses: Kapalı',
     endRun: 'Koşuyu Bitir (Hasadı Al)', harvest: 'Hasat!', collect: 'Topla', runAgain: 'Tekrar Koş!', shareRun: 'Paylaş',
-    copied: 'Kopyalandı!', missions: 'Görevler', dailyRun: 'Günlük', map: 'Harita', saveBackup: 'Yedek',
+    copied: 'Kopyalandı!', missions: 'Görevler', dailyRun: 'Günlük', endlessRun: 'Sonsuz', map: 'Harita', saveBackup: 'Yedek',
     tabUp: 'Geliştir', tabClinic: 'Klinik', tabGarden: 'Bahçe', tabHelp: 'Yardımcı',
     awayTitle: 'Sen yokken', awayHint: 'Yardımcılar yokken 8 saate kadar toplar',
     rotateH: 'Telefonunu dik tut', rotateP: "Sera's Orchard dikey modda en iyi oynanır.",
@@ -592,7 +592,8 @@ function freshSave() {
     uid: makeAnonId(), firstSeen: Date.now(), firstTapSent: false, firstBuySent: false,
     src: detectSrc(), lang: detectLang(), a2hsShown: false,
     lastGiftDay: '', dailyVisits: 0, freeGolden: false,
-    missions: null, missionsDone: 0, dailyBest: {}, dailyPlayed: '', ngMedals: {} };
+    missions: null, missionsDone: 0, dailyBest: {}, dailyPlayed: '', ngMedals: {},
+    endlessBest: 0, endlessBestWave: 1, endlessPlayedDay: '', endlessUnlocked: false };
 }
 let S = freshSave();
 let knownSaveRev = 0;
@@ -614,7 +615,8 @@ function applyLoadedSave(d) {
   if (!S.ngMedals || typeof S.ngMedals !== 'object') S.ngMedals = {};
   if (!S.name) S.name = 'Player';
   if (S.charged === true) S.charged = 1; else if (!S.charged) S.charged = 0;
-  if (S.loop > (tune.max_loops || 24)) { S.loop = tune.max_loops || 24; S.done = true; }
+  if (S.done) { S.endlessUnlocked = true; S.done = false; if (S.loop <= (tune.max_loops || 24)) S.loop = (tune.max_loops || 24) + 1; }
+  if (S.loop > (tune.max_loops || 24)) S.endlessUnlocked = true;
   knownSaveRev = S.saveRev || 0;
   applyLangDom();
 }
@@ -647,7 +649,7 @@ function importSaveString(str) {
     const json = typeof TextDecoder !== 'undefined' ? new TextDecoder().decode(bytes) : bin;
     const d = JSON.parse(json);
     if (!d || typeof d !== 'object' || !Number.isFinite(d.loop) || !Number.isFinite(d.apples) || d.apples < 0) return { ok: false, msg: 'Corrupted save data' };
-    d.loop = Math.max(1, Math.min(tune.max_loops || 24, Math.floor(d.loop)));
+    d.loop = Math.max(1, Math.min(9999, Math.floor(d.loop)));
     applyLoadedSave(d);
     setMuted(!!S.muted, false);
     resetOrchardFx();
@@ -1159,7 +1161,18 @@ const TRIALS = {
   23: { id: 'surge', name: 'Trial III: Surge Sprint', desc: 'Surge Wave every 4 treats (x2.5 pay) · Vitamins x1.5', vitMult: 1.5 },
   24: { id: 'finale', name: 'Final Trial: United Finale', desc: 'Full Garden Climax · Double Vitamins x2!', vitMult: 2.0 },
 };
-const trialInfo = (l = S.loop) => TRIALS[l] || null;
+const trialInfo = (l = S.loop) => {
+  if (TRIALS[l]) return TRIALS[l];
+  const cap = tune.max_loops || 24;
+  if (l > cap) {
+    const idx = l - cap;
+    const base = TRIALS[21 + ((idx - 1) % 4)];
+    const vitMult = +(2.0 + 0.15 * idx).toFixed(2);
+    const shortName = base.name.replace(/^[^:]+:\s*/, '');
+    return { id: base.id, name: `Endless #${idx}: ${shortName}`, desc: `Endless Loop ∞ · ${base.desc.replace(/Vitamins x[\d.]+!?/, 'Vitamins x' + vitMult)}`, vitMult, endless: true };
+  }
+  return null;
+};
 const vitaminsNow = () => {
   const tr = trialInfo();
   const base = S.loop + 1 < tune.late_from_loop || tune.vitamin_power === 0.5 ? Math.sqrt(S.loopApples / tune.vitamin_div) : Math.pow(S.loopApples / tune.vitamin_div, tune.vitamin_power);
@@ -1175,7 +1188,7 @@ const inClinic = (l = S.loop) => l >= CL(0) && !inGarden(l); // looks only: the 
 const bgKey = () => (inGarden() ? (S.loop < GA(1) ? 'garden-bg-1' : S.loop < GA(4) ? 'garden-bg-2' : 'garden-bg-3') : inClinic() ? 'clinic-bg' : 'orchard-bg');
 const PATIENTS = ['kid-tee', 'grandpa-djellaba', 'grandma-hijab', 'office-worker', 'mum-abaya', 'dad-workshirt', 'grandpa-balding', 'auntie-skirt', 'kid-shorts', 'big-sister', 'teen-shirt'];
 const snackWord = (k = 2) => (inGarden() ? (k === 1 ? 'treat' : 'treats') : inClinic() ? (k === 1 ? 'patient' : 'patients') : (k === 1 ? 'apple' : 'apples'));
-const jackpotFirst = () => (R && R.isDaily ? tune.jackpot_at : tune.jackpot_at - S.up.sweet); // Sweet Tooth: the big snack comes sooner (Daily uses standard 10)
+const jackpotFirst = () => (R && (R.isDaily || R.isEndless) ? tune.jackpot_at : tune.jackpot_at - S.up.sweet); // Sweet Tooth: the big snack comes sooner (Daily/Endless use standard 10)
 const isJackpot = i => i === jackpotFirst() || i === 2 * jackpotFirst();
 const foodSize = i => (isJackpot(i) ? tune.big_apple_size : 2);
 const mysteryOn = () => S.loop >= CL(3);                            // the big snack becomes the mystery patient
@@ -1215,7 +1228,8 @@ const heartWait = () => 1 - S.up.bigheart * tune.bigheart_wait_cut; // Big Heart
 const frenzyTime = () => tune.frenzy_time + S.up.bigheart * tune.bigheart_frenzy_add;
 const teddyOn = () => S.loop >= CL(2);
 const maxLoops = () => tune.max_loops || 24;
-const checkupReady = () => !S.done && S.loop <= maxLoops() && S.loopApples >= loopGoal();
+const isEndlessLoop = (l = S.loop) => l > maxLoops();
+const checkupReady = () => S.loopApples >= loopGoal();
 const UNIT_NAMES = ['Thousand', 'Million', 'Billion', 'Trillion', 'Quadrillion', 'Quintillion', 'Sextillion', 'Septillion', 'Octillion', 'Nonillion', 'Decillion'];
 function gain(v) {
   S.apples += v; S.loopApples += v; S.totalApples += v;
@@ -1494,7 +1508,7 @@ function startRun() {
     ready: tune.ready_time, headAngle: angleOf('up'), chomp: 0, apples: 0, bites: 0, harvest: 0, baseHarvest: 0, lives: S.up.life,
     shields, goldenImmunity: golden && S.up.stache > 0, crewPrime, stacheSurge, pinkActive, blueActive, holdRate, wallGrace: Math.max(S.up.slow, wasFirstRun ? 1 : 0),
     coyote: 0, coyoteUsed: false, hitstop: 0, startBest: S.bestRun || 0, newBestShown: false, newBest: false,
-    isDaily: false, dailySeedKey: '', partialJackpot: 0, biteLog: [], adReviveUsed: false,
+    isDaily: false, isEndless: false, wave: 1, dailySeedKey: '', partialJackpot: 0, biteLog: [], adReviveUsed: false,
     dead: 0, cause: '', manualEnd: false, wasFirstRun, cellHit: false, parts: [], pops: [], rings: [], blooms: [], sweeps: [], shake: 0, tier: null, revive: 0, t: 0, banner: null,
     weeds: [], gone: [], spreadT: 0, next: null, hazeDrop: 0, bonusCombo: startCombo, surgeT: 0, surgeSurvived: 0, clears: 0, triageRebate: 0,
     apple: { x: hc, y: hr - 7, n: 2, eaten: [false, false, false, false], born: 0, food: firstFood, wasPreviewed: false, rush: null }, golden, charges };
@@ -1525,7 +1539,7 @@ function startDailyRun() {
     ready: tune.ready_time, headAngle: angleOf('up'), chomp: 0, apples: 0, bites: 0, harvest: 0, baseHarvest: 0, lives: 0,
     shields: 0, goldenImmunity: false, crewPrime: false, stacheSurge: false, pinkActive: false, blueActive: false, holdRate: 0, wallGrace: 0,
     coyote: 0, coyoteUsed: false, hitstop: 0, startBest: (S.dailyBest && S.dailyBest[key]) || 0, newBestShown: false, newBest: false,
-    isDaily: true, dailySeedKey: key, partialJackpot: 0, biteLog: [], adReviveUsed: false,
+    isDaily: true, isEndless: false, wave: 1, dailySeedKey: key, partialJackpot: 0, biteLog: [], adReviveUsed: false,
     dead: 0, cause: '', manualEnd: false, wasFirstRun: false, cellHit: false, parts: [], pops: [], rings: [], blooms: [], sweeps: [], shake: 0, tier: null, revive: 0, t: 0,
     banner: { s: `DAILY ORCHARD · ${key}`, life: 2.4, c: C.goldDark },
     weeds: [], gone: [], spreadT: 0, next: null, hazeDrop: 0, bonusCombo: 0, surgeT: 0, surgeSurvived: 0, clears: 0, triageRebate: 0,
@@ -1534,9 +1548,32 @@ function startDailyRun() {
   swipes.clear(); scene = 'run'; sfx.ready(); PORTAL.gameplayStart(); events.push({ type: 'dailyRun', key });
   track('daily_run_start', { daily_key: key });
 }
-// Steady Pace lowers how much faster Sera gets per apple; Daily Run uses standard speed for fair global competition
-const speedGain = (lv = S.up.slow) => Math.max(0, tune.speed_per_apple - (R && R.isDaily ? 0 : lv * tune.slow_per_level));
-const runSpeed = () => Math.min(tune.max_speed, tune.start_speed + speedGain() * R.apples);
+const endlessStage = (wave = (R && R.wave) || 1) => (wave - 1) % 4; // 0: Orchard, 1: Clinic, 2: Garden, 3: Golden Garden
+const endlessWorldName = (wave = (R && R.wave) || 1) => ['Orchard', 'Clinic', 'Garden', 'Golden Garden'][endlessStage(wave)];
+function startEndlessRun() {
+  const cols = tune.run_cols, rows = tune.run_rows;
+  const bx = (W - cols * CELL) / 2, by = 150;
+  const hc = Math.floor(cols / 2) - 1, hr = rows - 5;
+  const body = []; for (let i = 0; i < tune.start_length; i++) body.push([hc, hr + i]);
+  R = { cols, rows, bx, by, body, prev: body.map(p => p.slice()), dir: 'up', queue: [], grow: 0, moveT: 0,
+    ready: tune.ready_time, headAngle: angleOf('up'), chomp: 0, apples: 0, bites: 0, harvest: 0, baseHarvest: 0, lives: 0,
+    shields: 0, goldenImmunity: false, crewPrime: false, stacheSurge: false, pinkActive: false, blueActive: false, holdRate: 0, wallGrace: 1,
+    coyote: 0, coyoteUsed: false, hitstop: 0, startBest: S.endlessBest || 0, newBestShown: false, newBest: false,
+    isDaily: false, isEndless: true, wave: 1, dailySeedKey: '', partialJackpot: 0, biteLog: [], adReviveUsed: false,
+    dead: 0, cause: '', manualEnd: false, wasFirstRun: false, cellHit: false, parts: [], pops: [], rings: [], blooms: [], sweeps: [], shake: 0, tier: null, revive: 0, t: 0,
+    banner: { s: '♾️ ENDLESS WAVE 1 · ORCHARD', life: 2.4, c: C.pinkDark },
+    weeds: [], gone: [], spreadT: 0, next: null, hazeDrop: 0, bonusCombo: 0, surgeT: 0, surgeSurvived: 0, clears: 0, triageRebate: 0,
+    apple: { x: hc, y: hr - 7, n: 2, eaten: [false, false, false, false], born: 0, food: 'apple', wasPreviewed: false, rush: null }, golden: false, charges: 0 };
+  R.pool = Math.max(runPool(), baseTap() * tune.run_floor_taps);
+  swipes.clear(); scene = 'run'; sfx.ready(); PORTAL.gameplayStart(); events.push({ type: 'endlessRun' });
+  track('endless_run_start', { prev_best: S.endlessBest || 0, loop: S.loop });
+}
+// Steady Pace lowers how much faster Sera gets per apple; Daily & Endless use fair arcade speed scaling
+const speedGain = (lv = S.up.slow) => (R && R.isEndless ? tune.speed_per_apple * 0.7 : Math.max(0, tune.speed_per_apple - (R && R.isDaily ? 0 : lv * tune.slow_per_level)));
+const runSpeed = () => {
+  const cap = R && R.isEndless ? Math.min(15, tune.max_speed + Math.floor(((R.wave || 1) - 1) / 4) * 0.75) : tune.max_speed;
+  return Math.min(cap, tune.start_speed + speedGain() * R.apples);
+};
 const rcx = c => R.bx + (c + 0.5) * CELL, rcy = r => R.by + (r + 0.5) * CELL;
 function queueTurn(d) {
   if (!R || R.dead) return;
@@ -1598,6 +1635,12 @@ function drawControls() {
 // what Sera eats: apples in the orchard, patients in the clinic, macarons/muffins in the garden (Stage 3 Golden keeps treat art + golden aura!)
 function pickFood(n, golden = R && R.golden) {
   if (R && R.isDaily) return 'apple';
+  if (R && R.isEndless) {
+    const st = endlessStage(R.wave);
+    if (st >= 2) return fxr() < 0.5 ? 'treat-pink' : 'treat-blue';
+    if (st === 1) return n > 2 ? 'mystery' : 'patient-' + PATIENTS[Math.floor(fxr() * PATIENTS.length)];
+    return n > 2 ? 'golden-apple' : 'apple';
+  }
   if (inGarden()) return fxr() < 0.5 ? 'treat-pink' : 'treat-blue';
   if (golden) return inClinic() ? 'mystery' : 'golden-apple';
   if (!inClinic()) return 'apple'; if (n > 2 && mysteryOn()) return 'mystery'; return 'patient-' + PATIENTS[Math.floor(fxr() * PATIENTS.length)];
@@ -1633,7 +1676,7 @@ function spawnApple(n = 2) {
     const away = spots.filter(([x, y]) => !((x < m || x + n > R.cols - m) && (y < m || y + n > R.rows - m)));
     if (away.length) spots.splice(0, spots.length, ...away);
   }
-  const isDaily = !!(R && R.isDaily);
+  const isDaily = !!(R && (R.isDaily || R.isEndless));
   // E3 Crowded Board: from treat #20 onward (Loop 5+), spawn in the farther half of the board from Sera's head (with fallback)
   if (!isDaily && S.loop >= tune.late_from_loop && R.apples >= 19) {
     const minDist = Math.floor((R.cols + R.rows) * 0.4);
@@ -1763,14 +1806,30 @@ function moveSnake() {
       sfx.apple(R.apples - 1, an > 2 || justBeatBest); events.push({ type: 'apple', apples: R.apples });
       missionProgress('eat', 1);
       missionProgress('combo', R.apples, 'max');
-      if (!R.isDaily) {
+      if (!R.isDaily && !R.isEndless) {
         if (R.apples === tune.award_silver_at) { R.tier = 'silver'; R.banner = { s: 'Silver token! (+10% Harvest)', life: 2.2, c: '#8a9bb0' }; sfx.award(); NGIO.unlockMedal('silver'); PORTAL.happytime(); }
         if (R.apples === tune.award_gold_at) { R.tier = 'gold'; R.banner = { s: 'Gold token! (+15% Vitamins)', life: 2.2, c: C.goldDark }; sfx.award(); NGIO.unlockMedal('gold'); PORTAL.happytime(); }
         if (R.apples === tune.award_diamond_at) { R.tier = 'diamond'; R.banner = { s: 'Diamond token! (+10% Combo)', life: 2.6, c: '#5f9fc9' }; sfx.award(); NGIO.unlockMedal('diamond'); PORTAL.happytime(); }
         if (R.tier && TIER_RANK[R.tier] > TIER_RANK[S.bestTier || 'none']) { S.bestTier = R.tier; save(); }
       }
+      // Endless Arcade Wave Progression (every 10 snacks = Wave Clear + world rotation + Shield!)
+      if (R.isEndless) {
+        if (endlessStage(R.wave) >= 2) {
+          const treatColor = a.food === 'treat-pink' ? 'pink' : a.food === 'treat-blue' ? 'blue' : null;
+          clearCellsNear(a.x + an / 2, a.y + an / 2, treatColor);
+        }
+        if (R.apples > 0 && R.apples % 10 === 0) {
+          R.wave++;
+          R.weeds = [];
+          const gotShield = R.shields < 2;
+          if (gotShield) R.shields++;
+          R.banner = { s: `♾️ WAVE ${R.wave} · ${endlessWorldName(R.wave).toUpperCase()}${gotShield ? ' (+1 Shield!)' : ''}`, life: 2.5, c: C.goldDark };
+          runBurst(W / 2, R.by + 110, 42, [C.gold, C.pink, '#7eb6d9', C.green, C.paper], 360);
+          sfx.award(); buzz(30); PORTAL.happytime();
+        }
+      }
       // Stage 3 Rogue Cell counterplay & escalations
-      if (inGarden() && !R.isDaily) {
+      if (inGarden() && !R.isDaily && !R.isEndless) {
         const treatColor = a.food === 'treat-pink' ? 'pink' : a.food === 'treat-blue' ? 'blue' : null;
         // 1) Proximity Bloom Clear (4 tiles, or 8 tiles with Stache Surge!)
         clearCellsNear(a.x + an / 2, a.y + an / 2, treatColor);
@@ -1790,7 +1849,10 @@ function moveSnake() {
         }
       }
       if (!spawnApple(foodSize(R.apples + 1))) endRun();
-      else if (inGarden() && !R.isDaily && R.apples >= tune.weed_after) {
+      else if (R.isEndless && endlessStage(R.wave) >= 2 && R.weeds.length < Math.min(5, R.wave)) {
+        if (R.apples % 2 === 0) sproutCell();
+      }
+      else if (inGarden() && !R.isDaily && !R.isEndless && R.apples >= tune.weed_after) {
         sproutCell();
         // Loop 18+ Surge Waves: every 5th treat (every 4th in Loop 23 Trial III) past treat #5
         const surgeEvery = S.loop === 23 ? 4 : 5;
@@ -1915,10 +1977,36 @@ function buildRunShareText() {
   if (R.isDaily) {
     return `${grid}\n📅 Sera's Orchard Daily (${R.dailySeedKey})\n${R.apples} apples · ${R.bites} bites · Best: ${S.dailyBest[R.dailySeedKey] || R.apples}`;
   }
+  if (R.isEndless) {
+    return `${grid}\n♾️ Sera's Orchard Endless · Wave ${R.wave || 1}\n${R.apples} snacks · ${R.bites} bites · Best: ${S.endlessBest || R.apples}`;
+  }
   return `${grid}\n🐍 Sera's Orchard · Loop ${S.loop}\n${R.apples} ${snackWord(R.apples)} · +${fmt(R.harvest)} · ${badge}`;
 }
 function endRun() {
   PORTAL.gameplayStop();
+  if (R.isEndless) {
+    const prevE = S.endlessBest || 0;
+    const isNewBest = R.apples > prevE;
+    if (isNewBest) { S.endlessBest = R.apples; R.newBest = true; }
+    if ((R.wave || 1) > (S.endlessBestWave || 1)) S.endlessBestWave = R.wave || 1;
+    const key = todayKey();
+    const firstToday = S.endlessPlayedDay !== key && R.apples >= 5;
+    if (firstToday || (isNewBest && R.apples >= 3)) {
+      if (firstToday) S.endlessPlayedDay = key;
+      const eBonus = Math.floor(runPool() * 0.35 + R.apples * baseTap() * 6);
+      R.harvest = eBonus;
+      gain(eBonus);
+    } else {
+      R.harvest = 0;
+    }
+    missionProgress('run', 1);
+    T.harvestAnim = 0; T.harvestStep = 0;
+    scene = 'harvest'; T.overT = 0;
+    if (TEL.sessionStarted) save();
+    else patchSave({ endlessBest: S.endlessBest, endlessBestWave: S.endlessBestWave, endlessPlayedDay: S.endlessPlayedDay, apples: S.apples, loopApples: S.loopApples, totalApples: S.totalApples });
+    track('endless_run_end', { apples: R.apples, wave: R.wave || 1, new_best: !!R.newBest, reason: R.manualEnd ? 'manual' : R.cellHit ? 'cell' : R.cause.includes('tail') ? 'tail' : 'wall' });
+    return;
+  }
   if (R.isDaily) {
     if (savedDailySeed !== null) { seed = savedDailySeed; savedDailySeed = null; }
     if (!S.dailyBest) S.dailyBest = {};
@@ -2136,13 +2224,13 @@ function drawCell(w) { // Storybook-styled Rogue Cell (telegraphing, veiled, arm
 }
 function drawRun() {
   BTN = [];
-  const runBg = R.isDaily ? 'orchard-bg' : bgKey();
+  const runBg = R.isDaily ? 'orchard-bg' : R.isEndless ? (['orchard-bg', 'clinic-bg', 'garden-bg-2', 'garden-bg-3'][endlessStage(R.wave)]) : bgKey();
   if (ready(IMG[runBg])) { pic(runBg, 0, 0, W, H); ctx.fillStyle = 'rgba(243,233,210,0.55)'; ctx.fillRect(0, 0, W, H); }
   else clear('#cfe0b1');
   ctx.save();
   if (R.shake > 0) { const m = R.shake * 20; ctx.translate(Math.sin(R.t * 90) * m, Math.cos(R.t * 77) * m * 0.6); }
   const bw = R.cols * CELL, bh = R.rows * CELL;
-  const boardTheme = R.isDaily ? 'classic' : (inGarden() ? (S.loop >= GA(4) ? 'gardenGold' : 'garden') : inClinic() ? 'clinic' : 'classic');
+  const boardTheme = R.isDaily ? 'classic' : R.isEndless ? (['classic', 'clinic', 'garden', 'gardenGold'][endlessStage(R.wave)]) : (inGarden() ? (S.loop >= GA(4) ? 'gardenGold' : 'garden') : inClinic() ? 'clinic' : 'classic');
   layer(`board-${boardTheme}-${R.cols}x${R.rows}`, R.bx - 12, R.by - 12, bw + 28, bh + 30, () => {
     const isG = boardTheme === 'garden' || boardTheme === 'gardenGold', isGold = boardTheme === 'gardenGold', isC = boardTheme === 'clinic';
     panel(R.bx - 12, R.by - 12, bw + 24, bh + 24, 22, isGold ? '#ebd28a' : isG ? '#d7be9b' : isC ? '#c4dce8' : '#cfe0b1', C.ink, 4);
@@ -2257,9 +2345,11 @@ function drawRun() {
   pic('basket', 28, 22, 96, 96);
   const hudTag = R.isDaily
     ? `DAILY ${R.dailySeedKey}${R.apples ? ' · BEST ' + Math.max(R.startBest, R.apples) : ''}`
-    : `HARVEST${R.golden ? ` · ${R.goldenImmunity ? 'IMMUNE' : 'GOLDEN'} x${tune.golden_run_mult}` : ''}${R.surgeT > 0 ? ` · SURGE x${S.loop === 23 ? '2.5' : '2'}!` : ''}${R.apples ? ' · COMBO x' + fmtX(comboMult(R.apples + 1)) : ''}`;
+    : R.isEndless
+      ? `♾️ ENDLESS · WAVE ${R.wave || 1} (${endlessWorldName(R.wave)})${R.startBest ? ' · BEST ' + Math.max(R.startBest, R.apples) : ''}`
+      : `HARVEST${R.golden ? ` · ${R.goldenImmunity ? 'IMMUNE' : 'GOLDEN'} x${tune.golden_run_mult}` : ''}${R.surgeT > 0 ? ` · SURGE x${S.loop === 23 ? '2.5' : '2'}!` : ''}${R.apples ? ' · COMBO x' + fmtX(comboMult(R.apples + 1)) : ''}`;
   fitLiveText(hudTag, 136, 46, 17, 295, R.surgeT > 0 ? C.redDark : R.golden || R.isDaily ? C.goldDark : C.pinkDark, 'left');
-  fitLiveText(R.isDaily ? `${R.apples} apples` : '+' + fmt(R.harvest), 136, 86, 46, 300, C.ink, 'left');
+  fitLiveText(R.isDaily ? `${R.apples} apples` : R.isEndless ? `${R.apples} snacks` : '+' + fmt(R.harvest), 136, 86, 46, 300, C.ink, 'left');
   // Live "2 to Best!" -> "NEW BEST!" badge in top HUD slot so Extra Lives & Ribbon Shields ALWAYS stay visible below!
   const toBest = R.startBest - R.apples;
   const hasBestBadge = R.newBestShown || (R.startBest >= 3 && toBest >= 1 && toBest <= 2);
@@ -2271,7 +2361,7 @@ function drawRun() {
     fitLiveText(t('toBest', { n: toBest }), 526, 32, 14, 146, C.goldDark);
   }
   const appleY = hasBestBadge ? 68 : 62;
-  picC(R.isDaily ? 'apple' : inGarden() ? 'treat-pink' : inClinic() ? 'patient-kid-tee' : 'apple', 470, appleY, hasBestBadge ? 44 : 52, hasBestBadge ? 44 : 52);
+  picC(R.isDaily ? 'apple' : R.isEndless ? (endlessStage(R.wave) >= 2 ? 'treat-pink' : endlessStage(R.wave) === 1 ? 'patient-kid-tee' : 'apple') : inGarden() ? 'treat-pink' : inClinic() ? 'patient-kid-tee' : 'apple', 470, appleY, hasBestBadge ? 44 : 52, hasBestBadge ? 44 : 52);
   liveText('x' + R.apples, 500, appleY + 2, hasBestBadge ? 28 : 32, C.ink, 'left');
   for (let i = 0; i < R.lives; i++) heart(466 + i * 32, 108, 10);
   // Ribbon Shields badge next to hearts (always visible even during NEW BEST!)
@@ -2556,18 +2646,18 @@ function drawOrchard() {
     if (S.streakTier) liveText('x' + fmtX(streakHelperMult()), 432, 118, 15, C.goldDark, 'center', 'bold', C.paper);
   }
   if (S.vitamins > 0) { panel(482, 34, 160, 84, 20, '#fde9f2', C.ink, 2.5, false); picC('vitamin', 514, 76, 40, 40, -0.3); fitText('x' + fmtX(mult()), 586, 62, 28, 96, C.pinkDark); fitText(fmt(S.vitamins) + ' vit.', 586, 98, 16, 96, C.soft); }
-  // loop progress bar + compact Stage Roadmap pill (stops cleanly after loop 24)
-  const goal = loopGoal(), p = S.done ? 1 : Math.min(1, S.loopApples / goal), rdy = checkupReady(), cap = maxLoops(), tr = trialInfo();
+  // loop progress bar + compact Stage Roadmap pill (continues into Endless Loops ∞ past Loop 24!)
+  const goal = loopGoal(), p = Math.min(1, S.loopApples / goal), rdy = checkupReady(), cap = maxLoops(), tr = trialInfo(), inEnd = isEndlessLoop();
   const by = 148, mapW = 112, barW = W - 32 - mapW - 8;
   if (rdy) {
     ctx.save(); ctx.strokeStyle = `rgba(243,198,77,${0.45 + Math.sin(T.t * 7) * 0.35})`; ctx.lineWidth = 8;
     roundRect(14, by - 2, barW + 4, 56, 20); ctx.stroke(); ctx.restore();
   }
-  panel(16, by, barW, 52, 18, S.done ? '#fff4d6' : rdy ? '#fde9f2' : C.paper, S.done ? C.goldDark : rdy ? C.pinkDark : C.ink, S.done || rdy ? 4 : 3);
+  panel(16, by, barW, 52, 18, rdy ? '#fde9f2' : inEnd ? '#fff4d6' : C.paper, rdy ? C.pinkDark : inEnd ? C.goldDark : C.ink, rdy || inEnd ? 4 : 3);
   ctx.save(); roundRect(20, by + 4, (barW - 8) * p, 44, 15);
-  ctx.fillStyle = S.done ? 'rgba(243,198,77,0.45)' : rdy ? `rgba(222,139,181,${0.55 + Math.sin(T.t * 6) * 0.25})` : 'rgba(157,181,127,0.6)'; ctx.fill(); ctx.restore();
-  const label = S.done ? `All ${cap} loops complete! More coming soon`
-    : rdy ? (S.loop >= cap ? `Loop ${S.loop} done! Final check-up!` : `Check-up ready! (+${fmt(vitaminsNow())} vit.)`)
+  ctx.fillStyle = rdy ? `rgba(222,139,181,${0.55 + Math.sin(T.t * 6) * 0.25})` : inEnd ? 'rgba(243,198,77,0.48)' : 'rgba(157,181,127,0.6)'; ctx.fill(); ctx.restore();
+  const label = rdy ? (S.loop === cap ? `Loop ${cap} done! Unlock Endless ∞!` : `Check-up ready! (+${fmt(vitaminsNow())} vit.)`)
+    : inEnd ? `♾️ ${tr ? tr.name : `Endless Loop ${S.loop}`} · ${fmt(goal)} (${Math.floor(p * 100)}%)`
     : `${tr ? tr.name : `Loop ${S.loop}/${cap}`} · ${fmt(goal)} (${Math.floor(p * 100)}%)`;
   fitLiveText(label, 16 + barW / 2, by + 27, 20, barW - 24, C.ink);
   if (rdy) button('checkup', 16, by, barW, 52, () => { PORTAL.gameplayStop(); scene = 'checkup'; });
@@ -2588,6 +2678,10 @@ function drawOrchard() {
     panel(16, 208, 174, 40, 16, mReady > 0 ? C.gold : 'rgba(255,250,240,0.92)', mReady > 0 ? C.pinkDark : C.ink, 2.5);
     fitLiveText(mReady > 0 ? `${t('missions')} · ${mReady}!` : `${t('missions')} (3)`, 103, 228, 17, 158, mReady > 0 ? C.ink : C.soft);
     button('missions', 16, 208, 174, 40, () => { sfx.tap(); scene = 'missions'; });
+    const eBest = S.endlessBest || 0;
+    panel(268, 208, 184, 40, 16, '#fde9f2', C.pinkDark, 2.5);
+    fitLiveText(eBest > 0 ? `♾️ ${t('endlessRun')} · ${eBest}` : `♾️ ${t('endlessRun')}`, 360, 228, 17, 168, C.pinkDark);
+    button('endless-run', 268, 208, 184, 40, () => { sfx.tap(); startEndlessRun(); });
     const dDone = S.dailyPlayed === todayKey(), dBest = (S.dailyBest && S.dailyBest[todayKey()]) || 0;
     panel(W - 190, 208, 174, 40, 16, dDone ? '#eef6e3' : 'rgba(255,250,240,0.92)', dDone ? C.greenDark : C.ink, 2.5);
     fitLiveText(dBest > 0 ? `${t('dailyRun')} · ${dBest}🍎` : `📅 ${t('dailyRun')}`, W - 103, 228, 17, 158, dDone ? C.greenDark : C.pinkDark);
@@ -2816,7 +2910,7 @@ function drawTitle() {
   const hasProgress = S.totalApples > 0 || S.loop > 1 || S.vitamins > 0;
   const blink = 0.75 + Math.sin(T.t * 5) * 0.25;
   ctx.save(); ctx.globalAlpha = blink; fitText(t('tapToStart'), hasProgress ? W / 2 - 38 : W / 2, 900, 54, hasProgress ? 372 : W - 80, C.pink, 'center', 'bold', C.ink); ctx.restore();
-  if (hasProgress) fitText(`${t('welcomeBack')}${S.name && S.name !== 'Player' ? ', ' + S.name : ''}!  ${S.done ? `All ${maxLoops()} loops done!` : `Loop ${S.loop} / ${maxLoops()}`}`, W / 2, 970, 26, W - 80, C.ink, 'center', 'bold', C.paper);
+  if (hasProgress) fitText(`${t('welcomeBack')}${S.name && S.name !== 'Player' ? ', ' + S.name : ''}!  ${isEndlessLoop() ? `Endless ∞ · Loop ${S.loop}` : `Loop ${S.loop} / ${maxLoops()}`}`, W / 2, 970, 26, W - 80, C.ink, 'center', 'bold', C.paper);
   else if (T.clubMsg > 0) fitText('MediqClub Edition unlocked!', W / 2, 970, 28, W - 80, C.pinkDark, 'center', 'bold', C.paper);
   fitText(t('controlsHint'), W / 2, 1246, 20, W - 60, C.ink, 'center', 'normal', C.paper);
   button('start', 0, 0, W, H, startGame);
@@ -2827,7 +2921,10 @@ function drawTitle() {
   panel(116, 30, 92, 52, 18, C.cream, '#111111', 3);
   fitText(t('saveBackup'), 162, 56, 19, 76, C.ink);
   button('title-save', 116, 30, 92, 52, () => { T.saveMsg = ''; sfx.tap(); scene = 'saveModal'; });
-  // Top-right Daily Run pill + Sound mute toggle
+  // Top-right Endless Run pill + Daily Run pill + Sound mute toggle
+  panel(W - 344, 30, 126, 52, 18, '#fde9f2', C.pinkDark, 3);
+  fitText('♾️ ' + t('endlessRun'), W - 281, 56, 19, 110, C.pinkDark);
+  button('title-endless', W - 344, 30, 126, 52, () => { sfx.tap(); startEndlessRun(); });
   panel(W - 210, 30, 114, 52, 18, '#fff4d6', C.goldDark, 3);
   fitText('📅 ' + t('dailyRun'), W - 153, 56, 19, 98, C.ink);
   button('title-daily', W - 210, 30, 114, 52, () => { sfx.tap(); startDailyRun(); });
@@ -2871,7 +2968,7 @@ function drawHarvest() {
   const anim = T.harvestAnim === undefined ? 1.2 : T.harvestAnim;
   // Tapping the card skips the 1.2s Balatro cascade straight to the total!
   if (anim < 1.2) button('skip-cascade', 54, 195, W - 108, 635, () => { T.harvestAnim = 1.2; T.harvestStep = 3; sfx.cascade(3); });
-  text(R.isDaily ? `Daily Orchard · ${R.dailySeedKey}` : (R.cause ? `Sera bumped ${R.cause}` : 'Sera is full!'), W / 2, 250, 26, R.cellHit ? C.redDark : C.soft);
+  text(R.isDaily ? `Daily Orchard · ${R.dailySeedKey}` : R.isEndless ? `♾️ Endless Mode · Wave ${R.wave || 1} (${endlessWorldName(R.wave)})` : (R.cause ? `Sera bumped ${R.cause}` : 'Sera is full!'), W / 2, 250, 26, R.cellHit ? C.redDark : C.soft);
   fitText(R.newBest ? t('newBest') : t('harvest'), W / 2, 314, 58, W - 150, R.newBest ? C.goldDark : C.pink, 'center', 'bold', C.ink);
   picC('basket', W / 2, 434, 175, 175, Math.sin(T.t * 3) * 0.05);
   // Theatrical 1.2s Balatro multiplier cascade (Base -> x Combo -> x Special -> TOTAL!)
@@ -2887,21 +2984,23 @@ function drawHarvest() {
   const s1 = anim >= 0.05, s2 = anim >= 0.35, s3 = anim >= 0.70;
   const partsTxt = R.isDaily && R.harvest === 0
     ? (S.dailyPlayed === R.dailySeedKey ? 'Daily bonus claimed · High-score run!' : 'Eat 1+ apple for today\'s Daily Bonus!')
-    : [
+    : R.isEndless && R.harvest === 0
+      ? `Wave ${R.wave || 1} reached · Beat ${S.endlessBest || 5} snacks for a New Best bonus!`
+      : [
       s1 ? `Base +${fmt(baseVal)}` : '',
       s2 && R.apples > 0 ? `× Combo x${fmtX(maxCombo)}` : '',
       s3 && specParts.length ? `× ${specParts[0]}` : '',
     ].filter(Boolean).join('  ');
-  fitLiveText(partsTxt || 'Calculating...', W / 2, py + 31, 20, W - 216, R.isDaily && R.harvest === 0 ? C.soft : s3 && specParts.length ? C.goldDark : s2 ? C.pinkDark : C.ink);
+  fitLiveText(partsTxt || 'Calculating...', W / 2, py + 31, 20, W - 216, (R.isDaily || R.isEndless) && R.harvest === 0 ? C.soft : s3 && specParts.length ? C.goldDark : s2 ? C.pinkDark : C.ink);
   // Animated Total Harvest pop
   const totProg = Math.min(1, anim / 1.05);
   const shownTotal = totProg >= 1 ? R.harvest : Math.floor(R.harvest * (1 - Math.pow(1 - totProg, 3)));
   const popScale = anim >= 1.0 && anim < 1.2 ? 1 + Math.sin(((anim - 1.0) / 0.2) * Math.PI) * 0.14 : 1;
   ctx.save(); ctx.translate(W / 2, 666); ctx.scale(popScale, popScale);
-  fitLiveText(R.isDaily && R.harvest === 0 ? `${R.apples} apples` : '+' + fmt(shownTotal), 0, 0, 68, W - 180, C.green, 'center', 'bold', C.ink);
+  fitLiveText(R.isDaily && R.harvest === 0 ? `${R.apples} apples` : R.isEndless && R.harvest === 0 ? `${R.apples} snacks` : '+' + fmt(shownTotal), 0, 0, 68, W - 180, C.green, 'center', 'bold', C.ink);
   ctx.restore();
-  const bestShow = R.isDaily ? ((S.dailyBest && S.dailyBest[R.dailySeedKey]) || R.apples) : S.bestRun;
-  fitText(`${R.apples} ${R.isDaily ? 'apples' : snackWord(R.apples)} · ${R.bites} bites${R.clears ? ` · ${R.clears} cleared` : ''} · best ${bestShow}`, W / 2, 730, 22, W - 150, C.soft, 'center', 'normal');
+  const bestShow = R.isDaily ? ((S.dailyBest && S.dailyBest[R.dailySeedKey]) || R.apples) : R.isEndless ? (S.endlessBest || R.apples) : S.bestRun;
+  fitText(`${R.apples} ${R.isDaily ? 'apples' : R.isEndless ? 'snacks' : snackWord(R.apples)} · ${R.bites} bites${R.isEndless ? ` · Wave ${R.wave || 1}` : ''}${R.clears ? ` · ${R.clears} cleared` : ''} · best ${bestShow}`, W / 2, 730, 22, W - 150, C.soft, 'center', 'normal');
   const extras = [
     R.partialJackpot > 0 ? `Partial 3x3 +${fmt(R.partialJackpot)}` : '',
     R.lifeBonus > 0 ? `+${pct(R.lifeBonus)}% unused life` : '',
@@ -2909,15 +3008,16 @@ function drawHarvest() {
     R.cellHit && inGarden() && !R.goldenImmunity ? 'Cell Fatigue: tap booth 8x!' : '',
   ].filter(Boolean).join(' · ');
   if (extras) fitText(extras, W / 2, 768, 20, W - 150, R.cellHit ? C.redDark : C.pinkDark, 'center', 'bold');
-  // Instant "Run Again!" (when appetite refilled or Daily Run) + "Collect" + "Share"
-  const canAgain = R.isDaily || S.appetite >= appetiteNeed();
+  // Instant "Run Again!" (when appetite refilled, Daily, or Endless) + "Collect" + "Share"
+  const canAgain = R.isDaily || R.isEndless || S.appetite >= appetiteNeed();
   if (canAgain) {
-    bigButton('run-again', R.isDaily ? 'Retry Daily' : t('runAgain'), 94, 814, 264, 92, C.gold, () => {
+    bigButton('run-again', R.isDaily ? 'Retry Daily' : R.isEndless ? 'Retry Endless' : t('runAgain'), 94, 814, 264, 92, C.gold, () => {
       if (R.isDaily) startDailyRun();
+      else if (R.isEndless) startEndlessRun();
       else { collectHarvest(); startRun(); }
     });
-    bigButton('collect', R.isDaily ? 'Orchard' : t('collect'), 372, 814, 254, 92, C.green, () => {
-      if (R.isDaily) { if (!TEL.sessionStarted) enterOrchard(); else { scene = 'play'; PORTAL.gameplayStart(); } } else collectHarvest();
+    bigButton('collect', (R.isDaily || R.isEndless) ? 'Orchard' : t('collect'), 372, 814, 254, 92, C.green, () => {
+      if (R.isDaily || R.isEndless) { if (!TEL.sessionStarted) enterOrchard(); else { scene = 'play'; PORTAL.gameplayStart(); } } else collectHarvest();
     });
   } else {
     bigButton('collect', t('collect'), 130, 814, W - 260, 92, C.green, collectHarvest);
@@ -2971,29 +3071,22 @@ function drawCheckup() {
   fitText(`+${fmt(v)} vitamin${v === 1 ? '' : 's'}`, 220, 645, 44, W - 300, C.pinkDark, 'left', 'bold', C.ink);
   text(`Everything x${fmtX(mult())} -> x${fmtX(m2)}`, 220, 690, 26, C.ink, 'left');
   text(`Starts over: apples, upgrades, helpers (keeps ${pct(keepShare())}% of Bigger Bites)`, W / 2, 770, 22, C.soft, 'center', 'normal');
-  const nxt = S.loop + 1, news = newIn(nxt), finalLoop = S.loop >= maxLoops(), nextTrial = trialInfo(nxt);
-  if (finalLoop) { text(`Finish your final loop (${maxLoops()} / ${maxLoops()})!`, W / 2, 855, 28, C.pinkDark); text('Claim your final vitamins and complete the game!', W / 2, 895, 22, C.soft, 'center', 'normal'); }
+  const nxt = S.loop + 1, news = newIn(nxt), finalLoop = S.loop === maxLoops(), nextTrial = trialInfo(nxt);
+  if (finalLoop) { text(`Finish Loop ${maxLoops()} / ${maxLoops()} & Unlock Endless ∞!`, W / 2, 855, 27, C.pinkDark); text('Claim your final vitamins and enter infinite Endless Loops!', W / 2, 895, 22, C.soft, 'center', 'normal'); }
   else if (nextTrial) { text(`Loop ${nxt}: ${nextTrial.name}`, W / 2, 850, 28, C.pinkDark); fitText(nextTrial.desc, W / 2, 895, 22, W - 120, C.ink, 'center', 'normal'); }
   else if (news.length) { text(nxt === CL(0) ? `Loop ${nxt}: the clinic opens!` : nxt === GA(0) ? `Loop ${nxt}: the garden opens!` : `New in loop ${nxt}:`, W / 2, 830, 26, C.ink); const sp = Math.min(150, Math.floor((W - 140) / news.length)); news.forEach((x, i) => { const cx = W / 2 + (i - (news.length - 1) / 2) * sp; picC(x.icon, cx, 900, 72, 72); fitText(x.name, cx, 952, 19, sp - 8, C.ink); }); }
   else { text(`Loop ${nxt} / ${maxLoops()}: a bigger goal,`, W / 2, 850, 28, C.ink); text('so more vitamins at its check-up', W / 2, 890, 28, C.ink); }
-  bigButton('do-checkup', finalLoop ? 'Finish!' : 'Check-up!', 70, 1010, 330, 110, C.pink, doCheckup);
+  bigButton('do-checkup', finalLoop ? 'Endless ∞!' : 'Check-up!', 70, 1010, 330, 110, C.pink, doCheckup);
   panel(420, 1010, 230, 110, 26, C.cream); text('Not yet', 535, 1065, 30, C.ink); button('not-yet', 420, 1010, 230, 110, () => { scene = 'play'; PORTAL.gameplayStart(); });
 }
 function doCheckup() {
   const fromLoop = S.loop, prevLoopSec = Math.round(S.loopTime || 0), prevLoopRuns = S.loopRuns || 0;
-  const v = vitaminsNow(), cap = maxLoops(), finished = S.loop >= cap;
+  const v = vitaminsNow(), cap = maxLoops(), finishedCampaign = S.loop === cap;
   S.vitamins += v;
-  if (finished) {
-    S.loop = cap; S.done = true; T.keptBites = 0;
-    T.bursts = {}; T.frenzy = 0; T.teddy = null; T.golden = null; T.rate = 0; T.rateAcc = 0; T.rateT = 0; T.peakRate = 0; T.peakHold = 0; T.hype = 0; T.fatigue = 0; T.fatigueTaps = 0; T.recovery = 0; S.charged = 0; resetRibbons();
-    sfx.award(); buzz(80); events.push({ type: 'complete', loop: S.loop, vitamins: S.vitamins });
-    track('checkup_complete', { from_loop: fromLoop, to_loop: S.loop, loop_sec: prevLoopSec, loop_runs: prevLoopRuns, vitamins_gained: v, finished: true });
-    track('stage_unlocked', { milestone: 'finale' });
-    NGIO.unlockMedal('finale'); PORTAL.happytime();
-    scene = 'unlock'; T.overT = 0; save(); return;
-  }
   const excess = S.loop >= tune.late_from_loop ? Math.max(0, S.loopApples - loopGoal(S.loop)) : 0; // S1-C: overshoot carries from Loop 5+
   S.loop++;
+  if (finishedCampaign) { S.endlessUnlocked = true; S.done = false; }
+  T.justFinishedCampaign = finishedCampaign;
   const keep = Math.floor(S.up.bites * keepShare()); // #9 a head start: the next loop opens with these levels
   const carry = Math.floor(Math.min(excess, loopGoal(S.loop) * tune.overshoot_cap));
   let carryUnits = 0;
@@ -3004,8 +3097,15 @@ function doCheckup() {
   T.rate = 0; T.rateAcc = 0; T.rateT = 0; T.peakRate = 0; T.peakHold = 0; T.hype = 0; T.fatigue = 0; T.fatigueTaps = 0; T.recovery = 0; resetRibbons();
   // Prestige-Loop Starter Automation (Loop 3+): auto-fire a free starter Snacklet burst & preserve S.buyMode!
   if (S.loop >= 3) startBurst(HELPERS[0]);
-  sfx.checkup(); buzz(60); PORTAL.happytime(); events.push({ type: 'checkup', loop: S.loop, vitamins: S.vitamins });
-  track('checkup_complete', { from_loop: fromLoop, to_loop: S.loop, loop_sec: prevLoopSec, loop_runs: prevLoopRuns, vitamins_gained: v, finished: false });
+  if (finishedCampaign) {
+    sfx.award(); buzz(80); events.push({ type: 'complete', loop: S.loop, vitamins: S.vitamins });
+    track('stage_unlocked', { milestone: 'finale' });
+    NGIO.unlockMedal('finale');
+  } else {
+    sfx.checkup(); buzz(60); events.push({ type: 'checkup', loop: S.loop, vitamins: S.vitamins });
+  }
+  PORTAL.happytime();
+  track('checkup_complete', { from_loop: fromLoop, to_loop: S.loop, loop_sec: prevLoopSec, loop_runs: prevLoopRuns, vitamins_gained: v, finished: finishedCampaign, endless: isEndlessLoop() });
   if (S.loop === 2) NGIO.unlockMedal('loop2');
   if (S.loop === CL(0)) { track('stage_unlocked', { milestone: 'clinic' }); NGIO.unlockMedal('clinic'); }
   else if (S.loop === GA(0)) { track('stage_unlocked', { milestone: 'garden' }); NGIO.unlockMedal('garden'); }
@@ -3014,10 +3114,10 @@ function doCheckup() {
 function drawUnlock() {
   BTN = []; drawOrchard(); BTN = []; dim(0.85);
   panel(50, 220, W - 100, 820, 34, C.paper);
-  const news = newIn(S.loop), cap = maxLoops(), finished = S.done, tr = trialInfo(), done = finished || (!news.length && !tr);
+  const news = newIn(S.loop), cap = maxLoops(), finished = !!T.justFinishedCampaign, tr = trialInfo(), done = finished || (!news.length && !tr);
   fitText(finished ? `All ${cap} loops complete!` : tr ? tr.name : S.loop === CL(0) ? 'The clinic opens!' : S.loop === GA(0) ? 'The garden opens!' : `Loop ${S.loop}!`, W / 2, 300, 52, W - 140, C.pink, 'center', 'bold', C.ink);
   picC(finished || tr ? 'united' : 'vitamin', W / 2, 440, 150, 150, Math.sin(T.t * 3) * (finished ? 0.08 : 0.2));
-  if ((T.keptBites || T.carryApples) && !finished) {
+  if ((T.keptBites || T.carryApples)) {
     const hs = [T.keptBites ? `Bigger Bites Lv ${T.keptBites}` : '', T.carryApples ? `Carryover +${fmt(T.carryApples)}` : ''].filter(Boolean).join(' · ');
     fitText(`Head start: ${hs}`, W / 2, 600, 22, W - 140, C.green, 'center', 'bold', C.ink);
   }
@@ -3025,7 +3125,7 @@ function drawUnlock() {
   if (finished) {
     picC('booth-busy', W / 2, 705, 170, 170, Math.sin(T.t * 3) * 0.05);
     text("You finished Sera's Orchard!", W / 2, 820, 30, C.greenDark, 'center', 'bold');
-    text('More stages and loops coming soon!', W / 2, 860, 26, C.ink);
+    text('Endless Loops ∞ unlocked — keep growing!', W / 2, 860, 25, C.ink);
   } else if (tr) {
     picC('booth-busy', W / 2, 705, 160, 160, Math.sin(T.t * 3) * 0.05);
     fitText(tr.desc, W / 2, 835, 25, W - 140, C.ink);
@@ -3038,7 +3138,7 @@ function drawUnlock() {
     const sp = Math.min(180, Math.floor((W - 140) / news.length));
     news.forEach((x, i) => { const cx = W / 2 + (i - (news.length - 1) / 2) * sp; picC(x.icon, cx, 740, 110, 110, Math.sin(T.t * 3 + i) * 0.08); fitText(x.name, cx, 830, 22, sp - 10, C.ink); });
   }
-  bigButton('unlock-ok', finished ? 'Back to garden' : "Let's grow!", 160, 920, W - 320, 96, C.green, afterUnlock);
+  bigButton('unlock-ok', finished ? 'Enter Endless ∞!' : "Let's grow!", 160, 920, W - 320, 96, C.green, afterUnlock);
 }
 // the first time in the garden, the Rogue Cells are introduced; after Loop 1 Check-up, offer deferred PWA Add-to-Home-Screen once!
 function afterUnlock() {
@@ -3647,8 +3747,11 @@ const scenes = {
       }
       // S1-A: R.pool grows live every second of active Snake play (x2 faster if Blue Ribbon crossed into the run!)
       if (R.holdRate > 0) R.pool += R.holdRate * tune.run_hold_rate * (R.blueActive ? 2 : 1) * dt;
-      // Stage 3 Rogue Cell timers: telegraphing, spreading (Loop 14+), Wilt Haze (Loop 15+), and Surge Waves (Loop 18+)
-      if (inGarden() && !R.isDaily) {
+      // Stage 3 & Endless Garden-wave Rogue Cell timers: telegraphing, spreading (Loop 14+), Wilt Haze (Loop 15+), and Surge Waves (Loop 18+)
+      if (R.isEndless && endlessStage(R.wave) >= 2) {
+        for (const w of R.weeds) if (!w.mature) { w.tele -= dt; if (w.tele <= 0) w.mature = true; }
+      }
+      if (inGarden() && !R.isDaily && !R.isEndless) {
         for (const w of R.weeds) if (!w.mature) { w.tele -= dt; if (w.tele <= 0) w.mature = true; }
         const matures = R.weeds.filter(w => w.mature);
         if (S.loop >= GA(1) && matures.length) {
@@ -3705,7 +3808,7 @@ const scenes = {
       }
       if (pressed('Space') || pressed('Enter')) {
         if ((T.harvestAnim || 0) < 1.2) { T.harvestAnim = 1.2; T.harvestStep = 3; sfx.cascade(3); }
-        else if (R.isDaily) { if (!TEL.sessionStarted) enterOrchard(); else { scene = 'play'; PORTAL.gameplayStart(); } }
+        else if (R.isDaily || R.isEndless) { if (!TEL.sessionStarted) enterOrchard(); else { scene = 'play'; PORTAL.gameplayStart(); } }
         else collectHarvest();
       }
     },
@@ -3762,7 +3865,8 @@ function syncSidePanels() {
     if (st3) st3.className = 'side-stage ' + (s3 ? 'active' : '');
     const mReady = readyMissionsCount();
     const dBest = (S.dailyBest && S.dailyBest[todayKey()]) || 0;
-    prog.textContent = `Loop ${S.loop}/${maxLoops()} · Best: ${S.bestRun} · Daily: ${dBest} · Missions: ${mReady} ready`;
+    const eBest = S.endlessBest || 0;
+    prog.textContent = `${isEndlessLoop() ? `Endless ∞ (L${S.loop})` : `Loop ${S.loop}/${maxLoops()}`} · Best: ${S.bestRun} · Endless: ${eBest} · Daily: ${dBest}`;
   } catch (e) {}
 }
 
