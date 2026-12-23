@@ -88,10 +88,10 @@
   <h3 id="sp-map-h">3-World Roadmap</h3>
   <div class="side-stage active" id="sp-st1"><b>1. Sera's Orchard</b><span>Loops 1–5 · Apples & Helpers</span></div>
   <div class="side-stage" id="sp-st2"><b>2. Carus's Clinic</b><span>Loops 6–12 · Patients & Teddy</span></div>
-  <div class="side-stage" id="sp-st3"><b>3. Awareness Garden</b><span>Loops 13–24+ · Ribbons & Endless ∞</span></div>
+  <div class="side-stage" id="sp-st3"><b>3. Awareness Garden</b><span>Loops 13–24+ · Ribbons & ∞</span></div>
   <div class="side-stat" id="side-progress">Loop 1 / 24 · Best Run: 0</div>
 </aside>
-<script src="config.js?v=30"></script>
+<script src="config.js?v=31"></script>
 <script src="assets/art.js?v=20"></script>
 <script>
 'use strict';
@@ -408,7 +408,7 @@ const I18N = {
     snackRun: 'Snack Run', snackRunGo: 'SNACK RUN!', bridgeCallout: 'Tap pool × Run combo = HUGE harvest!',
     paused: 'Paused', resume: 'Resume', controls: 'Controls', soundOn: 'Sound: On', soundOff: 'Sound: Off',
     endRun: 'End Run (Keep Harvest)', harvest: 'Harvest!', collect: 'Collect', runAgain: 'Run Again!', shareRun: 'Share',
-    copied: 'Copied!', missions: 'Missions', dailyRun: 'Daily', endlessRun: 'Endless', map: 'Map', saveBackup: 'Save',
+    copied: 'Copied!', missions: 'Missions', dailyRun: 'Daily', endlessRun: 'Endless', styleShop: 'Style', map: 'Map', saveBackup: 'Save',
     tabUp: 'Upgrades', tabClinic: 'Clinic', tabGarden: 'Garden', tabHelp: 'Helpers',
     awayTitle: 'While you were away', awayHint: "Helpers gather up to 8h while you're away",
     rotateH: 'Please rotate your phone', rotateP: "Sera's Orchard plays best in portrait mode.",
@@ -425,7 +425,7 @@ const I18N = {
     snackRun: 'جولة الأفعى', snackRunGo: 'ابدأ الجولة!', bridgeCallout: 'مخزون الضغط × كومبو الجولة = حصاد ضخم!',
     paused: 'إيقاف مؤقت', resume: 'متابعة', controls: 'التحكم', soundOn: 'الصوت: تشغيل', soundOff: 'الصوت: كتم',
     endRun: 'إنهاء الجولة (حفظ الحصاد)', harvest: 'الحصاد!', collect: 'جمع', runAgain: 'العب مجدداً!', shareRun: 'مشاركة',
-    copied: 'تم النسخ!', missions: 'المهام', dailyRun: 'اليومي', endlessRun: 'لانهائي', map: 'الخريطة', saveBackup: 'حفظ',
+    copied: 'تم النسخ!', missions: 'المهام', dailyRun: 'اليومي', endlessRun: 'لانهائي', styleShop: 'الأزياء', map: 'الخريطة', saveBackup: 'حفظ',
     tabUp: 'تطويرات', tabClinic: 'العيادة', tabGarden: 'الحديقة', tabHelp: 'المساعدون',
     awayTitle: 'أثناء غيابك', awayHint: 'المساعدون يجمعون حتى 8 ساعات أثناء غيابك',
     rotateH: 'يرجى تدوير الهاتف', rotateP: 'تعمل اللعبة بشكل أفضل في الوضع العمودي.',
@@ -442,7 +442,7 @@ const I18N = {
     snackRun: 'Carrera Snack', snackRunGo: '¡A CORRER!', bridgeCallout: '¡Pozo × Combo = GRAN cosecha!',
     paused: 'Pausa', resume: 'Seguir', controls: 'Controles', soundOn: 'Sonido: Sí', soundOff: 'Sonido: No',
     endRun: 'Terminar (Guardar)', harvest: '¡Cosecha!', collect: 'Recoger', runAgain: '¡Otra vez!', shareRun: 'Compartir',
-    copied: '¡Copiado!', missions: 'Misiones', dailyRun: 'Diario', endlessRun: 'Infinito', map: 'Mapa', saveBackup: 'Guardar',
+    copied: '¡Copiado!', missions: 'Misiones', dailyRun: 'Diario', endlessRun: 'Infinito', styleShop: 'Estilo', map: 'Mapa', saveBackup: 'Guardar',
     tabUp: 'Mejoras', tabClinic: 'Clínica', tabGarden: 'Jardín', tabHelp: 'Ayuda',
     awayTitle: 'Mientras no estabas', awayHint: 'Los ayudantes recogen hasta 8h sin conexión',
     rotateH: 'Gira tu teléfono', rotateP: "Sera's Orchard se juega mejor en vertical.",
@@ -459,7 +459,7 @@ const I18N = {
     snackRun: 'Corrida Snack', snackRunGo: 'CORRER!', bridgeCallout: 'Poço × Combo = COLHEITA ENORME!',
     paused: 'Pausado', resume: 'Continuar', controls: 'Controles', soundOn: 'Som: Ligado', soundOff: 'Som: Mudo',
     endRun: 'Encerrar (Manter)', harvest: 'Colheita!', collect: 'Coletar', runAgain: 'De novo!', shareRun: 'Partilhar',
-    copied: 'Copiado!', missions: 'Missões', dailyRun: 'Diário', endlessRun: 'Infinito', map: 'Mapa', saveBackup: 'Salvar',
+    copied: 'Copiado!', missions: 'Missões', dailyRun: 'Diário', endlessRun: 'Infinito', styleShop: 'Estilo', map: 'Mapa', saveBackup: 'Salvar',
     tabUp: 'Melhorias', tabClinic: 'Clínica', tabGarden: 'Jardim', tabHelp: 'Ajudantes',
     awayTitle: 'Enquanto você esteve fora', awayHint: 'Ajudantes colhem até 8h enquanto você dorme',
     rotateH: 'Gire seu celular', rotateP: "Sera's Orchard funciona melhor na vertical.",
@@ -476,7 +476,7 @@ const I18N = {
     snackRun: 'Course Snack', snackRunGo: 'EN COURSE !', bridgeCallout: 'Réserve × Combo = MÉGA récolte !',
     paused: 'Pause', resume: 'Reprendre', controls: 'Contrôles', soundOn: 'Son : Oui', soundOff: 'Son : Non',
     endRun: 'Finir (Garder récolte)', harvest: 'Récolte !', collect: 'Collecter', runAgain: 'Rejouer !', shareRun: 'Partager',
-    copied: 'Copié !', missions: 'Missions', dailyRun: 'Défi', endlessRun: 'Infini', map: 'Carte', saveBackup: 'Sauv.',
+    copied: 'Copié !', missions: 'Missions', dailyRun: 'Défi', endlessRun: 'Infini', styleShop: 'Style', map: 'Carte', saveBackup: 'Sauv.',
     tabUp: 'Amélior.', tabClinic: 'Clinique', tabGarden: 'Jardin', tabHelp: 'Aides',
     awayTitle: 'Pendant votre absence', awayHint: 'Vos aides récoltent jusqu’à 8h hors ligne',
     rotateH: 'Tournez votre téléphone', rotateP: "Sera's Orchard se joue en mode portrait.",
@@ -493,7 +493,7 @@ const I18N = {
     snackRun: 'Atıştırma Koşusu', snackRunGo: 'KOŞU BAŞLASIN!', bridgeCallout: 'Havuz × Kombo = DEV hasat!',
     paused: 'Duraklatıldı', resume: 'Devam Et', controls: 'Kontroller', soundOn: 'Ses: Açık', soundOff: 'Ses: Kapalı',
     endRun: 'Koşuyu Bitir (Hasadı Al)', harvest: 'Hasat!', collect: 'Topla', runAgain: 'Tekrar Koş!', shareRun: 'Paylaş',
-    copied: 'Kopyalandı!', missions: 'Görevler', dailyRun: 'Günlük', endlessRun: 'Sonsuz', map: 'Harita', saveBackup: 'Yedek',
+    copied: 'Kopyalandı!', missions: 'Görevler', dailyRun: 'Günlük', endlessRun: 'Sonsuz', styleShop: 'Stil', map: 'Harita', saveBackup: 'Yedek',
     tabUp: 'Geliştir', tabClinic: 'Klinik', tabGarden: 'Bahçe', tabHelp: 'Yardımcı',
     awayTitle: 'Sen yokken', awayHint: 'Yardımcılar yokken 8 saate kadar toplar',
     rotateH: 'Telefonunu dik tut', rotateP: "Sera's Orchard dikey modda en iyi oynanır.",
@@ -594,7 +594,11 @@ function freshSave() {
     lastGiftDay: '', dailyVisits: 0, freeGolden: false,
     missions: null, missionsDone: 0, dailyBest: {}, dailyPlayed: '', ngMedals: {},
     endlessBest: 0, endlessBestWave: 1, endlessPlayedDay: '', endlessUnlocked: false,
-    endlessMode: 'classic', endlessModeBest: {} };
+    endlessMode: 'classic', endlessModeBest: {},
+    seeds: 0, totalSeeds: 0,
+    owned: { skin: ['meadow'], hat: ['none'], trail: ['none'], decor: [] },
+    equip: { skin: 'meadow', hat: 'none', trail: 'none' },
+    decor: { lights: false, butterflies: false, flowers: false, lanterns: false, fireflies: false, rainbowArch: false } };
 }
 let S = freshSave();
 let knownSaveRev = 0;
@@ -615,6 +619,16 @@ function applyLoadedSave(d) {
   if (!S.dailyBest || typeof S.dailyBest !== 'object') S.dailyBest = {};
   if (!S.endlessModeBest || typeof S.endlessModeBest !== 'object') S.endlessModeBest = {};
   if (!S.endlessMode) S.endlessMode = 'classic';
+  if (!Number.isFinite(S.seeds) || S.seeds < 0) S.seeds = 0;
+  if (!Number.isFinite(S.totalSeeds) || S.totalSeeds < S.seeds) S.totalSeeds = S.seeds;
+  const defOwn = freshSave().owned;
+  S.owned = Object.assign({}, defOwn, d.owned);
+  for (const k of ['skin', 'hat', 'trail', 'decor']) if (!Array.isArray(S.owned[k])) S.owned[k] = defOwn[k].slice();
+  if (!S.owned.skin.includes('meadow')) S.owned.skin.unshift('meadow');
+  if (!S.owned.hat.includes('none')) S.owned.hat.unshift('none');
+  if (!S.owned.trail.includes('none')) S.owned.trail.unshift('none');
+  S.equip = Object.assign(freshSave().equip, d.equip);
+  S.decor = Object.assign(freshSave().decor, d.decor);
   if (!S.ngMedals || typeof S.ngMedals !== 'object') S.ngMedals = {};
   if (!S.name) S.name = 'Player';
   if (S.charged === true) S.charged = 1; else if (!S.charged) S.charged = 0;
@@ -907,6 +921,8 @@ const sfx = {
   },
   portal() { tone(520, 0.09, 'sine', 0.14, 280); tone(780, 0.12, 'triangle', 0.12, 320, 0.04); },
   hop() { tone(420, 0.055, 'sine', 0.08, 120); },
+  seed() { tone(1046, 0.08, 'sine', 0.13, 120); tone(1396, 0.12, 'triangle', 0.12, 160, 0.045); },
+  equip() { [659, 880, 1175, 1568].forEach((f, i) => tone(f, 0.14, 'triangle', 0.14, 0, i * 0.045)); },
   buy() { tone(784, 0.1, 'triangle', 0.18); tone(1175, 0.16, 'triangle', 0.16, 0, 0.07); },
   no() { tone(220, 0.12, 'square', 0.08, -40); },
   bite(n) { crunch(1 + n * 0.1); },
@@ -1067,7 +1083,130 @@ const helperStackCap = () => tune.helper_max_stack + (streakRank() >= 3 ? 1 : 0)
 const tokenRunMult = () => (tokenRank() >= 1 ? 1.1 : 1);       // Silver: +10% Run Harvest
 const tokenVitMult = () => (tokenRank() >= 2 ? 1.15 : 1);      // Gold: +15% Vitamins
 const tokenComboAdd = () => (tokenRank() >= 3 ? 0.1 : 0);      // Diamond: +10% Run Combo (+20% Snacklet Appetite)
-const mult = () => 1 + S.vitamins * tune.vitamin_bonus;
+// ---- Golden Seeds & Wardrobe Identity System (26 hand-crafted storybook cosmetics + +2% Cozy Charm per unlock!) ----
+const COSMETICS = {
+  skin: [
+    { id: 'meadow', name: 'Classic Meadow', cost: 0, head: [158, 184, 130], body0: [150, 188, 112], body1: [106, 142, 72], belly: '#b7d38f', dot: '#5f7d41', desc: "Sera's signature orchard sage" },
+    { id: 'sakura', name: 'Sakura Blossom', cost: 20, head: [233, 166, 190], body0: [238, 164, 192], body1: [195, 115, 148], belly: '#fbd5e3', dot: '#b0567d', desc: 'Soft cherry-blossom pink' },
+    { id: 'mint', name: 'Clinic Mint', cost: 35, head: [142, 207, 196], body0: [142, 208, 198], body1: [84, 158, 150], belly: '#c4ede6', dot: '#3d847c', desc: 'Cool breezy seafoam mint' },
+    { id: 'honey', name: 'Honey Gold', cost: 55, head: [240, 196, 100], body0: [244, 198, 96], body1: [204, 144, 48], belly: '#fce5a2', dot: '#a66b18', desc: 'Sunlit golden orchard honey' },
+    { id: 'lavender', name: 'Lavender Dream', cost: 80, head: [186, 160, 224], body0: [188, 162, 228], body1: [132, 102, 184], belly: '#ddd0f7', dot: '#6e4fa3', desc: 'Cozy twilight lilac scales' },
+    { id: 'sunset', name: 'Berry Sunset', cost: 115, head: [238, 156, 134], body0: [242, 156, 130], body1: [186, 92, 128], belly: '#fcd0be', dot: '#9e3e5d', desc: 'Warm coral-peach to berry' },
+    { id: 'rainbow', name: 'Pastel Prism', cost: 180, head: [238, 192, 218], body0: [242, 174, 196], body1: [144, 198, 232], belly: '#fff7e8', dot: '#c0679a', rainbow: true, desc: 'Shimmering pastel rainbow!' },
+  ],
+  hat: [
+    { id: 'none', name: 'Classic Flowers', cost: 0, icon: '🌸', desc: 'Natural pink orchard blossoms' },
+    { id: 'sprout', name: 'Sprout Leaf', cost: 15, icon: '🌱', desc: 'Bouncy twin-leaf seedling' },
+    { id: 'beret', name: 'Cozy Beret', cost: 35, icon: '🎨', desc: 'Charming berry artist beret' },
+    { id: 'mirror', name: 'Doctor Mirror', cost: 55, icon: '🩺', desc: "Carus's shiny clinic mirror" },
+    { id: 'shades', name: 'Cool Shades', cost: 85, icon: '😎', desc: 'Stylish sunlit amber shades' },
+    { id: 'crown', name: 'Royal Crown', cost: 140, icon: '👑', desc: 'Sparkling golden orchard crown' },
+    { id: 'wizard', name: 'Starry Hat', cost: 200, icon: '🧙', desc: 'Cozy starry lavender hat' },
+  ],
+  trail: [
+    { id: 'none', name: 'No Trail', cost: 0, icon: '✨', desc: 'Clean minimalist glide' },
+    { id: 'leaves', name: 'Orchard Leaves', cost: 20, icon: '🍃', colors: ['#8fb36b', '#b7d38f', '#6b9448'], shape: 'leaf', desc: 'Fluttering garden leaves' },
+    { id: 'petals', name: 'Sakura Petals', cost: 45, icon: '🌸', colors: ['#f4a7c4', '#fde0ec', '#de8bb5'], shape: 'petal', desc: 'Drifting cherry petals' },
+    { id: 'sparkles', name: 'Gold Sparkles', cost: 75, icon: '✨', colors: ['#f3c64d', '#fff4c2', '#e5a324'], shape: 'star', desc: 'Twinkling golden stars' },
+    { id: 'hearts', name: 'Cozy Hearts', cost: 110, icon: '💕', colors: ['#de8bb5', '#8ec3ea', '#f7b7d2'], shape: 'heart', desc: 'Floating pink & blue hearts' },
+    { id: 'prism', name: 'Rainbow Dust', cost: 160, icon: '🌈', colors: ['#f4a7c4', '#f8d078', '#9fd69d', '#8ec3ea', '#c7a4e8'], shape: 'star', desc: 'Pastel prism shimmer' },
+  ],
+  decor: [
+    { id: 'lights', name: 'Fairy Lights', cost: 30, icon: '💡', desc: 'Warm twinkling canopy bulbs' },
+    { id: 'butterflies', name: 'Butterflies', cost: 50, icon: '🦋', desc: 'Pastel butterflies flutter by' },
+    { id: 'flowers', name: 'Flower Bed', cost: 75, icon: '🌷', desc: 'Blooming tulips along the lawn' },
+    { id: 'lanterns', name: 'Cozy Lanterns', cost: 105, icon: '🏮', desc: 'Glowing storybook lanterns' },
+    { id: 'fireflies', name: 'Firefly Glow', cost: 145, icon: '🌟', desc: 'Magical golden fireflies' },
+    { id: 'rainbowArch', name: 'Sky Rainbow', cost: 220, icon: '🌈', desc: 'Pastel rainbow behind the tree' },
+  ],
+};
+const GOLDEN_BLESSING_COST = 10;
+const getSkinDef = (id = (S && S.equip && S.equip.skin) || 'meadow') => COSMETICS.skin.find(x => x.id === id) || COSMETICS.skin[0];
+const getHatDef = (id = (S && S.equip && S.equip.hat) || 'none') => COSMETICS.hat.find(x => x.id === id) || COSMETICS.hat[0];
+const getTrailDef = (id = (S && S.equip && S.equip.trail) || 'none') => COSMETICS.trail.find(x => x.id === id) || COSMETICS.trail[0];
+const isOwnedCosmetic = (cat, id) => !!(S.owned && S.owned[cat] && S.owned[cat].includes(id));
+// Every paid cosmetic owned adds +2% Permanent Orchard Charm (regardless of what you currently equip!)
+function charmUnlockedCount() {
+  let n = 0;
+  for (const cat of ['skin', 'hat', 'trail', 'decor']) {
+    for (const item of COSMETICS[cat]) if (item.cost > 0 && isOwnedCosmetic(cat, item.id)) n++;
+  }
+  return n;
+}
+const charmTotalCount = () => ['skin', 'hat', 'trail', 'decor'].reduce((s, cat) => s + COSMETICS[cat].filter(i => i.cost > 0).length, 0);
+const charmMult = () => 1 + charmUnlockedCount() * 0.02;
+function canAffordAnyCosmetic() {
+  const s = S.seeds || 0;
+  for (const cat of ['skin', 'hat', 'trail', 'decor']) {
+    for (const item of COSMETICS[cat]) if (item.cost > 0 && !isOwnedCosmetic(cat, item.id) && s >= item.cost) return true;
+  }
+  return false;
+}
+function nextUnownedCosmetic() {
+  let best = null;
+  for (const cat of ['skin', 'hat', 'trail', 'decor']) {
+    for (const item of COSMETICS[cat]) {
+      if (item.cost > 0 && !isOwnedCosmetic(cat, item.id) && (!best || item.cost < best.cost)) best = Object.assign({ cat }, item);
+    }
+  }
+  return best;
+}
+function earnSeeds(amount, src = 'play', popX = W / 2, popY = 440) {
+  const n = Math.max(0, Math.floor(amount || 0));
+  if (!n) return 0;
+  S.seeds = (S.seeds || 0) + n;
+  S.totalSeeds = (S.totalSeeds || 0) + n;
+  if (scene === 'run' && R) {
+    R.seedsEarned = (R.seedsEarned || 0) + n;
+    runPop(popX, popY, `+${n} 🌱`, C.goldDark, 26);
+  } else if (T) {
+    T.pops.push({ x: popX, y: popY, s: `+${n} 🌱`, life: 1.5, c: C.goldDark, size: 32 });
+  }
+  sfx.seed();
+  events.push({ type: 'seeds', amount: n, src, total: S.seeds });
+  return n;
+}
+function buyOrEquipCosmetic(cat, id) {
+  const item = (COSMETICS[cat] || []).find(x => x.id === id);
+  if (!item) return false;
+  if (isOwnedCosmetic(cat, id)) {
+    if (cat === 'decor') {
+      S.decor[id] = !S.decor[id];
+      sfx.tap(); save(); return true;
+    }
+    S.equip[cat] = id;
+    WSHOP.preview = null; WSHOP.happyT = 0.7;
+    sfx.equip(); buzz(20); save(); return true;
+  }
+  if ((S.seeds || 0) < item.cost) {
+    sfx.no(); WSHOP.msg = `Need ${item.cost - (S.seeds || 0)} more 🌱!`; WSHOP.msgT = 1.6;
+    return false;
+  }
+  S.seeds -= item.cost;
+  S.owned[cat].push(id);
+  if (cat === 'decor') S.decor[id] = true;
+  else S.equip[cat] = id;
+  WSHOP.preview = null; WSHOP.happyT = 1.1; WSHOP.msg = `Unlocked ${item.name}! (+2% Charm!)`; WSHOP.msgT = 2.4;
+  for (let i = 0; i < 24; i++) WSHOP.burst.push({ x: W / 2 + (fxr() - 0.5) * 160, y: 310 + (fxr() - 0.5) * 60, vx: (fxr() - 0.5) * 340, vy: -80 - fxr() * 240, life: 0.9, r: 4 + fxr() * 4, c: [C.gold, C.pink, C.green, '#8ec3ea'][i % 4], rot: fxr() * 6 });
+  sfx.award(); buzz(35);
+  track('cosmetic_unlocked', { category: cat, item_id: id, cost: item.cost, total_owned: charmUnlockedCount() });
+  save();
+  return true;
+}
+function buyGoldenBlessing() {
+  if (S.freeGolden) { sfx.no(); WSHOP.msg = 'Golden Run already armed!'; WSHOP.msgT = 1.5; return false; }
+  if ((S.seeds || 0) < GOLDEN_BLESSING_COST) { sfx.no(); WSHOP.msg = `Need ${GOLDEN_BLESSING_COST} 🌱 for Golden Run!`; WSHOP.msgT = 1.5; return false; }
+  S.seeds -= GOLDEN_BLESSING_COST;
+  S.freeGolden = true;
+  WSHOP.happyT = 0.9; WSHOP.msg = '✨ Next Snack Run is GOLDEN x5!'; WSHOP.msgT = 2.4;
+  sfx.golden(); buzz(30);
+  track('seed_blessing_bought', { kind: 'golden_run', cost: GOLDEN_BLESSING_COST });
+  save();
+  return true;
+}
+const WSHOP = { tab: 'skin', preview: null, happyT: 0, msg: '', msgT: 0, burst: [], trail: [] };
+
+const mult = () => (1 + S.vitamins * tune.vitamin_bonus) * charmMult();
 // Bigger Bites milestones: levels 10, 25, 50, 100, 200 ... (first, then second x step^n); each multiplies tap power:
 // the first two by milestone_mult, the third by milestone_mult_big, the rest by milestone_mult_huge
 const milestoneAt = k => (k === 0 ? tune.milestone_first : Math.round(tune.milestone_second * Math.pow(tune.milestone_step, k - 1)));
@@ -1158,6 +1297,7 @@ function claimMission(idx) {
   S.pool += Math.floor(rewardApples * 0.4);
   S.appetite = Math.min(appetiteCap(), S.appetite + Math.ceil(appetiteNeed() * 0.25));
   S.missionsDone = (S.missionsDone || 0) + 1;
+  earnSeeds(6, 'mission', W / 2, 440);
   list.splice(idx, 1);
   ensureMissions();
   if (T) {
@@ -1525,7 +1665,7 @@ function startRun() {
     shields, goldenImmunity: golden && S.up.stache > 0, crewPrime, stacheSurge, pinkActive, blueActive, holdRate, wallGrace: Math.max(S.up.slow, wasFirstRun ? 1 : 0),
     coyote: 0, coyoteUsed: false, hitstop: 0, startBest: S.bestRun || 0, newBestShown: false, newBest: false,
     isDaily: false, isEndless: false, wave: 1, dailySeedKey: '', partialJackpot: 0, biteLog: [], adReviveUsed: false,
-    twist: null, lastTwistId: '', twistsCleared: 0, portalApple: null, hopT: 0,
+    twist: null, lastTwistId: '', twistsCleared: 0, portalApple: null, hopT: 0, seedsEarned: 0, trails: [], trailT: 0,
     dead: 0, cause: '', manualEnd: false, wasFirstRun, cellHit: false, parts: [], pops: [], rings: [], blooms: [], sweeps: [], shake: 0, tier: null, revive: 0, t: 0, banner: null,
     weeds: [], gone: [], spreadT: 0, next: null, hazeDrop: 0, bonusCombo: startCombo, surgeT: 0, surgeSurvived: 0, clears: 0, triageRebate: 0,
     apple: { x: hc, y: hr - 7, n: 2, eaten: [false, false, false, false], born: 0, food: firstFood, wasPreviewed: false, rush: null }, golden, charges };
@@ -1557,7 +1697,7 @@ function startDailyRun() {
     shields: 0, goldenImmunity: false, crewPrime: false, stacheSurge: false, pinkActive: false, blueActive: false, holdRate: 0, wallGrace: 0,
     coyote: 0, coyoteUsed: false, hitstop: 0, startBest: (S.dailyBest && S.dailyBest[key]) || 0, newBestShown: false, newBest: false,
     isDaily: true, isEndless: false, wave: 1, dailySeedKey: key, partialJackpot: 0, biteLog: [], adReviveUsed: false,
-    twist: null, lastTwistId: '', twistsCleared: 0, portalApple: null, hopT: 0,
+    twist: null, lastTwistId: '', twistsCleared: 0, portalApple: null, hopT: 0, seedsEarned: 0, trails: [], trailT: 0,
     dead: 0, cause: '', manualEnd: false, wasFirstRun: false, cellHit: false, parts: [], pops: [], rings: [], blooms: [], sweeps: [], shake: 0, tier: null, revive: 0, t: 0,
     banner: { s: `DAILY ORCHARD · ${key}`, life: 2.4, c: C.goldDark },
     weeds: [], gone: [], spreadT: 0, next: null, hazeDrop: 0, bonusCombo: 0, surgeT: 0, surgeSurvived: 0, clears: 0, triageRebate: 0,
@@ -1624,7 +1764,7 @@ function startEndlessRun() {
     shields: 0, goldenImmunity: false, crewPrime: false, stacheSurge: false, pinkActive: false, blueActive: false, holdRate: 0, wallGrace: 1,
     coyote: 0, coyoteUsed: false, hitstop: 0, startBest: S.endlessBest || 0, newBestShown: false, newBest: false,
     isDaily: false, isEndless: true, wave: 1, dailySeedKey: '', partialJackpot: 0, biteLog: [], adReviveUsed: false,
-    twist: null, lastTwistId: '', twistsCleared: 0, portalApple: null, hopT: 0,
+    twist: null, lastTwistId: '', twistsCleared: 0, portalApple: null, hopT: 0, seedsEarned: 0, trails: [], trailT: 0,
     dead: 0, cause: '', manualEnd: false, wasFirstRun: false, cellHit: false, parts: [], pops: [], rings: [], blooms: [], sweeps: [], shake: 0, tier: null, revive: 0, t: 0,
     banner: { s: '♾️ ENDLESS WAVE 1 · ORCHARD', life: 2.4, c: C.pinkDark },
     weeds: [], gone: [], spreadT: 0, next: null, hazeDrop: 0, bonusCombo: 0, surgeT: 0, surgeSurvived: 0, clears: 0, triageRebate: 0,
@@ -1938,6 +2078,7 @@ function moveSnake() {
         R.newBestShown = true; R.newBest = true; justBeatBest = true;
         R.banner = { s: `${t('newBest')} ${R.apples} ${snackWord(R.apples)}!`, life: 2.2, c: C.goldDark };
         runBurst(W / 2, R.by + 80, 36, [C.gold, C.pink, C.green, C.paper], 360);
+        earnSeeds(5, 'new_best', W / 2, R.by + 120);
         PORTAL.happytime();
       }
       runBurst(ax, ay, an > 2 ? 50 : 26, inGarden() && !R.isDaily ? ['#f3a4c8', '#8ec3ea', C.pink, C.gold, C.paper] : inClinic() && !R.isDaily ? ['#7eb6d9', C.pink, C.cream, C.gold, C.paper] : [C.red, C.flesh, C.pink, C.green, C.gold], an > 2 ? 400 : 300);
@@ -1947,13 +2088,18 @@ function moveSnake() {
       runPop(ax, ay - 50, popLabel + fmt(bonus), mys || an > 2 || rushLabel ? C.goldDark : C.pinkDark, an > 2 ? 40 : 32);
       if (mys) R.reveal = { food: 'patient-' + PATIENTS[Math.floor(fxr() * PATIENTS.length)], x: ax, y: ay, life: 1.3 };
       sfx.apple(R.apples - 1, an > 2 || justBeatBest); events.push({ type: 'apple', apples: R.apples });
+      earnSeeds(an > 2 ? 3 : 1, an > 2 ? 'jackpot' : 'snack', ax, ay - 86);
       missionProgress('eat', 1);
       missionProgress('combo', R.apples, 'max');
       if (!R.isDaily && !R.isEndless) {
         if (R.apples === tune.award_silver_at) { R.tier = 'silver'; R.banner = { s: 'Silver token! (+10% Harvest)', life: 2.2, c: '#8a9bb0' }; sfx.award(); NGIO.unlockMedal('silver'); PORTAL.happytime(); }
         if (R.apples === tune.award_gold_at) { R.tier = 'gold'; R.banner = { s: 'Gold token! (+15% Vitamins)', life: 2.2, c: C.goldDark }; sfx.award(); NGIO.unlockMedal('gold'); PORTAL.happytime(); }
         if (R.apples === tune.award_diamond_at) { R.tier = 'diamond'; R.banner = { s: 'Diamond token! (+10% Combo)', life: 2.6, c: '#5f9fc9' }; sfx.award(); NGIO.unlockMedal('diamond'); PORTAL.happytime(); }
-        if (R.tier && TIER_RANK[R.tier] > TIER_RANK[S.bestTier || 'none']) { S.bestTier = R.tier; save(); }
+        if (R.tier && TIER_RANK[R.tier] > TIER_RANK[S.bestTier || 'none']) {
+          S.bestTier = R.tier;
+          earnSeeds(R.tier === 'diamond' ? 60 : R.tier === 'gold' ? 30 : 15, 'trophy_' + R.tier, W / 2, R.by + 160);
+          save();
+        }
       }
       // Quick-Time Twist Event Completion Bonus (Classic + Endless!): finish a snack inside the 10s QTE window!
       if (R.twist && R.twist.left > 0 && !R.twist.cleared) {
@@ -1963,7 +2109,9 @@ function moveSnake() {
         const qteBonus = Math.floor(bonus * 0.4);
         R.harvest += qteBonus;
         R.happyT = Math.max(R.happyT || 0, 0.52);
-        runPop(W / 2, R.by + 120, `${R.twist.icon} QTE CLEAR! +${R.twist.comboAdd} Combo · +${fmt(qteBonus)}`, R.twist.col, 30);
+        const qteSeeds = R.twist.id === 'blender' ? 10 : 5;
+        earnSeeds(qteSeeds, 'qte_' + R.twist.id, W / 2, R.by + 160);
+        runPop(W / 2, R.by + 120, `${R.twist.icon} QTE CLEAR! +${R.twist.comboAdd} Combo · +${qteSeeds}🌱`, R.twist.col, 30);
         runBurst(ax, ay, 28, [R.twist.col, C.gold, C.pink, C.paper], 340);
         sfx.award(); buzz(28);
         events.push({ type: 'twistClear', id: R.twist.id });
@@ -2004,7 +2152,8 @@ function moveSnake() {
           R.weeds = [];
           const gotShield = R.shields < 2;
           if (gotShield) R.shields++;
-          R.banner = { s: `♾️ WAVE ${R.wave} · ${endlessWorldName(R.wave).toUpperCase()}${gotShield ? ' (+1 Shield!)' : ''}`, life: 2.5, c: C.goldDark };
+          R.banner = { s: `♾️ WAVE ${R.wave} · ${endlessWorldName(R.wave).toUpperCase()}${gotShield ? ' (+1 Shield!)' : ''} · +8🌱`, life: 2.5, c: C.goldDark };
+          earnSeeds(8, 'endless_wave', W / 2, R.by + 150);
           runBurst(W / 2, R.by + 110, 42, [C.gold, C.pink, '#7eb6d9', C.green, C.paper], 360);
           sfx.award(); buzz(30); PORTAL.happytime();
         }
@@ -2190,7 +2339,7 @@ function endRun() {
     T.harvestAnim = 0; T.harvestStep = 0;
     scene = 'harvest'; T.overT = 0;
     if (TEL.sessionStarted) save();
-    else patchSave({ endlessBest: S.endlessBest, endlessBestWave: S.endlessBestWave, endlessPlayedDay: S.endlessPlayedDay, apples: S.apples, loopApples: S.loopApples, totalApples: S.totalApples });
+    else patchSave({ endlessBest: S.endlessBest, endlessBestWave: S.endlessBestWave, endlessPlayedDay: S.endlessPlayedDay, seeds: S.seeds, totalSeeds: S.totalSeeds, apples: S.apples, loopApples: S.loopApples, totalApples: S.totalApples });
     track('endless_run_end', { apples: R.apples, wave: R.wave || 1, twists_cleared: R.twistsCleared || 0, new_best: !!R.newBest, reason: R.manualEnd ? 'manual' : R.cellHit ? 'cell' : R.cause.includes('tail') ? 'tail' : 'wall' });
     return;
   }
@@ -2204,6 +2353,7 @@ function endRun() {
       const dailyBonus = Math.floor(runPool() * 0.5 + R.harvest * 0.25);
       R.harvest = dailyBonus;
       gain(dailyBonus);
+      earnSeeds(15, 'daily_first', W / 2, 420);
     } else {
       R.harvest = 0; // Never display fake unbanked harvest on repeat daily runs or 0-apple runs
     }
@@ -2211,7 +2361,7 @@ function endRun() {
     scene = 'harvest'; T.overT = 0;
     // Preserve uncollected away gift if Daily Run was launched straight from Title!
     if (TEL.sessionStarted) save();
-    else patchSave({ dailyBest: S.dailyBest, dailyPlayed: S.dailyPlayed, apples: S.apples, loopApples: S.loopApples, totalApples: S.totalApples });
+    else patchSave({ dailyBest: S.dailyBest, dailyPlayed: S.dailyPlayed, seeds: S.seeds, totalSeeds: S.totalSeeds, apples: S.apples, loopApples: S.loopApples, totalApples: S.totalApples });
     track('daily_run_end', { daily_key: R.dailySeedKey, apples: R.apples, new_best: !!R.newBest });
     return;
   }
@@ -2302,28 +2452,154 @@ function drawAppleAt(x, y, eaten, scale = 1, food = 'apple') {
   ctx.drawImage(appleCanvas(eaten, food), x - s / 2, y - s / 2 - CELL * 0.12 * scale * k, s, s);
 }
 const HEAD = { sx: 38, sy: 286, sw: 226, sh: 192, cx: 128, cy: 97, h: 178 };
-// Cached clean base head canvas: preserves 100% of @rine._.ishere's silhouette, pink flowers, eyebrows & nostrils,
-// while cleanly removing only the baked static tongue and static eyes so we can animate all 6 live micro-expressions!
+// Cached clean base head canvas + per-skin live pixel-exact recolor cache (keeps pink flowers, brows & dark ink 100% intact!)
 let SERA_HEAD_BASE = null;
-function getSeraHeadBase() {
-  if (SERA_HEAD_BASE) return SERA_HEAD_BASE;
-  if (!ready(IMG['sera-top'])) return null;
+const SERA_HEAD_SKINS = new Map();
+function getSeraHeadBase(skinId = (S && S.equip && S.equip.skin) || 'meadow') {
+  if (!SERA_HEAD_BASE) {
+    if (!ready(IMG['sera-top'])) return null;
+    try {
+      const oc = document.createElement('canvas');
+      oc.width = HEAD.sw; oc.height = HEAD.sh;
+      const g = oc.getContext('2d');
+      g.drawImage(IMG['sera-top'], HEAD.sx, HEAD.sy, HEAD.sw, HEAD.sh, 0, 0, HEAD.sw, HEAD.sh);
+      g.clearRect(0, 72, 39, 50);
+      g.fillStyle = '#9eb882';
+      for (const [ey, tipY] of [[61, 45], [134, 150]]) {
+        g.beginPath(); g.ellipse(110, ey, 20, 19.5, 0, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.ellipse(121, tipY, 10, 8, 0, 0, Math.PI * 2); g.fill();
+      }
+      SERA_HEAD_BASE = oc;
+    } catch (e) { return null; }
+  }
+  if (!skinId || skinId === 'meadow') return SERA_HEAD_BASE;
+  if (SERA_HEAD_SKINS.has(skinId)) return SERA_HEAD_SKINS.get(skinId);
+  const sd = getSkinDef(skinId);
   try {
     const oc = document.createElement('canvas');
     oc.width = HEAD.sw; oc.height = HEAD.sh;
     const g = oc.getContext('2d');
-    g.drawImage(IMG['sera-top'], HEAD.sx, HEAD.sy, HEAD.sw, HEAD.sh, 0, 0, HEAD.sw, HEAD.sh);
-    // 1) Remove baked static tongue (strictly x < 39; keeps snout brown outline at x = 40..41 razor-sharp!)
-    g.clearRect(0, 72, 39, 50);
-    // 2) Cleanly cover static baked eyes & lashes with Sera's exact sampled head green (#9eb882), staying clear of outer ink & cream brows
-    g.fillStyle = '#9eb882';
-    for (const [ey, tipY] of [[61, 45], [134, 150]]) {
-      g.beginPath(); g.ellipse(110, ey, 20, 19.5, 0, 0, Math.PI * 2); g.fill();
-      g.beginPath(); g.ellipse(121, tipY, 10, 8, 0, 0, Math.PI * 2); g.fill();
+    g.drawImage(SERA_HEAD_BASE, 0, 0);
+    const idata = g.getImageData(0, 0, HEAD.sw, HEAD.sh);
+    const d = idata.data, [tr, tg, tb] = sd.head;
+    for (let i = 0; i < d.length; i += 4) {
+      const r = d[i], gr = d[i + 1], b = d[i + 2], a = d[i + 3];
+      // Match strictly Sera's sage-green skin pixels (leaving pink flowers, cream brows & dark brown ink untouched!)
+      if (a > 120 && gr > r + 6 && gr > b + 12) {
+        const lum = gr / 184;
+        d[i] = Math.min(255, Math.round(tr * lum));
+        d[i + 1] = Math.min(255, Math.round(tg * lum));
+        d[i + 2] = Math.min(255, Math.round(tb * lum));
+      }
     }
-    SERA_HEAD_BASE = oc;
+    g.putImageData(idata, 0, 0);
+    SERA_HEAD_SKINS.set(skinId, oc);
     return oc;
-  } catch (e) { return null; }
+  } catch (e) { return SERA_HEAD_BASE; }
+}
+function drawSeraHat(hatId, animT, dead, happy) {
+  if (!hatId || hatId === 'none') return;
+  ctx.save();
+  ctx.strokeStyle = '#4b2c15'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  if (hatId === 'sprout') {
+    const wag = Math.sin(animT * 5.2) * 0.14;
+    ctx.translate(158, 97); ctx.rotate(wag);
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(-4, 0); ctx.quadraticCurveTo(10, 0, 22, 0); ctx.stroke();
+    ctx.fillStyle = '#8ec957'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.ellipse(22, -16, 12, 19, -0.45, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#a9db70';
+    ctx.beginPath(); ctx.ellipse(24, 15, 11, 17, 0.48, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  } else if (hatId === 'beret') {
+    ctx.translate(172, 95); ctx.rotate(0.18);
+    ctx.fillStyle = '#c94f6d'; ctx.lineWidth = 4.5;
+    ctx.beginPath(); ctx.ellipse(0, 0, 28, 38, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#df6f8b';
+    ctx.beginPath(); ctx.ellipse(-7, -8, 13, 18, -0.2, 0, Math.PI * 2); ctx.fill();
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(24, 0); ctx.lineTo(35, -4); ctx.stroke();
+  } else if (hatId === 'mirror') {
+    // Carus's clinical headband + shiny reflective silver mirror perched above Sera's eyes!
+    ctx.strokeStyle = '#e8eff4'; ctx.lineWidth = 9;
+    ctx.beginPath(); ctx.moveTo(136, 46); ctx.quadraticCurveTo(148, 97, 136, 148); ctx.stroke();
+    ctx.strokeStyle = '#4b2c15'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(132, 46); ctx.quadraticCurveTo(144, 97, 132, 148); ctx.stroke();
+    ctx.translate(128, 97);
+    ctx.fillStyle = '#d8ebf5'; ctx.lineWidth = 4.5;
+    ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(-7, -8); ctx.lineTo(4, 3); ctx.stroke();
+    ctx.fillStyle = '#4b2c15'; ctx.beginPath(); ctx.arc(0, 0, 4.2, 0, Math.PI * 2); ctx.fill();
+  } else if (hatId === 'shades') {
+    // Stylish sunlit sunglasses — slide slightly forward on crash/happy so her expressions still peek!
+    const slip = dead ? -10 : happy ? -6 : 0;
+    ctx.translate(104 + slip, 97);
+    ctx.strokeStyle = '#4b2c15'; ctx.lineWidth = 4.5;
+    ctx.beginPath(); ctx.moveTo(0, -18); ctx.lineTo(0, 18); ctx.stroke();
+    for (const sy of [-36, 36]) {
+      ctx.save(); ctx.translate(0, sy);
+      ctx.fillStyle = 'rgba(54,32,22,0.88)'; ctx.strokeStyle = '#4b2c15'; ctx.lineWidth = 4;
+      roundRect(-13, -18, 26, 36, 9); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,244,214,0.75)'; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(-5, -10); ctx.lineTo(6, 2); ctx.stroke();
+      ctx.restore();
+    }
+  } else if (hatId === 'crown') {
+    ctx.translate(166, 97);
+    ctx.fillStyle = '#f3c64d'; ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    ctx.moveTo(-14, -26); ctx.lineTo(18, -32); ctx.lineTo(6, -12);
+    ctx.lineTo(24, 0); ctx.lineTo(6, 12); ctx.lineTo(18, 32);
+    ctx.lineTo(-14, 26); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // Ruby jewel center + golden pearls
+    ctx.fillStyle = '#e04f7b'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(2, 0, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff4c2';
+    for (const [px, py] of [[18, -32], [24, 0], [18, 32]]) { ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+  } else if (hatId === 'wizard') {
+    ctx.translate(172, 97);
+    ctx.fillStyle = '#7355a6'; ctx.lineWidth = 4.5;
+    ctx.beginPath(); ctx.ellipse(-6, 0, 22, 42, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#8b6bc2';
+    ctx.beginPath(); ctx.moveTo(-8, -26); ctx.quadraticCurveTo(22, -16, 46, -8); ctx.quadraticCurveTo(20, 14, -8, 26); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // Golden band + tiny stars
+    ctx.strokeStyle = '#f3c64d'; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(-6, -24); ctx.quadraticCurveTo(1, 0, -6, 24); ctx.stroke();
+    ctx.fillStyle = '#fff4c2';
+    for (const [sx, sy] of [[14, -8], [26, 2], [8, 12]]) { ctx.beginPath(); ctx.arc(sx, sy, 3.5, 0, Math.PI * 2); ctx.fill(); }
+  }
+  ctx.restore();
+}
+function spawnTrailMote(list, x, y, trailId) {
+  const td = getTrailDef(trailId);
+  if (!td || td.id === 'none' || !td.colors) return;
+  const col = td.colors[Math.floor(fxr() * td.colors.length)];
+  list.push({ x: x + (fxr() - 0.5) * 14, y: y + (fxr() - 0.5) * 14, vx: (fxr() - 0.5) * 28, vy: -12 - fxr() * 20, life: 0.65, total: 0.65, r: 5 + fxr() * 4, c: col, shape: td.shape, rot: fxr() * 6 });
+  if (list.length > 36) list.shift();
+}
+function updateTrailMotes(list, dt) {
+  for (const m of list) { m.life -= dt; m.x += m.vx * dt; m.y += m.vy * dt; m.rot += dt * 3; }
+  return list.filter(m => m.life > 0);
+}
+function drawTrailMotes(list) {
+  for (const m of list) {
+    const a = Math.min(1, m.life / 0.35);
+    ctx.save(); ctx.globalAlpha = a * 0.85; ctx.translate(m.x, m.y); ctx.rotate(m.rot);
+    ctx.fillStyle = m.c; ctx.strokeStyle = 'rgba(75,44,21,0.55)'; ctx.lineWidth = 1.4;
+    if (m.shape === 'star') {
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) { const ang = i * Math.PI / 4, r = i % 2 === 0 ? m.r * 1.15 : m.r * 0.45; if (i === 0) ctx.moveTo(Math.cos(ang) * r, Math.sin(ang) * r); else ctx.lineTo(Math.cos(ang) * r, Math.sin(ang) * r); }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else if (m.shape === 'heart') {
+      const r = m.r * 0.85;
+      ctx.beginPath(); ctx.moveTo(0, r * 0.85); ctx.bezierCurveTo(-r * 1.4, -r * 0.1, -r * 0.8, -r * 1.2, 0, -r * 0.35); ctx.bezierCurveTo(r * 0.8, -r * 1.2, r * 1.4, -r * 0.1, 0, r * 0.85); ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.ellipse(0, 0, m.r * 1.1, m.r * 0.62, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+  }
 }
 // #1 Google Snake Corner-Pinned Interpolation: middle joints stay pinned on tile centers (zero diagonal corner cutting!)
 // Returns { pts, jumps } where jumps marks wrap/portal discontinuities so Borderless/Portals never streak across the board!
@@ -2355,22 +2631,26 @@ function snakePoints() {
   }
   return { pts, jumps };
 }
-// Color helper for head-to-tail subtle green shade gradient (makes tight tail coils immediately distinguishable!)
-function seraGreenAt(t) {
-  const r = Math.round(150 - t * 44);
-  const g = Math.round(188 - t * 46);
-  const b = Math.round(112 - t * 40);
-  return `rgb(${r},${g},${b})`;
+// Color helper for head-to-tail subtle shade gradient across all 7 Wardrobe Skins (including live Pastel Rainbow!)
+function seraGreenAt(t, skinDef = getSkinDef()) {
+  if (skinDef.rainbow) {
+    const hue = ((t * 210 - ((R ? R.t : T.t) || 0) * 140) % 360 + 360) % 360;
+    return `hsl(${Math.round(hue)}, 72%, 72%)`;
+  }
+  const [r0, g0, b0] = skinDef.body0, [r1, g1, b1] = skinDef.body1;
+  return `rgb(${Math.round(r0 + (r1 - r0) * t)},${Math.round(g0 + (g1 - g0) * t)},${Math.round(b0 + (b1 - b0) * t)})`;
 }
-function drawSera(data, headAngle, chomp = 0) {
+function drawSera(data, headAngle, chomp = 0, cosOpt = null) {
   const pts = data.pts || data, jumps = data.jumps || new Set();
   if (pts.length < 2) return;
-  const n = pts.length, wMax = CELL * 0.72, cheeseOn = hasMut('cheese'), dead = R.dead > 0;
+  const skinDef = getSkinDef((cosOpt && cosOpt.skin) || (S.equip && S.equip.skin) || 'meadow');
+  const hatId = (cosOpt && cosOpt.hat !== undefined) ? cosOpt.hat : ((S.equip && S.equip.hat) || 'none');
+  const n = pts.length, wMax = CELL * 0.72, cheeseOn = !cosOpt && hasMut('cheese'), dead = !cosOpt && R && R.dead > 0;
   // Silky smooth continuous tail taper (zero abrupt joint pinches!) + traveling Swallow Gulp Bulge (#3)!
   const widthAt = i => {
     const t = i / Math.max(1, n - 1);
     let w = wMax * (1 - 0.36 * Math.pow(t, 2.2));
-    if (R.gulps && R.gulps.length) {
+    if (!cosOpt && R && R.gulps && R.gulps.length) {
       for (const gl of R.gulps) {
         const d = Math.abs(i - gl.pos);
         if (d < 1.3) w += wMax * 0.18 * Math.cos((d / 1.3) * Math.PI * 0.5) * Math.min(1, gl.life / 0.25);
@@ -2388,15 +2668,15 @@ function drawSera(data, headAngle, chomp = 0) {
       const x0 = pts[i][0] + ox, y0 = pts[i][1] + oy, x1 = pts[i - 1][0] + ox, y1 = pts[i - 1][1] + oy;
       if (Math.abs(w0 - w1) > 1.2) {
         const mx = (x0 + x1) * 0.5, my = (y0 + y1) * 0.5;
-        if (gradMode) ctx.strokeStyle = seraGreenAt(i / Math.max(1, n - 1));
+        if (gradMode) ctx.strokeStyle = seraGreenAt(i / Math.max(1, n - 1), skinDef);
         ctx.lineWidth = (w0 * 0.75 + w1 * 0.25) * wScale + wAdd;
         ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(mx, my); ctx.stroke();
-        if (gradMode) ctx.strokeStyle = seraGreenAt((i - 0.5) / Math.max(1, n - 1));
+        if (gradMode) ctx.strokeStyle = seraGreenAt((i - 0.5) / Math.max(1, n - 1), skinDef);
         ctx.lineWidth = (w0 * 0.25 + w1 * 0.75) * wScale + wAdd;
         ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(x1, y1); ctx.stroke();
       } else {
         ctx.lineWidth = (w0 + w1) * 0.5 * wScale + wAdd;
-        if (gradMode) ctx.strokeStyle = seraGreenAt((i - 0.5) / Math.max(1, n - 1));
+        if (gradMode) ctx.strokeStyle = seraGreenAt((i - 0.5) / Math.max(1, n - 1), skinDef);
         ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
       }
     }
@@ -2424,40 +2704,46 @@ function drawSera(data, headAngle, chomp = 0) {
     }
     ctx.setLineDash([]); ctx.restore();
   }
-  // Ink outline -> head-to-tail shaded green body -> belly highlight -> subtle scales
+  // Ink outline -> head-to-tail skin-shaded body -> belly highlight -> subtle scales
   ctx.strokeStyle = C.ink; strokeBody(6, 1);
   strokeBody(0, 1, 0, 0, true);
-  ctx.strokeStyle = C.greenLight; strokeBody(0, 0.28);
-  ctx.fillStyle = C.greenDark;
+  ctx.strokeStyle = skinDef.belly; strokeBody(0, 0.28);
+  ctx.fillStyle = skinDef.dot;
   for (let i = 2; i < n - 1; i += 2) { if (segSkippable(i)) continue; const [x, y] = pts[i]; ctx.beginPath(); ctx.arc(x, y, widthAt(i) * 0.09, 0, Math.PI * 2); ctx.fill(); }
-  // Head with all 6 Google Snake micro-expressions in @rine._.ishere's exact storybook palette!
+  // Head with all 6 Google Snake micro-expressions + equipped Skin & Hat!
+  const animT = cosOpt ? T.t : R.t;
   const recoil = dead ? Math.sin(Math.min(1, R.dead / 0.24) * Math.PI * 0.85) * CELL * 0.24 : 0;
   const hx = pts[0][0] - Math.cos(headAngle) * recoil;
   const hy = pts[0][1] - Math.sin(headAngle) * recoil;
   // Find nearest snack for real-time eye tracking + proximity anticipation!
   let nearDist = Infinity, targetX = hx + Math.cos(headAngle) * CELL * 4, targetY = hy + Math.sin(headAngle) * CELL * 4;
-  const foods = R.portalApple ? [R.apple, R.portalApple] : [R.apple];
-  for (const fa of foods) {
-    if (!fa) continue;
-    const fx = R.bx + (fa.x + fa.n / 2) * CELL, fy = R.by + (fa.y + fa.n / 2) * CELL;
-    const d = Math.hypot(fx - hx, fy - hy);
-    if (d < nearDist) { nearDist = d; targetX = fx; targetY = fy; }
+  if (cosOpt) {
+    targetX = hx + Math.cos(headAngle + Math.sin(animT * 1.4) * 0.55) * CELL * 3;
+    targetY = hy + Math.sin(headAngle + Math.sin(animT * 1.4) * 0.55) * CELL * 3;
+  } else {
+    const foods = R.portalApple ? [R.apple, R.portalApple] : [R.apple];
+    for (const fa of foods) {
+      if (!fa) continue;
+      const fx = R.bx + (fa.x + fa.n / 2) * CELL, fy = R.by + (fa.y + fa.n / 2) * CELL;
+      const d = Math.hypot(fx - hx, fy - hy);
+      if (d < nearDist) { nearDist = d; targetX = fx; targetY = fy; }
+    }
   }
-  const nearAmt = (!dead && nearDist < CELL * 3.0) ? Math.max(0, Math.min(1, 1 - (nearDist - CELL * 1.1) / (CELL * 1.9))) : 0;
-  const happy = !dead && (R.happyT || 0) > 0;
-  const panic = !dead && R.coyote > 0;
+  const nearAmt = (!dead && !cosOpt && nearDist < CELL * 3.0) ? Math.max(0, Math.min(1, 1 - (nearDist - CELL * 1.1) / (CELL * 1.9))) : 0;
+  const happy = !dead && (cosOpt ? (cosOpt.happyT > 0) : ((R.happyT || 0) > 0));
+  const panic = !dead && !cosOpt && R.coyote > 0;
   // Organic blinking (~120ms every 3.4s when calm)
-  const bPhase = R.t % 3.4;
+  const bPhase = animT % 3.4;
   const blinkAmt = (!dead && !happy && !panic && nearAmt < 0.45 && bPhase > 3.26) ? Math.sin(((bPhase - 3.26) / 0.14) * Math.PI) : 0;
-  // Forked tongue flick: subtle periodic flick in IDLE_READY, eager flick when approaching a snack!
-  const idleFlick = R.waitingInput && ((R.t % 2.9) < 0.24);
-  const nearFlick = !dead && !R.waitingInput && !happy && nearDist <= CELL * 2.8 && ((R.t % 0.56) < 0.36);
-  const tongueAmt = idleFlick ? Math.sin(((R.t % 2.9) / 0.24) * Math.PI) : nearFlick ? (0.65 + 0.35 * nearAmt) : 0;
-  const breath = R.waitingInput ? 1 + Math.sin(R.t * 4.2) * 0.035 : 1;
+  // Forked tongue flick: subtle periodic flick in IDLE_READY / Wardrobe preview, eager flick when approaching a snack!
+  const idleFlick = (cosOpt || R.waitingInput) && ((animT % 2.9) < 0.24);
+  const nearFlick = !dead && !cosOpt && !R.waitingInput && !happy && nearDist <= CELL * 2.8 && ((animT % 0.56) < 0.36);
+  const tongueAmt = idleFlick ? Math.sin(((animT % 2.9) / 0.24) * Math.PI) : nearFlick ? (0.65 + 0.35 * nearAmt) : 0;
+  const breath = (cosOpt || R.waitingInput) ? 1 + Math.sin(animT * 4.2) * 0.035 : 1;
   const bulge = (1 + (chomp > 0 ? Math.sin((chomp / 0.2) * Math.PI) * 0.16 : 0)) * breath;
   const k = (CELL * 1.5 / HEAD.h) * bulge;
   const relAngle = Math.atan2(targetY - hy, targetX - hx) - (headAngle + Math.PI);
-  const headBase = getSeraHeadBase();
+  const headBase = getSeraHeadBase(skinDef.id);
   ctx.save();
   ctx.translate(hx, hy); ctx.rotate(headAngle + Math.PI);
   if (dead) ctx.scale(0.92, 1.08); // playful comical bonk squish!
@@ -2468,7 +2754,7 @@ function drawSera(data, headAngle, chomp = 0) {
   // 1) Animated crimson forked tongue (drawn cleanly UNDER the snout border at x=41 so zero seam & zero double-tongue!)
   if (tongueAmt > 0.05 && !dead) {
     const tLen = (32 + nearAmt * 12) * tongueAmt;
-    const wig = Math.sin(R.t * 36) * 5.5;
+    const wig = Math.sin(animT * 36) * 5.5;
     ctx.save();
     ctx.fillStyle = '#9f4b46'; ctx.strokeStyle = '#4b2c15'; ctx.lineWidth = 4.5; ctx.lineJoin = 'round';
     ctx.beginPath();
@@ -2559,6 +2845,8 @@ function drawSera(data, headAngle, chomp = 0) {
       ctx.restore();
     }
   }
+  // 5) Draw equipped Head Accessory (Sprout, Beret, Doctor Mirror, Shades, Royal Crown, Wizard Hat!)
+  drawSeraHat(hatId, animT, dead, happy);
   ctx.restore();
   ctx.restore();
   // Comical orbiting golden dizzy stars above Sera's head on crash!
@@ -2798,6 +3086,7 @@ function drawRun() {
   drawTargetFood(R.apple, false);
   if (R.portalApple) drawTargetFood(R.portalApple, true);
   if (R.reveal) { const rv = R.reveal, k = Math.min(1, (1.3 - rv.life) / 0.25); ctx.save(); ctx.globalAlpha = Math.min(1, rv.life / 0.4); picC(rv.food, rv.x, rv.y - (1.3 - rv.life) * 60, 150 * k, 150 * k); ctx.restore(); }
+  if (R.trails && R.trails.length) drawTrailMotes(R.trails);
   drawSera(snakePoints(), R.headAngle, R.chomp);
   for (const r of R.rings) { const t = 1 - r.life / 0.6; ctx.strokeStyle = `rgba(222,139,181,${1 - t})`; ctx.lineWidth = 6 * (1 - t) + 1; ctx.beginPath(); ctx.arc(r.x, r.y, 20 + t * 90, 0, Math.PI * 2); ctx.stroke(); }
   drawShards(R.parts);
@@ -3040,11 +3329,110 @@ function findTeddy() { // free overstacking burst (+level credit) of every helpe
   T.pops.push({ x: Math.min(W - 200, Math.max(200, x)), y: y - 60, s: 'Teddy found! Overstack surge!', life: 2, c: C.pinkDark, size: 32 });
   sfx.award(); buzz(40); events.push({ type: 'teddy' });
 }
+// ---- Permanent Orchard Decorations (unlocked with Golden Seeds; toggled freely in Wardrobe!) ----
+function drawOrchardDecorBack() {
+  if (!S.decor) return;
+  // 1) Pastel Storybook Rainbow arching softly behind the tree/booth
+  if (S.decor.rainbowArch) {
+    ctx.save(); ctx.globalAlpha = 0.34;
+    const cols = ['#f4a7c4', '#f8cc7a', '#a8d88d', '#8ec3ea', '#c7a4e8'];
+    cols.forEach((col, idx) => {
+      ctx.strokeStyle = col; ctx.lineWidth = 14;
+      ctx.beginPath(); ctx.arc(W / 2, 560, 290 - idx * 14, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
+    });
+    ctx.restore();
+  }
+  // 2) Warm Twinkling Fairy Lights draped across the upper orchard sky
+  if (S.decor.lights) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(90,53,39,0.55)'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(20, 256); ctx.quadraticCurveTo(W / 2, 312, W - 20, 256); ctx.stroke();
+    const bulbCols = ['#ffe082', '#f7b7d2', '#a8e6cf', '#ffe082', '#9fd5f2'];
+    for (let i = 1; i <= 9; i++) {
+      const u = i / 10, x = 20 + u * (W - 40);
+      const y = (1 - u) * (1 - u) * 256 + 2 * (1 - u) * u * 312 + u * u * 256;
+      const glow = 0.55 + 0.45 * Math.sin(T.t * 4.5 + i * 1.1);
+      const col = bulbCols[i % bulbCols.length];
+      ctx.fillStyle = col; ctx.globalAlpha = 0.28 * glow;
+      ctx.beginPath(); ctx.arc(x, y + 6, 16 + glow * 4, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 0.95; ctx.strokeStyle = C.ink; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(x, y + 6, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+function drawOrchardDecorFront() {
+  if (!S.decor) return;
+  // 3) Cozy Paper Lanterns swaying gently on left & right of the canopy
+  if (S.decor.lanterns) {
+    for (const [lx, ph] of [[78, 0], [W - 78, 1.8]]) {
+      const sw = Math.sin(T.t * 2.2 + ph) * 0.08;
+      ctx.save(); ctx.translate(lx, 280); ctx.rotate(sw);
+      ctx.strokeStyle = C.ink; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 48); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,210,110,0.28)';
+      ctx.beginPath(); ctx.arc(0, 72, 38 + Math.sin(T.t * 5 + ph) * 3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f8b96a'; ctx.strokeStyle = C.ink; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(0, 72, 20, 24, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff0b3';
+      ctx.beginPath(); ctx.ellipse(0, 72, 9, 16, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#5a3527'; ctx.fillRect(-10, 46, 20, 6); ctx.fillRect(-8, 93, 16, 5);
+      ctx.restore();
+    }
+  }
+  // 4) Blooming Flower Bed along the foreground garden border
+  if (S.decor.flowers) {
+    const spots = [[44, 652, '#f4a7c4'], [84, 660, '#f3c64d'], [128, 655, '#c7a4e8'], [592, 655, '#8ec3ea'], [636, 660, '#f4a7c4'], [676, 652, '#f3c64d']];
+    ctx.save();
+    for (let i = 0; i < spots.length; i++) {
+      const [fx, fy, col] = spots[i], bob = Math.sin(T.t * 2.8 + i) * 2.5;
+      ctx.strokeStyle = '#5f7d41'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(fx, fy + 16); ctx.lineTo(fx + bob * 0.5, fy); ctx.stroke();
+      ctx.fillStyle = col; ctx.strokeStyle = C.ink; ctx.lineWidth = 2;
+      for (let p = 0; p < 5; p++) {
+        const a = p * Math.PI * 2 / 5 + T.t * 0.2;
+        ctx.beginPath(); ctx.arc(fx + bob * 0.5 + Math.cos(a) * 6, fy + Math.sin(a) * 6, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      ctx.fillStyle = '#fff4c2'; ctx.beginPath(); ctx.arc(fx + bob * 0.5, fy, 4, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+  // 5) Pastel Butterflies fluttering gracefully around the tree/booth
+  if (S.decor.butterflies) {
+    const bfs = [['#f4a7c4', 0, 0.85, 220, 420], ['#8ec3ea', 2.2, 0.72, 500, 390], ['#f8d078', 4.1, 0.95, 360, 340]];
+    for (const [col, ph, spd, cx, cy] of bfs) {
+      const t = T.t * spd + ph;
+      const bx = cx + Math.sin(t * 1.3) * 95, by = cy + Math.sin(t * 2.6) * 38;
+      const flap = 0.35 + 0.65 * Math.abs(Math.sin(T.t * 11 + ph));
+      ctx.save(); ctx.translate(bx, by); ctx.rotate(Math.cos(t * 1.3) * 0.25);
+      ctx.fillStyle = col; ctx.strokeStyle = C.ink; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.ellipse(-7 * flap, -3, 8 * flap, 6, -0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(7 * flap, -3, 8 * flap, 6, 0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = C.ink; ctx.beginPath(); ctx.ellipse(0, 0, 2, 6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  }
+  // 6) Magical Golden Fireflies drifting across the orchard
+  if (S.decor.fireflies) {
+    ctx.save();
+    for (let i = 0; i < 10; i++) {
+      const fx = 60 + ((i * 73 + Math.sin(T.t * 0.7 + i * 2.1) * 65) % (W - 120));
+      const fy = 285 + ((i * 59 + Math.cos(T.t * 0.9 + i * 1.7) * 45) % 340);
+      const glow = 0.3 + 0.7 * Math.abs(Math.sin(T.t * 2.6 + i * 1.3));
+      ctx.globalAlpha = 0.28 * glow; ctx.fillStyle = '#ffe082';
+      ctx.beginPath(); ctx.arc(fx, fy, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 0.9 * glow; ctx.fillStyle = '#fff9d6';
+      ctx.beginPath(); ctx.arc(fx, fy, 3.5, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+}
 function drawOrchard() {
   BTN = [];
   ctx.save(); if (T.quake > 0) { const m = T.quake * 22; ctx.translate(Math.sin(T.t * 80) * m, Math.cos(T.t * 67) * m * 0.6); }
   pic(bgKey(), 0, 0, W, H);
   if (!ready(IMG[bgKey()])) clear('#cfe0b1');
+  drawOrchardDecorBack();
   if (T.wave > 0) picC('teddy-wave', TEDDY_WIN[0], TEDDY_WIN[1], 124, 124, Math.sin(T.t * 10) * 0.04);
   if (T.teddy) { const td = T.teddy, rise = Math.min(1, td.age / 0.3); ctx.save(); ctx.globalAlpha = Math.min(1, td.life / 0.4); picC('teddy-peek', td.spot[0], td.spot[1] + (1 - rise) * 30 + Math.sin(T.t * 4) * 3, 110, 110); ctx.restore(); }
   // Tap Hype ring around the tree/booth when actively tapping
@@ -3109,7 +3497,8 @@ function drawOrchard() {
     ctx.beginPath(); ctx.arc(x, y, 54 + Math.sin(T.t * 8) * 5, 0, Math.PI * 2); ctx.fill();
     picC(pink ? 'pop-rose' : 'pop-stache', x, y + (1 - rise) * 30 + Math.sin(T.t * 4 + x) * 5, 104 * rise, 104 * rise, Math.sin(T.t * 3 + x) * 0.12); ctx.restore(); }
   if (T.unitedShow > 0) { const k = Math.min(1, (1.6 - T.unitedShow) / 0.2); ctx.save(); ctx.globalAlpha = Math.min(1, T.unitedShow / 0.4); picC('united', W / 2, 420, 260 * k, 260 * k, Math.sin(T.t * 4) * 0.08); ctx.restore(); }
-  // leaves, pops
+  // leaves, pops, and foreground unlocked Orchard Decorations
+  drawOrchardDecorFront();
   drawShards(T.parts);
   // HUD: back arrow + basket + apples + token + vitamins + mute toggle (clean non-overlapping top nav bar)
   const wob = T.basketWobble > 0 ? Math.sin(T.basketWobble * 40) * 0.08 * T.basketWobble / 0.3 : 0;
@@ -3166,20 +3555,24 @@ function drawOrchard() {
   }
   fitText(t('map'), mx + mapW / 2, by + 37, 16, mapW - 14, C.ink);
   button('roadmap', mx, by, mapW, 52, () => { sfx.tap(); scene = 'roadmap'; });
-  // Compact Sky-Corner Pills: 3 Active Rolling Mini-Missions (left) & Daily Seeded Run (right)
+  // Compact Sky-Corner Pills: 4 evenly spaced pills (Missions, Wardrobe Style, Endless, Daily)
   if (scene === 'play') {
-    const mReady = readyMissionsCount();
-    panel(16, 208, 174, 40, 16, mReady > 0 ? C.gold : 'rgba(255,250,240,0.92)', mReady > 0 ? C.pinkDark : C.ink, 2.5);
-    fitLiveText(mReady > 0 ? `${t('missions')} · ${mReady}!` : `${t('missions')} (3)`, 103, 228, 17, 158, mReady > 0 ? C.ink : C.soft);
-    button('missions', 16, 208, 174, 40, () => { sfx.tap(); scene = 'missions'; });
+    const mReady = readyMissionsCount(), canStyle = canAffordAnyCosmetic();
+    panel(16, 208, 166, 40, 16, mReady > 0 ? C.gold : 'rgba(255,250,240,0.92)', mReady > 0 ? C.pinkDark : C.ink, 2.5);
+    fitLiveText(mReady > 0 ? `${t('missions')} · ${mReady}!` : `${t('missions')} (3)`, 99, 228, 16, 152, mReady > 0 ? C.ink : C.soft);
+    button('missions', 16, 208, 166, 40, () => { sfx.tap(); scene = 'missions'; });
+    panel(190, 208, 166, 40, 16, canStyle ? '#fff4d6' : 'rgba(255,250,240,0.92)', canStyle ? C.goldDark : C.greenDark, canStyle ? 3 : 2.5);
+    fitLiveText(`👗 ${S.seeds || 0} 🌱`, 273, 228, 17, 152, canStyle ? C.goldDark : C.greenDark);
+    if (canStyle) { ctx.fillStyle = C.pinkDark; ctx.strokeStyle = C.paper; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(348, 214, 7 + Math.sin(T.t * 8) * 1.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+    button('wardrobe', 190, 208, 166, 40, () => { WSHOP.preview = null; WSHOP.msg = ''; sfx.tap(); scene = 'wardrobe'; });
     const eBest = S.endlessBest || 0;
-    panel(268, 208, 184, 40, 16, '#fde9f2', C.pinkDark, 2.5);
-    fitLiveText(eBest > 0 ? `♾️ ${t('endlessRun')} · ${eBest}` : `♾️ ${t('endlessRun')}`, 360, 228, 17, 168, C.pinkDark);
-    button('endless-run', 268, 208, 184, 40, () => { sfx.tap(); startEndlessRun(); });
+    panel(364, 208, 166, 40, 16, '#fde9f2', C.pinkDark, 2.5);
+    fitLiveText(eBest > 0 ? `♾️ ${t('endlessRun')} · ${eBest}` : `♾️ ${t('endlessRun')}`, 447, 228, 16, 152, C.pinkDark);
+    button('endless-run', 364, 208, 166, 40, () => { sfx.tap(); startEndlessRun(); });
     const dDone = S.dailyPlayed === todayKey(), dBest = (S.dailyBest && S.dailyBest[todayKey()]) || 0;
-    panel(W - 190, 208, 174, 40, 16, dDone ? '#eef6e3' : 'rgba(255,250,240,0.92)', dDone ? C.greenDark : C.ink, 2.5);
-    fitLiveText(dBest > 0 ? `${t('dailyRun')} · ${dBest}🍎` : `📅 ${t('dailyRun')}`, W - 103, 228, 17, 158, dDone ? C.greenDark : C.pinkDark);
-    button('daily-run', W - 190, 208, 174, 40, () => { sfx.tap(); startDailyRun(); });
+    panel(538, 208, 166, 40, 16, dDone ? '#eef6e3' : 'rgba(255,250,240,0.92)', dDone ? C.greenDark : C.ink, 2.5);
+    fitLiveText(dBest > 0 ? `${t('dailyRun')} · ${dBest}🍎` : `📅 ${t('dailyRun')}`, 621, 228, 16, 152, dDone ? C.greenDark : C.pinkDark);
+    button('daily-run', 538, 208, 166, 40, () => { sfx.tap(); startDailyRun(); });
     if (storageBlocked && !storageBannerDismissed) {
       const sby = T.fatigue > 0 ? 314 : 254;
       panel(16, sby, W - 32, 36, 12, '#fff4d6', C.goldDark, 2);
@@ -3408,20 +3801,24 @@ function drawTitle() {
   else if (T.clubMsg > 0) fitText('MediqClub Edition unlocked!', W / 2, 970, 28, W - 80, C.pinkDark, 'center', 'bold', C.paper);
   fitText(t('controlsHint'), W / 2, 1246, 20, W - 60, C.ink, 'center', 'normal', C.paper);
   button('start', 0, 0, W, H, startGame);
-  // Top-left Language pill + Save Backup pill
-  panel(20, 30, 86, 52, 18, C.paper, '#111111', 3);
-  fitText(LANG_LABEL[curLang()], 63, 56, 20, 70, C.ink);
-  button('title-lang', 20, 30, 86, 52, cycleLang);
-  panel(116, 30, 92, 52, 18, C.cream, '#111111', 3);
-  fitText(t('saveBackup'), 162, 56, 19, 76, C.ink);
-  button('title-save', 116, 30, 92, 52, () => { T.saveMsg = ''; sfx.tap(); scene = 'saveModal'; });
-  // Top-right Endless Run pill + Daily Run pill + Sound mute toggle
-  panel(W - 344, 30, 126, 52, 18, '#fde9f2', C.pinkDark, 3);
-  fitText('♾️ ' + t('endlessRun'), W - 281, 56, 19, 110, C.pinkDark);
-  button('title-endless', W - 344, 30, 126, 52, () => { sfx.tap(); startEndlessRun(); });
-  panel(W - 210, 30, 114, 52, 18, '#fff4d6', C.goldDark, 3);
-  fitText('📅 ' + t('dailyRun'), W - 153, 56, 19, 98, C.ink);
-  button('title-daily', W - 210, 30, 114, 52, () => { sfx.tap(); startDailyRun(); });
+  // Top bar: Language, Save, Wardrobe Style (with Seed balance), Endless, Daily, Mute (clean non-overlapping spacing!)
+  panel(20, 30, 74, 52, 18, C.paper, '#111111', 3);
+  fitText(LANG_LABEL[curLang()], 57, 56, 19, 60, C.ink);
+  button('title-lang', 20, 30, 74, 52, cycleLang);
+  panel(102, 30, 82, 52, 18, C.cream, '#111111', 3);
+  fitText(t('saveBackup'), 143, 56, 18, 68, C.ink);
+  button('title-save', 102, 30, 82, 52, () => { T.saveMsg = ''; sfx.tap(); scene = 'saveModal'; });
+  const canStyleT = canAffordAnyCosmetic();
+  panel(192, 30, 146, 52, 18, canStyleT ? '#fff4d6' : '#eef6e3', canStyleT ? C.goldDark : C.greenDark, 3);
+  fitText((S.seeds || 0) > 0 ? `👗 ${S.seeds}🌱` : '👗 ' + t('styleShop'), 265, 56, 19, 130, canStyleT ? C.goldDark : C.greenDark);
+  if (canStyleT) { ctx.fillStyle = C.pinkDark; ctx.strokeStyle = C.paper; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(332, 36, 7.5 + Math.sin(T.t * 8) * 1.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+  button('title-wardrobe', 192, 30, 146, 52, () => { WSHOP.preview = null; WSHOP.msg = ''; sfx.tap(); scene = 'wardrobe'; });
+  panel(346, 30, 132, 52, 18, '#fde9f2', C.pinkDark, 3);
+  fitText('♾️ ' + t('endlessRun'), 412, 56, 18, 116, C.pinkDark);
+  button('title-endless', 346, 30, 132, 52, () => { sfx.tap(); startEndlessRun(); });
+  panel(486, 30, 130, 52, 18, '#fff4d6', C.goldDark, 3);
+  fitText('📅 ' + t('dailyRun'), 551, 56, 18, 114, C.ink);
+  button('title-daily', 486, 30, 130, 52, () => { sfx.tap(); startDailyRun(); });
   drawNavIcon(muted ? 'sound-off' : 'sound-on', W - 52, 56, 26);
   button('title-mute', W - 88, 20, 72, 72, () => { toggleMute(); if (!muted) sfx.tap(); });
   // iOS Safari ITP iframe storage notice (only when localStorage is blocked!)
@@ -3495,14 +3892,17 @@ function drawHarvest() {
   ctx.restore();
   const bestShow = R.isDaily ? ((S.dailyBest && S.dailyBest[R.dailySeedKey]) || R.apples) : R.isEndless ? (S.endlessBest || R.apples) : S.bestRun;
   fitText(`${R.apples} ${R.isDaily ? 'apples' : R.isEndless ? 'snacks' : snackWord(R.apples)} · ${R.bites} bites${R.isEndless ? ` · Wave ${R.wave || 1}` : ''}${R.twistsCleared ? ` · ${R.twistsCleared} QTE` : ''}${R.clears ? ` · ${R.clears} cleared` : ''} · best ${bestShow}`, W / 2, 730, 22, W - 150, C.soft, 'center', 'normal');
+  const nextItem = nextUnownedCosmetic();
+  const canNext = !!(nextItem && (S.seeds || 0) >= nextItem.cost);
   const extras = [
+    R.seedsEarned > 0 ? `+${R.seedsEarned} 🌱 Seeds (Total ${S.seeds || 0})` : (nextItem ? (canNext ? `✨ Ready to unlock: ${nextItem.name}!` : `🌱 ${S.seeds || 0}/${nextItem.cost} to ${nextItem.name}`) : ''),
     R.partialJackpot > 0 ? `Partial 3x3 +${fmt(R.partialJackpot)}` : '',
     R.lifeBonus > 0 ? `+${pct(R.lifeBonus)}% unused life` : '',
     R.rebatePct > 0 ? `+${R.rebatePct}% next appetite` : '',
     R.cellHit && inGarden() && !R.goldenImmunity ? 'Cell Fatigue: tap booth 8x!' : '',
-  ].filter(Boolean).join(' · ');
-  if (extras) fitText(extras, W / 2, 768, 20, W - 150, R.cellHit ? C.redDark : C.pinkDark, 'center', 'bold');
-  // Instant "Run Again!" (when appetite refilled, Daily, or Endless) + "Collect" + "Share"
+  ].filter(Boolean).slice(0, 2).join(' · ');
+  if (extras) fitText(extras, W / 2, 768, 20, W - 150, R.cellHit ? C.redDark : (R.seedsEarned > 0 || canNext) ? C.goldDark : C.pinkDark, 'center', 'bold');
+  // Instant "Run Again!" (when appetite refilled, Daily, or Endless) + "Collect" + "Wardrobe / Share"
   const canAgain = R.isDaily || R.isEndless || S.appetite >= appetiteNeed();
   if (canAgain) {
     bigButton('run-again', R.isDaily ? 'Retry Daily' : R.isEndless ? 'Retry Endless' : t('runAgain'), 94, 814, 264, 92, C.gold, () => {
@@ -3516,9 +3916,133 @@ function drawHarvest() {
   } else {
     bigButton('collect', t('collect'), 130, 814, W - 260, 92, C.green, collectHarvest);
   }
-  panel(170, 926, W - 340, 74, 22, T.shareToast > 0 ? '#eef6e3' : C.cream, C.ink, 3);
-  fitText(T.shareToast > 0 ? '✓ ' + t('copied') : '📤 ' + t('shareRun'), W / 2, 963, 25, W - 370, T.shareToast > 0 ? C.greenDark : C.ink);
-  button('share-run', 170, 926, W - 340, 74, shareCurrentRun);
+  if (canAffordAnyCosmetic()) {
+    panel(94, 926, 264, 74, 22, '#fff4d6', C.goldDark, 3);
+    fitText(`👗 New Style! (${S.seeds}🌱)`, 226, 963, 22, 240, C.goldDark);
+    button('harvest-wardrobe', 94, 926, 264, 74, () => {
+      if (!R.isDaily && !R.isEndless) collectHarvest();
+      WSHOP.preview = null; WSHOP.msg = ''; sfx.tap(); scene = 'wardrobe';
+    });
+    panel(372, 926, 254, 74, 22, T.shareToast > 0 ? '#eef6e3' : C.cream, C.ink, 3);
+    fitText(T.shareToast > 0 ? '✓ ' + t('copied') : '📤 ' + t('shareRun'), 499, 963, 24, 230, T.shareToast > 0 ? C.greenDark : C.ink);
+    button('share-run', 372, 926, 254, 74, shareCurrentRun);
+  } else {
+    panel(170, 926, W - 340, 74, 22, T.shareToast > 0 ? '#eef6e3' : C.cream, C.ink, 3);
+    fitText(T.shareToast > 0 ? '✓ ' + t('copied') : '📤 ' + t('shareRun'), W / 2, 963, 25, W - 370, T.shareToast > 0 ? C.greenDark : C.ink);
+    button('share-run', 170, 926, W - 340, 74, shareCurrentRun);
+  }
+}
+// ---- Sera's Wardrobe & Identity Boutique (Skins, Hats, Trails, Orchard Decor + Golden Run Blessing!) ----
+function drawWardrobe() {
+  BTN = [];
+  if (TEL.sessionStarted) drawOrchard(); else drawTitle();
+  BTN = []; dim(0.84);
+  panel(26, 62, W - 52, 1156, 34, C.paper, C.ink, 4);
+  // Header: Title + Seed Balance + Collection Charm Pill
+  fitText("👗 Sera's Wardrobe", 230, 114, 36, 340, C.pinkDark, 'center', 'bold', C.ink);
+  panel(418, 86, 134, 52, 18, '#fff4d6', C.goldDark, 3, false);
+  fitLiveText(`🌱 ${S.seeds || 0}`, 485, 112, 24, 120, C.goldDark);
+  const ownedN = charmUnlockedCount(), totalN = charmTotalCount();
+  panel(560, 86, 118, 52, 18, '#eef6e3', C.greenDark, 2.5, false);
+  fitLiveText(`+${ownedN * 2}%`, 619, 104, 19, 106, C.greenDark);
+  fitLiveText(`${ownedN}/${totalN} Charm`, 619, 125, 13, 106, C.soft);
+  // Live Animated Sera Preview Stage (Try-On any Skin + Hat + Trail live!)
+  const pvX = 52, pvY = 152, pvW = W - 104, pvH = 192;
+  panel(pvX, pvY, pvW, pvH, 24, '#e6efd2', C.ink, 3, false);
+  ctx.save(); roundRect(pvX + 3, pvY + 3, pvW - 6, pvH - 6, 21); ctx.clip();
+  // Mini subtle checkerboard floor inside preview
+  for (let gy = 0; gy < 4; gy++) for (let gx = 0; gx < 12; gx++) {
+    if ((gx + gy) % 2) { ctx.fillStyle = '#f8f2de'; ctx.fillRect(pvX + gx * 54, pvY + gy * 54, 54, 54); }
+  }
+  const pvSkin = (WSHOP.preview && WSHOP.preview.cat === 'skin') ? WSHOP.preview.id : S.equip.skin;
+  const pvHat = (WSHOP.preview && WSHOP.preview.cat === 'hat') ? WSHOP.preview.id : S.equip.hat;
+  const pvTrail = (WSHOP.preview && WSHOP.preview.cat === 'trail') ? WSHOP.preview.id : S.equip.trail;
+  // Animated gliding wave spine across the preview stage!
+  const prevPts = [];
+  for (let i = 0; i < 6; i++) {
+    prevPts.push([W / 2 + 125 - i * 48, pvY + 104 + Math.sin(T.t * 3.4 - i * 0.65) * 14]);
+  }
+  if (WSHOP.trail.length) drawTrailMotes(WSHOP.trail);
+  drawSera({ pts: prevPts, jumps: new Set() }, Math.sin(T.t * 3.4) * 0.14, WSHOP.happyT > 0.7 ? 0.12 : 0, { skin: pvSkin, hat: pvHat, happyT: WSHOP.happyT });
+  if (WSHOP.burst.length) drawShards(WSHOP.burst);
+  ctx.restore();
+  // Preview caption tag
+  const pvTag = WSHOP.msgT > 0 ? WSHOP.msg
+    : WSHOP.preview ? `Try-On: ${WSHOP.preview.name} · ${WSHOP.preview.cost} 🌱 (+2% Charm!)`
+    : `Wearing: ${getSkinDef().name}${S.equip.hat !== 'none' ? ' · ' + getHatDef().name : ''}${S.equip.trail !== 'none' ? ' · ' + getTrailDef().name : ''}`;
+  panel(pvX + 14, pvY + 10, pvW - 28, 32, 12, 'rgba(255,250,240,0.92)', WSHOP.msgT > 0 ? C.goldDark : C.ink, 2, false);
+  fitLiveText(pvTag, W / 2, pvY + 26, 16, pvW - 48, WSHOP.msgT > 0 ? C.goldDark : C.ink);
+  // 4 Category Tabs (with per-tab afford notification dots!)
+  const wTabs = [['skin', '🎨 Skins'], ['hat', '👑 Hats'], ['trail', '✨ Trails'], ['decor', '🏡 Decor']];
+  const tabW = Math.floor((W - 104 - 24) / 4);
+  wTabs.forEach(([id, lbl], i) => {
+    const tx = 52 + i * (tabW + 8), ty = 358, on = WSHOP.tab === id;
+    const hasAfford = COSMETICS[id].some(it => it.cost > 0 && !isOwnedCosmetic(id, it.id) && (S.seeds || 0) >= it.cost);
+    panel(tx, ty, tabW, 48, 16, on ? C.green : C.cream, C.ink, on ? 3.5 : 2.5);
+    fitText(lbl, tx + tabW / 2, ty + 24, 20, tabW - 14, on ? C.paper : C.ink, 'center', 'bold', on ? C.ink : null);
+    if (hasAfford) { ctx.fillStyle = C.gold; ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(tx + tabW - 10, ty + 10, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+    button('wtab-' + id, tx, ty, tabW, 48, () => { WSHOP.tab = id; WSHOP.preview = null; sfx.tap(); });
+  });
+  // 2-Column Cosmetic Item Grid (fits all 6-7 items cleanly with zero scroll!)
+  const items = COSMETICS[WSHOP.tab] || COSMETICS.skin;
+  const cardW = 300, cardH = 114, gapX = 16, gapY = 12, gx0 = 52, gy0 = 420;
+  items.forEach((it, idx) => {
+    const col = idx % 2, row = Math.floor(idx / 2);
+    const cx = gx0 + col * (cardW + gapX), cy = gy0 + row * (cardH + gapY);
+    const owned = isOwnedCosmetic(WSHOP.tab, it.id);
+    const equipped = WSHOP.tab === 'decor' ? !!(S.decor && S.decor[it.id]) : (S.equip[WSHOP.tab] === it.id);
+    const isPv = WSHOP.preview && WSHOP.preview.cat === WSHOP.tab && WSHOP.preview.id === it.id;
+    const afford = !owned && (S.seeds || 0) >= it.cost;
+    const fill = equipped ? '#eef6e3' : isPv ? '#fde9f2' : afford ? '#fff9e6' : C.cream;
+    const bCol = equipped ? C.greenDark : isPv ? C.pinkDark : afford ? C.goldDark : C.ink;
+    panel(cx, cy, cardW, cardH, 20, fill, bCol, equipped || isPv || afford ? 3.5 : 2.5);
+    // Left Icon / Color Swatch
+    if (WSHOP.tab === 'skin') {
+      ctx.save();
+      if (it.rainbow) {
+        const grd = ctx.createLinearGradient(cx + 16, cy + 32, cx + 64, cy + 80);
+        grd.addColorStop(0, '#f4a7c4'); grd.addColorStop(0.5, '#f8d078'); grd.addColorStop(1, '#8ec3ea');
+        ctx.fillStyle = grd;
+      } else ctx.fillStyle = `rgb(${it.head[0]},${it.head[1]},${it.head[2]})`;
+      ctx.strokeStyle = C.ink; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(cx + 42, cy + 57, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    } else {
+      fitText(it.icon || '✨', cx + 42, cy + 58, 34, 52, C.ink);
+    }
+    fitText(it.name, cx + 78, cy + 34, 21, 146, C.ink, 'left');
+    fitText(it.desc, cx + 78, cy + 64, 14.5, 208, C.soft, 'left', 'normal');
+    // Status / Price Pill bottom-right
+    const pillTxt = owned ? (WSHOP.tab === 'decor' ? (equipped ? '✓ ON' : 'OFF') : (equipped ? '✓ Equipped' : 'Equip')) : `🌱 ${it.cost}`;
+    const pillFill = owned ? (equipped ? C.green : C.paper) : (afford ? C.gold : '#e5ded0');
+    panel(cx + 178, cy + 74, 110, 30, 12, pillFill, C.ink, 2, false);
+    fitText(pillTxt, cx + 233, cy + 89, 15, 98, owned && equipped ? C.paper : C.ink, 'center', 'bold', owned && equipped ? C.ink : null);
+    button('witem-' + WSHOP.tab + '-' + it.id, cx, cy, cardW, cardH, () => {
+      if (owned) { buyOrEquipCosmetic(WSHOP.tab, it.id); return; }
+      if (isPv && afford) { buyOrEquipCosmetic(WSHOP.tab, it.id); return; }
+      WSHOP.preview = Object.assign({ cat: WSHOP.tab }, it);
+      WSHOP.happyT = 0.45;
+      sfx.tap();
+    });
+  });
+  // Bottom Action Bar: Unlock Selected Try-On Item OR Spend 10 Seeds on Golden Run Blessing (infinite sink!)
+  const ay = 934;
+  if (WSHOP.preview && !isOwnedCosmetic(WSHOP.preview.cat, WSHOP.preview.id)) {
+    const pv = WSHOP.preview, canBuy = (S.seeds || 0) >= pv.cost;
+    bigButton('w-buy', canBuy ? `Unlock ${pv.name} · ${pv.cost} 🌱` : `Need ${pv.cost - (S.seeds || 0)} more 🌱 for ${pv.name}`, 52, ay, W - 104, 86, canBuy ? C.gold : '#cfc6b4', () => buyOrEquipCosmetic(pv.cat, pv.id));
+  } else {
+    const canBless = !S.freeGolden && (S.seeds || 0) >= GOLDEN_BLESSING_COST;
+    const blessTxt = S.freeGolden ? '✨ Golden Run x5 Armed!' : `🌟 Buy Golden Run (x5) · ${GOLDEN_BLESSING_COST} 🌱`;
+    panel(52, ay, W - 104, 86, 24, S.freeGolden ? '#eef6e3' : canBless ? '#fff4d6' : C.cream, S.freeGolden ? C.greenDark : canBless ? C.goldDark : C.ink, 3);
+    fitText(blessTxt, W / 2, ay + 30, 24, W - 140, S.freeGolden ? C.greenDark : canBless ? C.goldDark : C.soft);
+    fitText('Every cosmetic owned adds +2% permanent Charm · Tap any item to Try On!', W / 2, ay + 64, 16, W - 140, C.soft, 'center', 'normal');
+    button('w-blessing', 52, ay, W - 104, 86, buyGoldenBlessing);
+  }
+  // Earn-Seeds Hint + Back button
+  panel(170, 1040, W - 340, 74, 22, C.green, C.ink, 3);
+  fitText('Done', W / 2, 1077, 30, W - 380, C.paper, 'center', 'bold', C.ink);
+  button('w-close', 170, 1040, W - 340, 74, () => { WSHOP.preview = null; sfx.tap(); scene = TEL.sessionStarted ? 'play' : 'title'; });
+  fitText('Earn 🌱 from Snacks, QTEs (+5), Missions (+6), Check-ups (+12) & Daily (+15)', W / 2, 1164, 16, W - 90, C.soft, 'center', 'normal');
 }
 function drawClaim() {
   BTN = []; drawRun(); BTN = []; dim(0.85);
@@ -3598,6 +4122,9 @@ function doCheckup() {
   } else {
     sfx.checkup(); buzz(60); events.push({ type: 'checkup', loop: S.loop, vitamins: S.vitamins });
   }
+  const checkSeeds = isEndlessLoop() ? 20 : 12;
+  earnSeeds(checkSeeds, 'checkup', W / 2, 460);
+  T.lastCheckSeeds = checkSeeds;
   PORTAL.happytime();
   track('checkup_complete', { from_loop: fromLoop, to_loop: S.loop, loop_sec: prevLoopSec, loop_runs: prevLoopRuns, vitamins_gained: v, finished: finishedCampaign, endless: isEndlessLoop() });
   if (S.loop === 2) NGIO.unlockMedal('loop2');
@@ -3611,9 +4138,9 @@ function drawUnlock() {
   const news = newIn(S.loop), cap = maxLoops(), finished = !!T.justFinishedCampaign, tr = trialInfo(), done = finished || (!news.length && !tr);
   fitText(finished ? `All ${cap} loops complete!` : tr ? tr.name : S.loop === CL(0) ? 'The clinic opens!' : S.loop === GA(0) ? 'The garden opens!' : `Loop ${S.loop}!`, W / 2, 300, 52, W - 140, C.pink, 'center', 'bold', C.ink);
   picC(finished || tr ? 'united' : 'vitamin', W / 2, 440, 150, 150, Math.sin(T.t * 3) * (finished ? 0.08 : 0.2));
-  if ((T.keptBites || T.carryApples)) {
-    const hs = [T.keptBites ? `Bigger Bites Lv ${T.keptBites}` : '', T.carryApples ? `Carryover +${fmt(T.carryApples)}` : ''].filter(Boolean).join(' · ');
-    fitText(`Head start: ${hs}`, W / 2, 600, 22, W - 140, C.green, 'center', 'bold', C.ink);
+  if ((T.keptBites || T.carryApples || T.lastCheckSeeds)) {
+    const hs = [T.lastCheckSeeds ? `+${T.lastCheckSeeds} 🌱 Seeds` : '', T.keptBites ? `Bites Lv ${T.keptBites}` : '', T.carryApples ? `Carry +${fmt(T.carryApples)}` : ''].filter(Boolean).join(' · ');
+    fitText(hs, W / 2, 600, 22, W - 140, C.greenDark, 'center', 'bold', C.paper);
   }
   text(`Everything x${fmtX(mult())}`, W / 2, 560, 40, C.pinkDark, 'center', 'bold', C.ink);
   if (finished) {
@@ -4122,6 +4649,7 @@ function unitedStand() { // pink and blue together: stacks multiplicatively with
   const k = unitedPower();
   const v = Math.max(tune.united_taps * tapValue(), tune.united_shower_secs * liveAps()) * k;
   T.united = Math.max(T.united, tune.united_time * k); T.unitedShow = 1.6;
+  earnSeeds(5, 'united_stand', W / 2, 410);
   gain(v); S.pool += v;
   const cap = unitedStackCap();
   S.charged = Math.min(cap, (S.charged || 0) + 1);
@@ -4161,6 +4689,7 @@ const scenes = {
     down(x, y) {
       if (T.golden) { const [gx, gy] = heartPos(T.golden); if (Math.hypot(x - gx, y - gy) < 75) {
         const heart = T.golden.heart; T.frenzy = frenzyTime(); T.golden = null; sfx.golden(); buzz(40);
+        earnSeeds(2, heart ? 'blue_heart' : 'golden_apple', x, y - 64);
         missionProgress('frenzy', 1);
         T.pops.push({ x, y: y - 30, s: `${heart ? 'CARE FRENZY' : 'FRENZY'} x${tune.frenzy_mult}!`, life: 1.6, c: heart ? '#3f78b8' : C.goldDark, size: 44 });
         events.push({ type: 'golden' }); return true;
@@ -4198,6 +4727,17 @@ const scenes = {
       R.t += dt;
       for (const k in KEYMAP) if (pressed(k)) queueTurn(KEYMAP[k]);
       R.parts = updateShards(R.parts, dt);
+      if (R.trails) {
+        R.trails = updateTrailMotes(R.trails, dt);
+        if (!R.waitingInput && !R.dead && R.body.length >= 2 && S.equip && S.equip.trail && S.equip.trail !== 'none') {
+          R.trailT = (R.trailT || 0) + dt;
+          if (R.trailT >= 0.065) {
+            R.trailT = 0;
+            const tail = R.body[R.body.length - 1];
+            spawnTrailMote(R.trails, rcx(tail[0]), rcy(tail[1]), S.equip.trail);
+          }
+        }
+      }
       for (const p of R.pops) { p.life -= dt; p.y -= 40 * dt; } R.pops = R.pops.filter(p => p.life > 0);
       for (const r of R.rings) r.life -= dt; R.rings = R.rings.filter(r => r.life > 0);
       if (R.banner) { R.banner.life -= dt; if (R.banner.life <= 0) R.banner = null; }
@@ -4363,6 +4903,21 @@ const scenes = {
     update(dt) { T.t += dt; if (pressed('Escape')) { closeSaveDom(); scene = 'title'; } },
     draw: drawSaveModal,
   },
+  wardrobe: {
+    update(dt) {
+      if (TEL.sessionStarted) orchardUpdate(dt); else T.t += dt;
+      WSHOP.happyT = Math.max(0, WSHOP.happyT - dt);
+      WSHOP.msgT = Math.max(0, WSHOP.msgT - dt);
+      WSHOP.burst = updateShards(WSHOP.burst, dt);
+      WSHOP.trail = updateTrailMotes(WSHOP.trail, dt);
+      const pvTrail = (WSHOP.preview && WSHOP.preview.cat === 'trail') ? WSHOP.preview.id : (S.equip && S.equip.trail);
+      if (pvTrail && pvTrail !== 'none' && Math.floor(T.t * 14) !== Math.floor((T.t - dt) * 14)) {
+        spawnTrailMote(WSHOP.trail, W / 2 - 115, 256 + Math.sin(T.t * 3.4 - 3.25) * 14, pvTrail);
+      }
+      if (pressed('Escape')) { WSHOP.preview = null; scene = TEL.sessionStarted ? 'play' : 'title'; }
+    },
+    draw: drawWardrobe,
+  },
 };
 
 // ---- Desktop Side-Panel Live Sync (only touches DOM every 0.5s when panels exist) ----
@@ -4379,7 +4934,7 @@ function syncSidePanels() {
     const mReady = readyMissionsCount();
     const dBest = (S.dailyBest && S.dailyBest[todayKey()]) || 0;
     const eBest = S.endlessBest || 0;
-    prog.textContent = `${isEndlessLoop() ? `Endless ∞ (L${S.loop})` : `Loop ${S.loop}/${maxLoops()}`} · Best: ${S.bestRun} · Endless: ${eBest} · Daily: ${dBest}`;
+    prog.textContent = `${isEndlessLoop() ? `Endless ∞ (L${S.loop})` : `Loop ${S.loop}/${maxLoops()}`} · Best: ${S.bestRun} · 🌱 ${S.seeds || 0} · Endless: ${eBest}`;
   } catch (e) {}
 }
 
