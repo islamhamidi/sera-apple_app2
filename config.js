@@ -1,4 +1,4 @@
-// Sera's Orchard — game tuning configuration (v29)
+// Sera's Orchard — game tuning configuration (v30)
 window.CONFIG = {
   seed: 1, // every gameplay random call reads rng(), seeded from this (or ?seed= in the address)
   volume: { value: 0.5, min: 0, max: 1, step: 0.05 },
@@ -282,5 +282,5 @@ window.CONFIG = {
   telemetry_posthog_key: { value: 'phc_BJEGC89oLFGhQSdkC5sDRUpGLyk5xmQffUozfNJZkWhq' },
   telemetry_posthog_host: { value: 'https://eu.i.posthog.com' }, // EU Cloud
   telemetry_endpoint: { value: '' },                              // optional custom HTTPS webhook URL
-  telemetry_version: { value: '1.3.2' },                          // build tag shown in funnel/retention reports
+  telemetry_version: { value: '1.4.0' },                          // build tag shown in funnel/retention reports
 };

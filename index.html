@@ -88,10 +88,10 @@
   <h3 id="sp-map-h">3-World Roadmap</h3>
   <div class="side-stage active" id="sp-st1"><b>1. Sera's Orchard</b><span>Loops 1–5 · Apples & Helpers</span></div>
   <div class="side-stage" id="sp-st2"><b>2. Carus's Clinic</b><span>Loops 6–12 · Patients & Teddy</span></div>
-  <div class="side-stage" id="sp-st3"><b>3. Awareness Garden</b><span>Loops 13–24 · Ribbons & Trials</span></div>
+  <div class="side-stage" id="sp-st3"><b>3. Awareness Garden</b><span>Loops 13–24+ · Ribbons & Endless ∞</span></div>
   <div class="side-stat" id="side-progress">Loop 1 / 24 · Best Run: 0</div>
 </aside>
-<script src="config.js?v=29"></script>
+<script src="config.js?v=30"></script>
 <script src="assets/art.js?v=20"></script>
 <script>
 'use strict';
@@ -1912,7 +1912,7 @@ function moveSnake() {
     if (R.gulps) { R.gulps.push({ pos: 0, life: 0.36 }); if (R.gulps.length > 4) R.gulps.shift(); }
     missionProgress('bite', 1);
     runBurst(rcx(nx), rcy(ny), 12, inGarden() && !R.isDaily ? ['#f3a4c8', '#8ec3ea', C.cream, C.gold] : inClinic() && !R.isDaily ? ['#7eb6d9', C.pink, C.cream, C.gold] : [C.red, C.redDark, C.flesh, C.fleshEdge], 200);
-    runPop(rcx(nx), rcy(ny) - 26, '+' + fmt(v), C.ink);
+    runPop(rcx(nx), rcy(ny) - 26, (R.isDaily || R.isEndless) ? 'Crunch!' : '+' + fmt(Math.max(1, v)), C.ink);
     sfx.bite(n); buzz(8); events.push({ type: 'bite', n });
     if (n === an * an) {
       R.apples++;
@@ -2366,27 +2366,39 @@ function drawSera(data, headAngle, chomp = 0) {
   const pts = data.pts || data, jumps = data.jumps || new Set();
   if (pts.length < 2) return;
   const n = pts.length, wMax = CELL * 0.72, cheeseOn = hasMut('cheese'), dead = R.dead > 0;
-  // Width with gentle tail taper + traveling Swallow Gulp Bulge (#3)!
+  // Silky smooth continuous tail taper (zero abrupt joint pinches!) + traveling Swallow Gulp Bulge (#3)!
   const widthAt = i => {
-    const t = i / (n - 1);
-    let w = t < 0.55 ? wMax : wMax * (1 - (t - 0.55) / 0.45 * 0.52);
+    const t = i / Math.max(1, n - 1);
+    let w = wMax * (1 - 0.36 * Math.pow(t, 2.2));
     if (R.gulps && R.gulps.length) {
       for (const gl of R.gulps) {
         const d = Math.abs(i - gl.pos);
-        if (d < 1.3) w += wMax * 0.22 * Math.cos((d / 1.3) * Math.PI * 0.5) * Math.min(1, gl.life / 0.25);
+        if (d < 1.3) w += wMax * 0.18 * Math.cos((d / 1.3) * Math.PI * 0.5) * Math.min(1, gl.life / 0.25);
       }
     }
     return w;
   };
   const segSkippable = i => cheeseOn && i >= 2 && i < n - 1 && i % 2 === 0;
-  // Segment-aware stroke helper: respects Borderless/Portal jumps, Cheese gaps, and head-to-tail gradient!
+  // Sub-stepped smooth tube stroke: eliminates discrete width cliffs at joints while respecting Borderless/Portal jumps & Cheese gaps!
   const strokeBody = (wAdd, wScale, ox = 0, oy = 0, gradMode = false) => {
     for (let i = n - 1; i >= 1; i--) {
       if (jumps.has(i)) continue;
       if (segSkippable(i)) continue;
-      ctx.lineWidth = widthAt(i) * wScale + wAdd;
-      if (gradMode) ctx.strokeStyle = seraGreenAt(i / (n - 1));
-      ctx.beginPath(); ctx.moveTo(pts[i][0] + ox, pts[i][1] + oy); ctx.lineTo(pts[i - 1][0] + ox, pts[i - 1][1] + oy); ctx.stroke();
+      const w0 = widthAt(i), w1 = widthAt(i - 1);
+      const x0 = pts[i][0] + ox, y0 = pts[i][1] + oy, x1 = pts[i - 1][0] + ox, y1 = pts[i - 1][1] + oy;
+      if (Math.abs(w0 - w1) > 1.2) {
+        const mx = (x0 + x1) * 0.5, my = (y0 + y1) * 0.5;
+        if (gradMode) ctx.strokeStyle = seraGreenAt(i / Math.max(1, n - 1));
+        ctx.lineWidth = (w0 * 0.75 + w1 * 0.25) * wScale + wAdd;
+        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(mx, my); ctx.stroke();
+        if (gradMode) ctx.strokeStyle = seraGreenAt((i - 0.5) / Math.max(1, n - 1));
+        ctx.lineWidth = (w0 * 0.25 + w1 * 0.75) * wScale + wAdd;
+        ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(x1, y1); ctx.stroke();
+      } else {
+        ctx.lineWidth = (w0 + w1) * 0.5 * wScale + wAdd;
+        if (gradMode) ctx.strokeStyle = seraGreenAt((i - 0.5) / Math.max(1, n - 1));
+        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      }
     }
   };
   ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -2841,15 +2853,15 @@ function drawRun() {
   panel(W - 98, 30, 70, 70, 18, C.cream);
   ctx.fillStyle = C.ink; ctx.fillRect(W - 74, 48, 8, 34); ctx.fillRect(W - 60, 48, 8, 34);
   button('pause', W - 110, 18, 94, 94, () => { scene = 'pause'; PORTAL.gameplayStop(); });
-  // bottom hint (contextual desktop vs touch cue on Run #1!)
+  // bottom hint (clean single prompt — zero duplicate text and zero overlap over Sera's rattle tail!)
   const hy = R.by + bh + 40;
   const steerCue = telPlatform() === 'desktop' ? t('desktopSteer') : { swipe: t('swipeSteer'), arrows: t('arrowsSteer'), sides: t('sidesSteer') }[S.ctrl];
-  if (R.t < 4) fitText(steerCue, W / 2, S.ctrl === 'swipe' ? hy + 10 : 770, 26, W - 60, C.ink, 'center', 'bold', C.paper);
-  if (R.t < 4 && S.runs <= 3) fitText('Change controls in pause (top right)', W / 2, S.ctrl === 'swipe' ? hy + 44 : 735, 22, W - 60, C.pinkDark, 'center', 'bold', C.paper);
+  if (!R.waitingInput && R.t < 4) fitText(steerCue, W / 2, S.ctrl === 'swipe' ? hy + 10 : 770, 26, W - 60, C.ink, 'center', 'bold', C.paper);
+  if (R.t < 4 && S.runs <= 3) fitText('Change controls in pause (top right)', W / 2, S.ctrl === 'swipe' ? (R.waitingInput ? hy + 58 : hy + 44) : 735, 22, W - 60, C.pinkDark, 'center', 'bold', C.paper);
   if (!R.dead && R.revive <= 0) drawControls();
   if (R.waitingInput && !R.dead && R.revive <= 0) {
-    // Google Snake IDLE_READY: soft directional chevrons + live start prompt that vanishes on first move!
-    const [hx, hy] = R.body[0], hpx = rcx(hx), hpy = rcy(hy);
+    // Google Snake IDLE_READY: soft directional chevrons around Sera's head + single crisp start pill cleanly below the board!
+    const [hx, hyCell] = R.body[0], hpx = rcx(hx), hpy = rcy(hyCell);
     const pulse = 0.55 + Math.sin(R.t * 5) * 0.3;
     ctx.save(); ctx.globalAlpha = pulse; ctx.fillStyle = C.pinkDark; ctx.strokeStyle = C.paper; ctx.lineWidth = 3;
     const chev = (cx, cy, rot) => {
@@ -2859,8 +2871,9 @@ function drawRun() {
     const off = CELL * 1.15 + Math.sin(R.t * 5) * 4;
     chev(hpx, hpy - off, 0); chev(hpx - off, hpy, -Math.PI / 2); chev(hpx + off, hpy, Math.PI / 2);
     ctx.restore();
-    panel(W / 2 - 210, R.by + bh - 84, 420, 56, 20, 'rgba(255,250,240,0.94)', C.pinkDark, 3);
-    fitText(steerCue, W / 2, R.by + bh - 56, 24, 386, C.ink);
+    const pillY = S.ctrl === 'swipe' ? R.by + bh + 16 : 750;
+    panel(W / 2 - 220, pillY, 440, 52, 20, 'rgba(255,250,240,0.95)', C.pinkDark, 3);
+    fitText(steerCue, W / 2, pillY + 26, 23, 404, C.ink);
   } else if (R.ready > 0 && !R.dead && R.revive <= 0) text('Go!', W / 2, R.by + bh / 2, 96, C.pink, 'center', 'bold', C.ink);
   if (R.banner) { ctx.save(); ctx.globalAlpha = Math.min(1, R.banner.life / 0.4); panel(60, 220, W - 120, 80, 24, C.paper, R.banner.c, 5); fitText(R.banner.s, W / 2, 260, 30, W - 160, R.banner.c, 'center', 'bold', C.ink); ctx.restore(); }
   if (R.adReviveOffer) {
@@ -4278,7 +4291,8 @@ const scenes = {
     update() { if (pressed('KeyP') || pressed('Escape') || pressed('Space')) { scene = 'run'; PORTAL.gameplayStart(); } },
     draw() {
       drawRun(); BTN = []; dim(0.7);
-      panel(100, 270, W - 200, 730, 30, C.paper);
+      const hasAd = PORTAL.hasRewardedAd() && !R.isDaily && !R.adReviveUsed;
+      panel(100, 270, W - 200, hasAd ? 700 : 604, 30, C.paper);
       fitText(t('paused'), W / 2, 340, 56, W - 240, C.green, 'center', 'bold', C.ink);
       bigButton('resume', t('resume'), 160, 400, W - 320, 88, C.green, () => { scene = 'run'; PORTAL.gameplayStart(); });
       text(t('controls'), W / 2, 524, 24, C.pinkDark, 'center', 'bold');
