@@ -1,9 +1,9 @@
-// Sera's Orchard — Cache-First Service Worker (v1.3.1)
-const CACHE = 'seras-orchard-v1.3.1';
+// Sera's Orchard — Cache-First Service Worker (v1.3.2)
+const CACHE = 'seras-orchard-v1.3.2';
 const ASSETS = [
   './',
   './index.html',
-  './config.js?v=28',
+  './config.js?v=29',
   './assets/art.js?v=20',
   './manifest.json',
   './favicon.png',
