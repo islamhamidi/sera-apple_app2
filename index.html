@@ -91,7 +91,7 @@
   <div class="side-stage" id="sp-st3"><b>3. Awareness Garden</b><span>Loops 13–24 · Ribbons & Trials</span></div>
   <div class="side-stat" id="side-progress">Loop 1 / 24 · Best Run: 0</div>
 </aside>
-<script src="config.js?v=27"></script>
+<script src="config.js?v=28"></script>
 <script src="assets/art.js?v=20"></script>
 <script>
 'use strict';
@@ -1520,7 +1520,7 @@ function startRun() {
   const firstFood = pickFood(2, golden);
   const wasFirstRun = !!S.firstRun;
   R = { cols, rows, bx, by, body, prev: body.map(p => p.slice()), dir: 'up', queue: [], grow: 0, moveT: 0, grewThisTick: false,
-    ready: 0, waitingInput: true, headAngle: angleOf('up'), chomp: 0, gulps: [], apples: 0, bites: 0, harvest: 0, baseHarvest: 0, lives: S.up.life,
+    ready: 0, waitingInput: true, headAngle: angleOf('up'), chomp: 0, happyT: 0, gulps: [], apples: 0, bites: 0, harvest: 0, baseHarvest: 0, lives: S.up.life,
     shields, goldenImmunity: golden && S.up.stache > 0, crewPrime, stacheSurge, pinkActive, blueActive, holdRate, wallGrace: Math.max(S.up.slow, wasFirstRun ? 1 : 0),
     coyote: 0, coyoteUsed: false, hitstop: 0, startBest: S.bestRun || 0, newBestShown: false, newBest: false,
     isDaily: false, isEndless: false, endlessMode: 'classic', wave: 1, dailySeedKey: '', partialJackpot: 0, biteLog: [], adReviveUsed: false,
@@ -1552,7 +1552,7 @@ function startDailyRun() {
   const hc = Math.floor(cols / 2) - 1, hr = rows - 5;
   const body = []; for (let i = 0; i < tune.start_length; i++) body.push([hc, hr + i]);
   R = { cols, rows, bx, by, body, prev: body.map(p => p.slice()), dir: 'up', queue: [], grow: 0, moveT: 0, grewThisTick: false,
-    ready: 0, waitingInput: true, headAngle: angleOf('up'), chomp: 0, gulps: [], apples: 0, bites: 0, harvest: 0, baseHarvest: 0, lives: 0,
+    ready: 0, waitingInput: true, headAngle: angleOf('up'), chomp: 0, happyT: 0, gulps: [], apples: 0, bites: 0, harvest: 0, baseHarvest: 0, lives: 0,
     shields: 0, goldenImmunity: false, crewPrime: false, stacheSurge: false, pinkActive: false, blueActive: false, holdRate: 0, wallGrace: 0,
     coyote: 0, coyoteUsed: false, hitstop: 0, startBest: (S.dailyBest && S.dailyBest[key]) || 0, newBestShown: false, newBest: false,
     isDaily: true, isEndless: false, endlessMode: 'classic', wave: 1, dailySeedKey: key, partialJackpot: 0, biteLog: [], adReviveUsed: false,
@@ -1592,7 +1592,7 @@ function startEndlessRun(modeId = S.endlessMode || 'classic') {
   const body = []; for (let i = 0; i < tune.start_length; i++) body.push([hc, hr + i]);
   const modeBest = (S.endlessModeBest && S.endlessModeBest[S.endlessMode]) || 0;
   R = { cols, rows, bx, by, body, prev: body.map(p => p.slice()), dir: 'up', queue: [], grow: 0, moveT: 0, grewThisTick: false,
-    ready: 0, waitingInput: true, headAngle: angleOf('up'), chomp: 0, gulps: [], apples: 0, bites: 0, harvest: 0, baseHarvest: 0, lives: 0,
+    ready: 0, waitingInput: true, headAngle: angleOf('up'), chomp: 0, happyT: 0, gulps: [], apples: 0, bites: 0, harvest: 0, baseHarvest: 0, lives: 0,
     shields: 0, goldenImmunity: false, crewPrime: false, stacheSurge: false, pinkActive: false, blueActive: false, holdRate: 0, wallGrace: 1,
     coyote: 0, coyoteUsed: false, hitstop: 0, startBest: modeBest, newBestShown: false, newBest: false,
     isDaily: false, isEndless: true, endlessMode: S.endlessMode, wave: 1, dailySeedKey: '', partialJackpot: 0, biteLog: [], adReviveUsed: false,
@@ -1905,6 +1905,7 @@ function moveSnake() {
       R.harvest += bonus;
       if (R.biteLog) R.biteLog.push(an > 2 ? '⭐' : R.golden ? '🌟' : (inGarden() && !R.isDaily ? (a.food === 'treat-pink' ? '🌸' : '💙') : '🍎'));
       if (an > 2) R.hitstop = 0.04; // 40ms hitstop on 3x3 Jackpot completion!
+      R.happyT = Math.max(R.happyT || 0, an > 2 ? 0.55 : 0.36); // joyful ^ ^ eyes + rosy blush!
       let justBeatBest = false;
       if (R.startBest > 0 && R.apples > R.startBest && !R.newBestShown) {
         R.newBestShown = true; R.newBest = true; justBeatBest = true;
@@ -2261,6 +2262,29 @@ function drawAppleAt(x, y, eaten, scale = 1, food = 'apple') {
   ctx.drawImage(appleCanvas(eaten, food), x - s / 2, y - s / 2 - CELL * 0.12 * scale * k, s, s);
 }
 const HEAD = { sx: 38, sy: 286, sw: 226, sh: 192, cx: 128, cy: 97, h: 178 };
+// Cached clean base head canvas: preserves 100% of @rine._.ishere's silhouette, pink flowers, eyebrows & nostrils,
+// while cleanly removing only the baked static tongue and static eyes so we can animate all 6 live micro-expressions!
+let SERA_HEAD_BASE = null;
+function getSeraHeadBase() {
+  if (SERA_HEAD_BASE) return SERA_HEAD_BASE;
+  if (!ready(IMG['sera-top'])) return null;
+  try {
+    const oc = document.createElement('canvas');
+    oc.width = HEAD.sw; oc.height = HEAD.sh;
+    const g = oc.getContext('2d');
+    g.drawImage(IMG['sera-top'], HEAD.sx, HEAD.sy, HEAD.sw, HEAD.sh, 0, 0, HEAD.sw, HEAD.sh);
+    // 1) Remove baked static tongue (strictly x < 39; keeps snout brown outline at x = 40..41 razor-sharp!)
+    g.clearRect(0, 72, 39, 50);
+    // 2) Cleanly cover static baked eyes & lashes with Sera's exact sampled head green (#9eb882), staying clear of outer ink & cream brows
+    g.fillStyle = '#9eb882';
+    for (const [ey, tipY] of [[61, 45], [134, 150]]) {
+      g.beginPath(); g.ellipse(110, ey, 20, 19.5, 0, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.ellipse(121, tipY, 10, 8, 0, 0, Math.PI * 2); g.fill();
+    }
+    SERA_HEAD_BASE = oc;
+    return oc;
+  } catch (e) { return null; }
+}
 // #1 Google Snake Corner-Pinned Interpolation: middle joints stay pinned on tile centers (zero diagonal corner cutting!)
 // Returns { pts, jumps } where jumps marks wrap/portal discontinuities so Borderless/Portals never streak across the board!
 function snakePoints() {
@@ -2354,45 +2378,136 @@ function drawSera(data, headAngle, chomp = 0) {
   ctx.strokeStyle = C.greenLight; strokeBody(0, 0.28);
   ctx.fillStyle = C.greenDark;
   for (let i = 2; i < n - 1; i += 2) { if (segSkippable(i)) continue; const [x, y] = pts[i]; ctx.beginPath(); ctx.arc(x, y, widthAt(i) * 0.09, 0, Math.PI * 2); ctx.fill(); }
-  // Head with comical crash recoil bounce, idle breath, proximity forked tongue flick, and dizzy crash stars (#3)!
+  // Head with all 6 Google Snake micro-expressions in @rine._.ishere's exact storybook palette!
   const recoil = dead ? Math.sin(Math.min(1, R.dead / 0.24) * Math.PI * 0.85) * CELL * 0.24 : 0;
   const hx = pts[0][0] - Math.cos(headAngle) * recoil;
   const hy = pts[0][1] - Math.sin(headAngle) * recoil;
-  // Compute nearest snack distance for proximity tongue anticipation!
-  let nearDist = Infinity;
+  // Find nearest snack for real-time eye tracking + proximity anticipation!
+  let nearDist = Infinity, targetX = hx + Math.cos(headAngle) * CELL * 4, targetY = hy + Math.sin(headAngle) * CELL * 4;
   const foods = R.portalApple ? [R.apple, R.portalApple] : [R.apple];
   for (const fa of foods) {
     if (!fa) continue;
     const fx = R.bx + (fa.x + fa.n / 2) * CELL, fy = R.by + (fa.y + fa.n / 2) * CELL;
-    nearDist = Math.min(nearDist, Math.hypot(fx - hx, fy - hy));
+    const d = Math.hypot(fx - hx, fy - hy);
+    if (d < nearDist) { nearDist = d; targetX = fx; targetY = fy; }
   }
-  const idleFlick = R.waitingInput && ((R.t % 2.8) < 0.22);
-  const nearFlick = !dead && !R.waitingInput && nearDist <= CELL * 2.75 && ((R.t % 0.55) < 0.36);
-  const tongueAmt = (idleFlick || nearFlick) ? Math.min(1, (nearDist <= CELL * 2.0 ? 1 : 0.82)) : 0;
+  const nearAmt = (!dead && nearDist < CELL * 3.0) ? Math.max(0, Math.min(1, 1 - (nearDist - CELL * 1.1) / (CELL * 1.9))) : 0;
+  const happy = !dead && (R.happyT || 0) > 0;
+  const panic = !dead && R.coyote > 0;
+  // Organic blinking (~120ms every 3.4s when calm)
+  const bPhase = R.t % 3.4;
+  const blinkAmt = (!dead && !happy && !panic && nearAmt < 0.45 && bPhase > 3.26) ? Math.sin(((bPhase - 3.26) / 0.14) * Math.PI) : 0;
+  // Forked tongue flick: subtle periodic flick in IDLE_READY, eager flick when approaching a snack!
+  const idleFlick = R.waitingInput && ((R.t % 2.9) < 0.24);
+  const nearFlick = !dead && !R.waitingInput && !happy && nearDist <= CELL * 2.8 && ((R.t % 0.56) < 0.36);
+  const tongueAmt = idleFlick ? Math.sin(((R.t % 2.9) / 0.24) * Math.PI) : nearFlick ? (0.65 + 0.35 * nearAmt) : 0;
   const breath = R.waitingInput ? 1 + Math.sin(R.t * 4.2) * 0.035 : 1;
   const bulge = (1 + (chomp > 0 ? Math.sin((chomp / 0.2) * Math.PI) * 0.16 : 0)) * breath;
+  const k = (CELL * 1.5 / HEAD.h) * bulge;
+  const relAngle = Math.atan2(targetY - hy, targetX - hx) - (headAngle + Math.PI);
+  const headBase = getSeraHeadBase();
   ctx.save();
   ctx.translate(hx, hy); ctx.rotate(headAngle + Math.PI);
-  // Forked crimson tongue extending ahead of snout (head sprite faces -X after +PI rotation)
-  if (tongueAmt > 0 && !dead) {
-    const tLen = CELL * 0.44 * tongueAmt;
-    const wig = Math.sin(R.t * 36) * 3.5;
+  if (dead) ctx.scale(0.92, 1.08); // playful comical bonk squish!
+  // Work directly in 226x192 crop coordinates scaled by k so every line matches @rine._.ishere's exact ink weight!
+  ctx.save();
+  ctx.scale(k, k);
+  ctx.translate(-HEAD.cx, -HEAD.cy);
+  // 1) Animated crimson forked tongue (drawn cleanly UNDER the snout border at x=41 so zero seam & zero double-tongue!)
+  if (tongueAmt > 0.05 && !dead) {
+    const tLen = (32 + nearAmt * 12) * tongueAmt;
+    const wig = Math.sin(R.t * 36) * 5.5;
     ctx.save();
-    ctx.strokeStyle = C.ink; ctx.lineWidth = 5.5; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(-CELL * 0.42, 0); ctx.lineTo(-CELL * 0.42 - tLen, wig * 0.4);
-    ctx.moveTo(-CELL * 0.42 - tLen * 0.72, wig * 0.3); ctx.lineTo(-CELL * 0.42 - tLen - 7, wig - 6);
-    ctx.moveTo(-CELL * 0.42 - tLen * 0.72, wig * 0.3); ctx.lineTo(-CELL * 0.42 - tLen - 7, wig + 6);
-    ctx.stroke();
-    ctx.strokeStyle = '#e84152'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(-CELL * 0.42, 0); ctx.lineTo(-CELL * 0.42 - tLen, wig * 0.4);
-    ctx.moveTo(-CELL * 0.42 - tLen * 0.72, wig * 0.3); ctx.lineTo(-CELL * 0.42 - tLen - 7, wig - 6);
-    ctx.moveTo(-CELL * 0.42 - tLen * 0.72, wig * 0.3); ctx.lineTo(-CELL * 0.42 - tLen - 7, wig + 6);
-    ctx.stroke();
+    ctx.fillStyle = '#9f4b46'; ctx.strokeStyle = '#4b2c15'; ctx.lineWidth = 4.5; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(43, 91);
+    ctx.quadraticCurveTo(41 - tLen * 0.5, 92 + wig * 0.3, 41 - tLen, 85 + wig);
+    ctx.lineTo(41 - tLen * 0.72, 97 + wig * 0.5);
+    ctx.lineTo(41 - tLen, 109 + wig);
+    ctx.quadraticCurveTo(41 - tLen * 0.5, 102 + wig * 0.3, 43, 103);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
     ctx.restore();
   }
-  const k = (CELL * 1.5 / HEAD.h) * bulge;
-  if (dead) ctx.scale(0.92, 1.08); // playful comical bonk squish!
-  if (ready(IMG['sera-top'])) ctx.drawImage(IMG['sera-top'], HEAD.sx, HEAD.sy, HEAD.sw, HEAD.sh, -HEAD.cx * k, -HEAD.cy * k, HEAD.sw * k, HEAD.sh * k);
+  // 2) Draw clean base head (@rine._.ishere's exact silhouette, pink flowers, cream brows, nostrils)
+  if (headBase) ctx.drawImage(headBase, 0, 0);
+  else if (ready(IMG['sera-top'])) ctx.drawImage(IMG['sera-top'], HEAD.sx, HEAD.sy, HEAD.sw, HEAD.sh, 0, 0, HEAD.sw, HEAD.sh);
+  // 3) Rosy storybook cheek blushes cleanly nested inside her cheeks (softly warming near snacks, bright on Happy Chomp!)
+  const blushAlpha = happy ? 0.78 : nearAmt > 0.25 ? nearAmt * 0.48 : 0;
+  if (blushAlpha > 0.02 && !dead) {
+    ctx.save(); ctx.globalAlpha = blushAlpha; ctx.fillStyle = '#df8b82';
+    ctx.beginPath(); ctx.ellipse(90, 56, 6.2, 10.5, 0.2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(90, 139, 6.2, 10.5, -0.2, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  // 4) Live Animated Eyes (exact positions: top (110, 61), bottom (110, 134))
+  if (headBase) {
+    for (const side of [-1, 1]) {
+      const ex = 110, ey = side < 0 ? 61 : 134;
+      ctx.save(); ctx.translate(ex, ey);
+      if (dead) {
+        // Comical bonk X-eyes inside pale cream sockets!
+        ctx.fillStyle = '#f9efc8'; ctx.strokeStyle = '#4b2c15'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.ellipse(0, 0, 16, 15, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.lineWidth = 5.5; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-7, -7); ctx.lineTo(7, 7); ctx.moveTo(7, -7); ctx.lineTo(-7, 7); ctx.stroke();
+      } else if (happy) {
+        // Joyful storybook happy ^ ^ crescent arcs with seamlessly joined outer lash flick!
+        ctx.strokeStyle = '#4b2c15'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(4, 0, 13, Math.PI * 0.68, Math.PI * 1.32);
+        ctx.stroke();
+        ctx.lineWidth = 4.5;
+        ctx.beginPath(); ctx.moveTo(-2.5, side * 11.2); ctx.lineTo(2.5, side * 16.5); ctx.stroke();
+      } else if (blinkAmt > 0.72) {
+        // Closed relaxed blink lid
+        ctx.strokeStyle = '#4b2c15'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(3, -13); ctx.quadraticCurveTo(9, 0, 3, 13); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(4, side * 11.5); ctx.lineTo(11, side * 16.5); ctx.stroke();
+      } else {
+        // Target-tracking warm amber eyes (widens eagerly with double sparkle near snacks; shrinks pupil in coyote panic!)
+        const eyeScale = (1 + nearAmt * 0.13 + (panic ? 0.12 : 0));
+        const openX = Math.max(0.22, 1 - blinkAmt * 0.85);
+        ctx.scale(openX * eyeScale, eyeScale);
+        // Sclera
+        ctx.fillStyle = '#f9efc8';
+        ctx.beginPath(); ctx.ellipse(0, 0, 16.5, 16, 0, 0, Math.PI * 2); ctx.fill();
+        // Clipped moving iris + pupil + sparkle catchlights
+        ctx.save();
+        ctx.beginPath(); ctx.ellipse(0, 0, 15.5, 15, 0, 0, Math.PI * 2); ctx.clip();
+        const travel = panic ? 2.5 : 5.4;
+        const px = Math.cos(relAngle) * travel;
+        const py = Math.sin(relAngle) * travel;
+        const irScale = panic ? 0.62 : (1 + nearAmt * 0.08);
+        ctx.fillStyle = '#f1a552'; ctx.strokeStyle = '#4b2c15'; ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.ellipse(px, py, 10 * irScale, 9.2 * irScale, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#3b1f12';
+        ctx.beginPath(); ctx.arc(px * 1.08, py * 1.08, 4.4 * irScale, 0, Math.PI * 2); ctx.fill();
+        // Crisp white catchlight dot (+ second excited sparkle dot when right next to a snack!)
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(px - 3.2, py - 3.2, nearAmt > 0.3 ? 3.2 : 2.3, 0, Math.PI * 2); ctx.fill();
+        if (nearAmt > 0.45 && !panic) {
+          ctx.beginPath(); ctx.arc(px + 3.4, py + 2.8, 1.8, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+        // Signature curved upper-back dark eyelid + lash flick (faithful to @rine._.ishere's drawing!)
+        ctx.strokeStyle = '#4b2c15'; ctx.lineWidth = 5.5; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(-2, 0, 17, -Math.PI * 0.36, Math.PI * 0.36); ctx.stroke();
+        ctx.lineWidth = 4.5;
+        ctx.beginPath(); ctx.moveTo(7, side * 12); ctx.lineTo(15, side * 17); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    // Comical light-blue cartoon sweat drop angled naturally beside Sera's temple during Crash or Coyote-Panic!
+    if (dead || panic) {
+      ctx.save(); ctx.translate(108, 22); ctx.rotate(-0.65);
+      ctx.fillStyle = '#8ec3ea'; ctx.strokeStyle = '#4b2c15'; ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.moveTo(0, -11); ctx.quadraticCurveTo(8.5, 2, 0, 9); ctx.quadraticCurveTo(-8.5, 2, 0, -11); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+  }
+  ctx.restore();
   ctx.restore();
   // Comical orbiting golden dizzy stars above Sera's head on crash!
   if (dead) {
@@ -4063,7 +4178,7 @@ const scenes = {
       for (const sw of R.sweeps) sw.life -= dt; R.sweeps = R.sweeps.filter(sw => sw.life > 0);
       if (R.apple && R.apple.rush && R.apple.rush.left > 0) R.apple.rush.left = Math.max(0, R.apple.rush.left - dt);
       R.ctrlFxT = Math.max(0, (R.ctrlFxT || 0) - dt);
-      R.shake = Math.max(0, R.shake - dt); R.chomp = Math.max(0, R.chomp - dt);
+      R.shake = Math.max(0, R.shake - dt); R.chomp = Math.max(0, R.chomp - dt); R.happyT = Math.max(0, (R.happyT || 0) - dt);
       if (R.gulps && R.gulps.length) {
         for (const gl of R.gulps) { gl.pos += dt * 11; gl.life -= dt; }
         R.gulps = R.gulps.filter(gl => gl.life > 0);
