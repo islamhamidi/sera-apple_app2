@@ -1,4 +1,4 @@
-// Sera's Orchard — game tuning configuration (v26)
+// Sera's Orchard — game tuning configuration (v27)
 window.CONFIG = {
   seed: 1, // every gameplay random call reads rng(), seeded from this (or ?seed= in the address)
   volume: { value: 0.5, min: 0, max: 1, step: 0.05 },
@@ -107,6 +107,7 @@ window.CONFIG = {
   swipe_px: { value: 12, min: 4, max: 40, step: 1 },             // finger travel (CSS px) that registers a turn
   swipe_axis_ratio: { value: 1.35, min: 1, max: 2.5, step: 0.05 }, // dominant axis ratio required to register a touch swipe (filters 45deg diagonals)
   wall_coyote: { value: 0.11, min: 0, max: 0.3, step: 0.01 },    // seconds Sera pauses at a wall before crashing so late perpendicular turns save her
+  tail_coyote: { value: 0.055, min: 0, max: 0.15, step: 0.005 }, // seconds Sera pauses before self-tail collision so split-second escape turns save her
   revive_time: { value: 0.85, min: 0.3, max: 5, step: 0.05 },    // seconds of the Carus-to-the-rescue card (tap to skip)
   revive_safe: { value: 0.55, min: 0.2, max: 3, step: 0.05 },    // seconds Sera waits after reviving
   crash_delay: { value: 0.6, min: 0.2, max: 2, step: 0.1 },      // seconds of crash before the harvest card
@@ -281,5 +282,5 @@ window.CONFIG = {
   telemetry_posthog_key: { value: 'phc_BJEGC89oLFGhQSdkC5sDRUpGLyk5xmQffUozfNJZkWhq' },
   telemetry_posthog_host: { value: 'https://eu.i.posthog.com' }, // EU Cloud
   telemetry_endpoint: { value: '' },                              // optional custom HTTPS webhook URL
-  telemetry_version: { value: '1.2.0' },                          // build tag shown in funnel/retention reports
+  telemetry_version: { value: '1.3.0' },                          // build tag shown in funnel/retention reports
 };
