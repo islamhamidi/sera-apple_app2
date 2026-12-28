@@ -164,6 +164,24 @@ function drawSeraHat(hatId, animT, dead, happy) {
     ctx.fillStyle = '#fff4c2';
     for (const [sx, sy] of [[14, -8], [26, 2], [8, 12]]) { ctx.beginPath(); ctx.arc(sx, sy, 3.5, 0, Math.PI * 2); ctx.fill(); }
   }
+  else if (hatId === 'straw') {
+    ctx.translate(166, 97); ctx.fillStyle = '#ecc877'; ctx.lineWidth = 4.5;
+    ctx.beginPath(); ctx.ellipse(0, 0, 36, 54, 0, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = 'rgba(150,104,42,0.45)'; ctx.lineWidth = 2.5; for (const q of [0.62, 0.82]) { ctx.beginPath(); ctx.ellipse(0, 0, 36 * q, 54 * q, 0, 0, 7); ctx.stroke(); }
+    ctx.strokeStyle = '#4b2c15'; ctx.lineWidth = 4; ctx.fillStyle = '#c94f6d'; ctx.beginPath(); ctx.ellipse(3, 0, 20, 29, 0, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#f6dc98'; ctx.beginPath(); ctx.ellipse(6, 0, 15, 22, 0, 0, 7); ctx.fill(); ctx.stroke();
+  } else if (hatId === 'scarf') {
+    ctx.translate(190, 97); ctx.lineWidth = 4.5;
+    ctx.fillStyle = '#c0506a'; ctx.save(); ctx.translate(14, 34); ctx.rotate(0.5 + Math.sin(animT * 3) * 0.08); roundRect(-10, 0, 21, 44, 6); ctx.fill(); ctx.stroke(); ctx.strokeStyle = '#ffe3ea'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-7, 14); ctx.lineTo(8, 14); ctx.moveTo(-7, 30); ctx.lineTo(8, 30); ctx.stroke(); ctx.restore();
+    ctx.strokeStyle = '#4b2c15'; ctx.lineWidth = 4.5; ctx.fillStyle = '#d9657f'; roundRect(-14, -50, 28, 100, 14); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#ffe3ea'; ctx.lineWidth = 6; for (const q of [-30, -10, 10, 30]) { ctx.beginPath(); ctx.moveTo(-9, q); ctx.lineTo(9, q); ctx.stroke(); }
+  } else if (hatId === 'halo') {
+    ctx.translate(150, 97); ctx.lineWidth = 9; ctx.strokeStyle = '#6f8f4e'; ctx.beginPath(); ctx.ellipse(0, 0, 28, 42, 0, 0, 7); ctx.stroke(); ctx.strokeStyle = '#4b2c15';
+    ['#f7b7d2', '#fff4c2', '#c7a4e8', '#f7b7d2', '#fff4c2', '#c7a4e8', '#f7b7d2', '#fff4c2'].forEach((c, i) => { const a = i * Math.PI / 4 + 0.2, px = Math.cos(a) * 28, py = Math.sin(a) * 42; ctx.fillStyle = c; ctx.lineWidth = 2.6; ctx.beginPath(); for (let p = 0; p < 5; p++) { const b = p * 1.2566 + i; ctx.moveTo(px + Math.cos(b) * 7 + 6, py + Math.sin(b) * 7); ctx.arc(px + Math.cos(b) * 7, py + Math.sin(b) * 7, 6, 0, 7); } ctx.stroke(); ctx.fill(); ctx.fillStyle = '#f3c64d'; ctx.beginPath(); ctx.arc(px, py, 4.5, 0, 7); ctx.fill(); });
+  } else if (hatId === 'laurel') {
+    ctx.translate(150, 97); ctx.lineWidth = 3;
+    for (const d of [-1, 1]) for (let i = 0; i < 6; i++) { const a = d * (0.35 + i * 0.4), px = Math.cos(a) * 32, py = Math.sin(a) * 46; ctx.save(); ctx.translate(px, py); ctx.rotate(a + d * 1.9); ctx.fillStyle = i % 2 ? '#e2b13c' : '#f3c64d'; ctx.beginPath(); ctx.ellipse(0, 0, 14, 7, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore(); }
+  }
   ctx.restore();
 }
 function spawnTrailMote(list, x, y, trailId) {
@@ -189,6 +207,10 @@ function drawTrailMotes(list) {
     } else if (m.shape === 'heart') {
       const r = m.r * 0.85;
       ctx.beginPath(); ctx.moveTo(0, r * 0.85); ctx.bezierCurveTo(-r * 1.4, -r * 0.1, -r * 0.8, -r * 1.2, 0, -r * 0.35); ctx.bezierCurveTo(r * 0.8, -r * 1.2, r * 1.4, -r * 0.1, 0, r * 0.85); ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else if (m.shape === 'bubble') {
+      ctx.globalAlpha *= 0.8; ctx.beginPath(); ctx.arc(0, 0, m.r, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(-m.r * 0.35, -m.r * 0.35, m.r * 0.25, 0, 7); ctx.fill();
+    } else if (m.shape === 'note') {
+      ctx.rotate(-m.rot + Math.sin(m.rot) * 0.3); const r = m.r; ctx.beginPath(); ctx.ellipse(-r * 0.4, r * 0.8, r * 0.6, r * 0.45, -0.3, 0, 7); ctx.fill(); ctx.stroke(); ctx.strokeStyle = m.c; ctx.lineWidth = r * 0.3; ctx.beginPath(); ctx.moveTo(r * 0.1, r * 0.7); ctx.lineTo(r * 0.1, -r); ctx.lineTo(r * 0.9, -r * 0.6); ctx.stroke();
     } else {
       ctx.beginPath(); ctx.ellipse(0, 0, m.r * 1.1, m.r * 0.62, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
@@ -537,15 +559,15 @@ function drawCell(w) { // Storybook-styled Rogue Cell (telegraphing, veiled, arm
   ctx.restore();
 }
 function drawRun() {
-  BTN = [];
-  const runBg = R.isDaily ? 'orchard-bg' : R.isEndless ? (['orchard-bg', 'clinic-bg', 'garden-bg-2', 'garden-bg-3'][endlessStage(R.wave)]) : bgKey();
-  if (ready(IMG[runBg])) { pic(runBg, 0, 0, W, H); ctx.fillStyle = 'rgba(243,233,210,0.55)'; ctx.fillRect(0, 0, W, H); }
-  else clear('#cfe0b1');
+  BTN = []; MIR = false; // the board is never mirrored
+  const stage = R.isZen ? 0 : R.isEndless ? endlessStage(R.wave) : 0;
+  const runBg = R.isDaily || R.isZen ? 'orchard-bg' : R.isEndless ? ['orchard-bg', 'clinic-bg', 'garden-bg-2', 'garden-bg-3'][stage] : bgKey();
+  if (ready(IMG[runBg])) layer('runbg-' + runBg, 0, 0, W, H, () => drawCover(runBg, 0.5)); else clear('#cfe0b1');
   ctx.save();
-  if (R.shake > 0) { const m = R.shake * 20; ctx.translate(Math.sin(R.t * 90) * m, Math.cos(R.t * 77) * m * 0.6); }
+  if (R.shake > 0 && !still()) { const m = R.shake * 20; ctx.translate(Math.sin(R.t * 90) * m, Math.cos(R.t * 77) * m * 0.6); }
   const bw = R.cols * CELL, bh = R.rows * CELL;
-  const boardTheme = R.isDaily ? 'classic' : R.isEndless ? (['classic', 'clinic', 'garden', 'gardenGold'][endlessStage(R.wave)]) : (inGarden() ? (S.loop >= GA(4) ? 'gardenGold' : 'garden') : inClinic() ? 'clinic' : 'classic');
-  layer(`board-${boardTheme}-${R.cols}x${R.rows}`, R.bx - 12, R.by - 12, bw + 28, bh + 30, () => {
+  const boardTheme = R.isDaily || R.isZen ? 'classic' : R.isEndless ? (['classic', 'clinic', 'garden', 'gardenGold'][endlessStage(R.wave)]) : (inGarden() ? (S.loop >= GA(4) ? 'gardenGold' : 'garden') : inClinic() ? 'clinic' : 'classic');
+  layer(`board-${boardTheme}-${R.cols}x${R.rows}-${R.by}`, R.bx - 12, R.by - 12, bw + 28, bh + 30, () => {
     const isG = boardTheme === 'garden' || boardTheme === 'gardenGold', isGold = boardTheme === 'gardenGold', isC = boardTheme === 'clinic';
     panel(R.bx - 12, R.by - 12, bw + 24, bh + 24, 22, isGold ? '#ebd28a' : isG ? '#d7be9b' : isC ? '#c4dce8' : '#cfe0b1', C.ink, 4);
     if (isG) {
@@ -688,97 +710,67 @@ function drawRun() {
   for (const w of R.weeds) if (w.mature) drawCell(w);
   for (const p of R.pops) { ctx.save(); ctx.globalAlpha = Math.min(1, p.life / 0.4); const px = Math.min(R.bx + bw - 95, Math.max(R.bx + 95, p.x)); liveText(p.s, px, p.y, p.size, p.c, 'center', 'bold', C.paper); ctx.restore(); }
   ctx.restore();
-  // HUD
-  panel(16, 14, W - 32, 112, 24, C.paper);
-  pic('basket', 28, 22, 96, 96);
-  const tw = R.twist && R.twist.left > 0 ? R.twist : null;
-  const hudTag = R.isDaily
-    ? `DAILY ${R.dailySeedKey}${R.apples ? ' · BEST ' + Math.max(R.startBest, R.apples) : ''}`
-    : tw
-      ? `${tw.icon} ${tw.name.toUpperCase()} · x${fmtX(tw.mult)} (${tw.left.toFixed(1)}s)`
-      : R.isEndless
-        ? `♾️ ENDLESS · WAVE ${R.wave || 1} (${endlessWorldName(R.wave)})${R.startBest ? ' · BEST ' + Math.max(R.startBest, R.apples) : ''}`
-        : `HARVEST${R.golden ? ` · ${R.goldenImmunity ? 'IMMUNE' : 'GOLDEN'} x${tune.golden_run_mult}` : ''}${R.surgeT > 0 ? ` · SURGE x${S.loop === 23 ? '2.5' : '2'}!` : ''}${R.apples ? ' · COMBO x' + fmtX(comboMult(R.apples + 1)) : ''}`;
-  fitLiveText(hudTag, 136, 46, 17, 295, tw ? tw.col : R.surgeT > 0 ? C.redDark : R.golden || R.isDaily ? C.goldDark : C.pinkDark, 'left');
-  fitLiveText(R.isDaily ? `${R.apples} apples` : R.isEndless ? `${R.apples} snacks` : '+' + fmt(R.harvest), 136, 86, 46, 300, C.ink, 'left');
-  // Live "2 to Best!" -> "NEW BEST!" badge in top HUD slot so Extra Lives & Ribbon Shields ALWAYS stay visible below!
-  const toBest = R.startBest - R.apples;
-  const hasBestBadge = R.newBestShown || (R.startBest >= 3 && toBest >= 1 && toBest <= 2);
-  if (R.newBestShown) {
-    panel(446, 20, 160, 24, 10, C.gold, C.ink, 2, false);
-    fitLiveText(t('newBest'), 526, 32, 14, 146, C.ink);
-  } else if (R.startBest >= 3 && toBest >= 1 && toBest <= 2) {
-    panel(446, 20, 160, 24, 10, '#fff4d6', C.goldDark, 2, false);
-    fitLiveText(t('toBest', { n: toBest }), 526, 32, 14, 146, C.goldDark);
-  }
-  const appleY = hasBestBadge ? 68 : 62;
-  picC(R.isDaily ? 'apple' : R.isEndless ? (endlessStage(R.wave) >= 2 ? 'treat-pink' : endlessStage(R.wave) === 1 ? 'patient-kid-tee' : 'apple') : inGarden() ? 'treat-pink' : inClinic() ? 'patient-kid-tee' : 'apple', 470, appleY, hasBestBadge ? 44 : 52, hasBestBadge ? 44 : 52);
-  liveText('x' + R.apples, 500, appleY + 2, hasBestBadge ? 28 : 32, C.ink, 'left');
-  for (let i = 0; i < R.lives; i++) heart(466 + i * 32, 108, 10);
-  // Ribbon Shields badge next to hearts (always visible even during NEW BEST!)
-  if (R.shields > 0) {
-    const sx = 466 + R.lives * 32 + 12;
-    picC('united', sx, 106, 28, 28);
-    liveText('x' + R.shields, sx + 18, 108, 19, C.pinkDark, 'left');
-  }
-  // Active Quick-Time Twist Event slim countdown bar tucked cleanly between HUD (126) and board (150)!
-  if (tw && !R.dead) {
-    const qy = 127, qw = bw, frac = Math.max(0, Math.min(1, tw.left / tw.total));
-    const ending = tw.left <= 2.0 && Math.floor(R.t * 10) % 2 === 0;
-    panel(R.bx, qy, qw, 22, 11, '#faf4e6', ending ? C.redDark : tw.col, 2.5, false);
-    ctx.save(); roundRect(R.bx + 2, qy + 2, (qw - 4) * frac, 18, 9);
-    ctx.fillStyle = ending ? 'rgba(235,110,66,0.45)' : (tw.cleared ? 'rgba(134,160,104,0.48)' : 'rgba(243,198,77,0.52)');
-    ctx.fill(); ctx.restore();
-    const qTxt = tw.cleared ? `${tw.icon} QTE CLEARED! x${fmtX(tw.mult)} (${tw.left.toFixed(1)}s)` : `${tw.icon} ${tw.hint} · ${tw.left.toFixed(1)}s (x${fmtX(tw.mult)})`;
-    fitLiveText(qTxt, R.bx + qw / 2, qy + 11, 13.5, qw - 18, ending ? C.redDark : C.ink);
-  }
-  // pause button
-  panel(W - 98, 30, 70, 70, 18, C.cream);
-  ctx.fillStyle = C.ink; ctx.fillRect(W - 74, 48, 8, 34); ctx.fillRect(W - 60, 48, 8, 34);
-  button('pause', W - 110, 18, 94, 94, () => { scene = 'pause'; PORTAL.gameplayStop(); });
-  // bottom hint (clean single prompt — zero duplicate text and zero overlap over Sera's rattle tail!)
-  const hy = R.by + bh + 40;
-  const steerCue = telPlatform() === 'desktop' ? t('desktopSteer') : { swipe: t('swipeSteer'), arrows: t('arrowsSteer'), sides: t('sidesSteer') }[S.ctrl];
-  if (!R.waitingInput && R.t < 4) fitText(steerCue, W / 2, S.ctrl === 'swipe' ? hy + 10 : 770, 26, W - 60, C.ink, 'center', 'bold', C.paper);
-  if (R.t < 4 && S.runs <= 3) fitText('Change controls in pause (top right)', W / 2, S.ctrl === 'swipe' ? (R.waitingInput ? hy + 58 : hy + 44) : 735, 22, W - 60, C.pinkDark, 'center', 'bold', C.paper);
-  if (!R.dead && R.revive <= 0) drawControls();
-  if (R.waitingInput && !R.dead && R.revive <= 0) {
-    // Google Snake IDLE_READY: soft directional chevrons around Sera's head + single crisp start pill cleanly below the board!
-    const [hx, hyCell] = R.body[0], hpx = rcx(hx), hpy = rcy(hyCell);
-    const pulse = 0.55 + Math.sin(R.t * 5) * 0.3;
-    ctx.save(); ctx.globalAlpha = pulse; ctx.fillStyle = C.pinkDark; ctx.strokeStyle = C.paper; ctx.lineWidth = 3;
-    const chev = (cx, cy, rot) => {
-      ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot);
-      ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(9, 6); ctx.lineTo(-9, 6); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
-    };
-    const off = CELL * 1.15 + Math.sin(R.t * 5) * 4;
-    chev(hpx, hpy - off, 0); chev(hpx - off, hpy, -Math.PI / 2); chev(hpx + off, hpy, Math.PI / 2);
-    ctx.restore();
-    const pillY = S.ctrl === 'swipe' ? R.by + bh + 16 : 750;
-    panel(W / 2 - 220, pillY, 440, 52, 20, 'rgba(255,250,240,0.95)', C.pinkDark, 3);
-    fitText(steerCue, W / 2, pillY + 26, 23, 404, C.ink);
-  } else if (R.ready > 0 && !R.dead && R.revive <= 0) text('Go!', W / 2, R.by + bh / 2, 96, C.pink, 'center', 'bold', C.ink);
-  if (R.banner) { ctx.save(); ctx.globalAlpha = Math.min(1, R.banner.life / 0.4); panel(60, 220, W - 120, 80, 24, C.paper, R.banner.c, 5); fitText(R.banner.s, W / 2, 260, 30, W - 160, R.banner.c, 'center', 'bold', C.ink); ctx.restore(); }
+  drawRunHud(bw, bh);
   if (R.adReviveOffer) {
-    ctx.fillStyle = 'rgba(243,233,210,0.82)'; ctx.fillRect(0, 0, W, H);
-    panel(80, 350, W - 160, 500, 32, C.paper, C.goldDark, 5);
+    dim(0.8);
+    panel(80, 350, W - 160, 540, 44, C.paper, C.ink, 4);
     picC('carus-water', W / 2, 470, 180, 180);
-    fitText('Continue this run?', W / 2, 590, 38, W - 210, C.pinkDark, 'center', 'bold', C.ink);
-    bigButton('crash-ad-revive', 'Free Revive (Watch Ad)', 120, 640, W - 240, 88, C.gold, () => {
+    fitText(L('Carry on with this run?'), W / 2, 600, 40, W - 210, C.pinkDark);
+    bigButton('crash-ad-revive', '+1 (Ad)', 120, 646, W - 240, 98, C.gold, () => {
       PORTAL.requestReward('free_revive', () => { R.adReviveUsed = true; R.adReviveOffer = false; R.revive = tune.revive_time; sfx.water(); PORTAL.gameplayStart(); });
     });
-    panel(160, 746, W - 320, 76, 22, C.cream, C.ink, 3);
-    fitText('No thanks · Harvest', W / 2, 784, 24, W - 350, C.soft);
-    button('crash-ad-skip', 160, 746, W - 320, 76, () => { R.adReviveOffer = false; endRun(); });
+    bigButton('crash-ad-skip', L('Finish'), 160, 762, W - 320, 84, C.cream, () => { R.adReviveOffer = false; endRun(); }, { size: 28 });
+    cardOut();
   }
   if (R.revive > 0) {
-    ctx.fillStyle = 'rgba(243,233,210,0.75)'; ctx.fillRect(0, 0, W, H);
-    panel(80, 330, W - 160, 560, 30, C.paper);
+    dim(0.6);
+    panel(80, 330, W - 160, 560, 44, C.paper, C.ink, 4);
     if (ready(IMG['carus-water'])) { const h = 340, w = h * 1740 / 1820; ctx.drawImage(IMG['carus-water'], 60, 60, 1740, 1820, W / 2 - w / 2, 360, w, h); }
-    text('Carus to the rescue!', W / 2, 750, 40, C.pink, 'center', 'bold', C.ink);
-    text('Extra life used · tap to continue', W / 2, 815, 24, C.ink);
+    fitText(L('Carus to the rescue!'), W / 2, 760, 44, W - 210, C.pinkDark);
+    fitText(L('One life used. Tap to go on.'), W / 2, 818, 26, W - 210, C.ink, 'center', 'normal');
+    cardOut();
     button('skip-revive', 0, 0, W, H, () => { R.revive = 0; revive(); });
   }
+}
+// The top of the screen during a run: score and lives in one panel, then a single lane where news and
+// twists appear. Nothing is ever drawn over the board.
+function drawRunHud(bw, bh) {
+  const y = SAFE.t + 8, h = 84, food = R.isZen || R.isDaily ? 'apple' : R.isEndless ? ['apple', 'patient-kid-tee', 'treat-pink', 'treat-pink'][endlessStage(R.wave)] : inGarden() ? 'treat-pink' : inClinic() ? 'patient-kid-tee' : 'apple';
+  panel(16, y, W - 32, h, 28, C.paper);
+  picC(food, 66, y + 42, 66, 66); const eat = R.happyT > 0 && !still() ? 1 + R.happyT * 0.35 : 1;
+  local(104, y + 44, eat, () => liveText(String(R.apples), 0, 0, 58, C.ink, 'left')); // the number that matters
+  const nx = 122 + String(R.apples).length * 34, toBest = R.startBest - R.apples, combo = comboMult(R.apples + 1);
+  let top, sub, c = C.soft;
+  if (R.isZen) { top = L('Zen'); sub = L('{n} snacks so far', { n: S.zenSnacks || 0 }); }
+  else if (R.isDaily) { top = L('Daily'); sub = L('Best: {n}', { n: Math.max(R.startBest, R.apples) }); c = C.goldDark; }
+  else if (R.isEndless) { top = L('Wave {n}', { n: R.wave }); sub = L('Best: {n}', { n: Math.max(R.startBest, R.apples) }); }
+  else { top = '+' + fmt(R.harvest); sub = L('Combo x{x}', { x: fmtX(combo) }); }
+  if (!R.isZen && R.newBestShown) { sub = L('A new best!'); c = C.goldDark; }
+  else if (!R.isZen && R.startBest >= 3 && toBest >= 1 && toBest <= 3) { sub = L('{n} to your best', { n: toBest }); c = C.goldDark; }
+  if (R.surgeT > 0) { sub = L('Surge! {n}s', { n: Math.ceil(R.surgeT) }); c = C.redDark; }
+  const icons = [...Array(R.lives).fill('life'), ...Array(Math.min(3, R.shields)).fill('shield')], rx = W - 122 - icons.length * 36, mw = rx - nx - 6;
+  fitLiveText(top, nx, y + 28, 32, mw, C.ink, 'left'); fitLiveText(sub, nx, y + 61, 23, mw, c, 'left');
+  icons.forEach((k, i) => { const ix = W - 122 - i * 36; if (k === 'life') heart(ix, y + 42, 14); else picC('united', ix, y + 42, 38, 38); });
+  roundButton('pause', 'pause', W - 62, y + h / 2, 32, () => { scene = 'pause'; PORTAL.gameplayStop(); }, C.cream);
+  // the lane
+  const ly = R.by - 58, lh = 40, tw = R.twist && R.twist.left > 0 ? R.twist : null, soon = R.twistSoon;
+  const row = (s, col, fill, ic) => { const w = Math.min(bw, textWidth(s, 26) + (ic ? 92 : 56)); panel((W - w) / 2, ly, w, lh, 20, fill, col, 3, false); if (ic) icon(ic, (W - w) / 2 + 28, ly + lh / 2, 30); fitLiveText(s, W / 2 + (ic ? 18 : 0), ly + lh / 2 + 1, 26, w - (ic ? 76 : 30), col); };
+  if (tw) {
+    const ending = tw.left <= 2, col = ending ? C.redDark : tw.col, sp = L(tw.cleared ? 'Done! Keep eating' : tw.hint);
+    panel(R.bx, ly, bw, lh, 20, C.paper, col, 3, false); bar(R.bx + 3, ly + 3, bw - 6, lh - 6, 17, tw.left / tw.total, tw.cleared ? 'rgba(134,160,104,0.45)' : 'rgba(243,198,77,0.5)');
+    icon(tw.icon, R.bx + 28, ly + lh / 2, 30); fitText(sp, R.bx + 54, ly + lh / 2 + 1, 25, bw - 150, C.ink, 'left'); fitText('x' + fmtX(tw.mult), R.bx + bw - 20, ly + lh / 2 + 1, 27, 80, col, 'right');
+  } else if (soon) row(L('Get ready: {name}', { name: L(soon.def.name) }), soon.def.col, '#fff4d6', soon.def.icon);
+  else if (R.banner) { ctx.save(); ctx.globalAlpha = Math.min(1, R.banner.life / 0.4); row(R.banner.s, R.banner.c, C.paper); ctx.restore(); }
+  else if (R.goldenImmunity || R.golden) row(L('Golden run'), C.goldDark, '#fff4d6');
+  if (!R.dead && R.revive <= 0) drawControls();
+  if (R.waitingInput && !R.dead && R.revive <= 0) { // she waits for the first move
+    const [hx, hyCell] = R.body[0], hpx = rcx(hx), hpy = rcy(hyCell), off = CELL * 1.2 + wave(5, 5);
+    const chev = (cx, cy, rot) => { ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot); ctx.fillStyle = C.pinkDark; ctx.strokeStyle = C.paper; ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(0, -15); ctx.lineTo(16, 10); ctx.lineTo(-16, 10); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore(); };
+    chev(hpx, hpy - off, 0); chev(hpx - off, hpy, -Math.PI / 2); chev(hpx + off, hpy, Math.PI / 2);
+    const cue = telPlatform() === 'desktop' ? t('desktopSteer') : { swipe: t('swipeSteer'), arrows: t('arrowsSteer'), sides: t('sidesSteer') }[S.ctrl];
+    const by = R.by + bh * 0.42, w = Math.min(W - 90, textWidth(cue, 34) + 80); panel((W - w) / 2, by, w, 78, 39, C.paper, C.pinkDark, 4); fitText(cue, W / 2, by + 40, 34, w - 50, C.ink);
+    if (S.ctrl === 'swipe' && telPlatform() !== 'desktop' && S.runs <= 3) icon('hand', W / 2 + wave(2.4, 90), by + 136, 84);
+  } else if (R.ready > 0 && !R.dead && R.revive <= 0) text(L('Go!'), W / 2, R.by + bh / 2, 110, C.pink, 'center', 'bold', C.ink);
 }
 function drawShards(list) {
   for (const p of list) {

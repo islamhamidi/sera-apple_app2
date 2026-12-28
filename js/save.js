@@ -43,6 +43,7 @@ function makeAnonId() {
   } catch (e) {}
   return 'so_' + Date.now().toString(36) + Math.floor(Math.random() * 1e9).toString(36);
 }
+const prefersStill = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 function freshSave() {
   return { apples: 0, loopApples: 0, totalApples: 0, vitamins: 0, loop: 1,
     up: { bites: 0, juicy: 0, slow: 0, life: 0, help: 0, bigheart: 0, second: 0, sweet: 0, dose: 0, checkplus: 0, screen: 0, together: 0, blooming: 0, stache: 0, spread: 0, mastery: 0 },
@@ -57,6 +58,8 @@ function freshSave() {
     endlessBest: 0, endlessBestWave: 1, endlessPlayedDay: '', endlessUnlocked: false,
     endlessMode: 'classic', endlessModeBest: {},
     seeds: 0, totalSeeds: 0,
+    music: 0.7, sfx: 0.9, haptics: true, reduce: prefersStill(), analytics: true, // settings
+    album: {}, visitor: null, visitAt: 0, albumClaimed: 0, zenSnacks: 0, twists: 0, // orchard visitors, and counters for goal rewards
     owned: { skin: ['meadow'], hat: ['none'], trail: ['none'], decor: [] },
     equip: { skin: 'meadow', hat: 'none', trail: 'none' },
     decor: { lights: false, butterflies: false, flowers: false, lanterns: false, fireflies: false, rainbowArch: false } };
@@ -91,6 +94,8 @@ function applyLoadedSave(d) {
   S.equip = Object.assign(freshSave().equip, d.equip);
   S.decor = Object.assign(freshSave().decor, d.decor);
   if (!S.ngMedals || typeof S.ngMedals !== 'object') S.ngMedals = {};
+  if (!S.album || typeof S.album !== 'object') S.album = {};
+  for (const k of ['music', 'sfx']) S[k] = Number.isFinite(S[k]) ? Math.max(0, Math.min(1, S[k])) : 0.8;
   if (!S.name) S.name = 'Player';
   if (S.charged === true) S.charged = 1; else if (!S.charged) S.charged = 0;
   if (S.done) { S.endlessUnlocked = true; S.done = false; if (S.loop <= (tune.max_loops || 24)) S.loop = (tune.max_loops || 24) + 1; }
@@ -163,6 +168,13 @@ function copyText(str) {
 const CLUB_CODE = 'MEDIQCLUB';
 if (params.get('club') === '1' && !isPortalMode()) S.club = true;
 const isClub = () => !!S.club && !isPortalMode();
+// The App Store build also keeps a copy in native storage, because iOS can clear a web view's localStorage
+const nativeStore = () => { try { return window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() ? Capacitor.Plugins.Preferences : null; } catch (e) { return null; } };
+function nativeKeep(raw) { const p = nativeStore(); if (p) { try { p.set({ key: SAVE_KEY, value: raw }).catch(() => {}); } catch (e) {} } }
+async function nativeRestore() { // at boot: the newer of the two copies wins
+  const p = nativeStore(); if (!p) return;
+  try { const { value } = await p.get({ key: SAVE_KEY }); const d = value && JSON.parse(value); if (d && (d.saveRev || 0) > knownSaveRev) { applyLoadedSave(d); setMuted(!!S.muted, false); ensureMissions(); resetOrchardFx(); } } catch (e) {}
+}
 function patchSave(fields) {
   if (CHECKED) return;
   try {
@@ -198,7 +210,7 @@ function save(force = false) {
     S.muted = muted;
     S.lastSeen = Date.now();
     S.saveRev = ++knownSaveRev;
-    localStorage.setItem(SAVE_KEY, JSON.stringify(S));
+    const raw = JSON.stringify(S); localStorage.setItem(SAVE_KEY, raw); nativeKeep(raw);
   } catch (e) { /* private mode */ }
 }
 addEventListener('storage', e => {

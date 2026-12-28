@@ -6,11 +6,21 @@ const KEYMAP = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Arr
 const KEYMAP_KEY = { arrowup: 'up', w: 'up', arrowdown: 'down', s: 'down', arrowleft: 'left', a: 'left', arrowright: 'right', d: 'right' };
 const angleOf = d => Math.atan2(DIRS[d][1], DIRS[d][0]);
 let R = null, savedDailySeed = null;
+const runTop = () => SAFE.t + 150 + Math.min(40, Math.round((H - BASE_H) * 0.1)); // the HUD, then one lane for news, then the board
+function newRun(o) { // every mode starts from the same clean state
+  const cols = tune.run_cols, rows = tune.run_rows, hc = Math.floor(cols / 2) - 1, hr = rows - 5, body = [];
+  for (let i = 0; i < tune.start_length; i++) body.push([hc, hr + i]);
+  return Object.assign({ cols, rows, bx: (W - cols * CELL) / 2, by: runTop(), body, prev: body.map(p => p.slice()), dir: 'up', queue: [], grow: 0, moveT: 0, grewThisTick: false,
+    ready: 0, waitingInput: true, headAngle: angleOf('up'), chomp: 0, happyT: 0, gulps: [], apples: 0, bites: 0, harvest: 0, baseHarvest: 0, lives: 0,
+    shields: 0, goldenImmunity: false, crewPrime: false, stacheSurge: false, pinkActive: false, blueActive: false, holdRate: 0, wallGrace: 0,
+    coyote: 0, coyoteUsed: false, hitstop: 0, startBest: 0, newBestShown: false, newBest: false,
+    isDaily: false, isEndless: false, isZen: false, wave: 1, dailySeedKey: '', partialJackpot: 0, biteLog: [], adReviveUsed: false,
+    twist: null, twistSoon: null, lastTwistId: '', twistsCleared: 0, portalApple: null, hopT: 0, seedsEarned: 0, trails: [], trailT: 0,
+    dead: 0, cause: '', manualEnd: false, wasFirstRun: false, cellHit: false, parts: [], pops: [], rings: [], blooms: [], sweeps: [], shake: 0, tier: null, revive: 0, t: 0, banner: null,
+    weeds: [], gone: [], spreadT: 0, next: null, hazeDrop: 0, bonusCombo: 0, surgeT: 0, surgeSurvived: 0, clears: 0, triageRebate: 0,
+    apple: { x: hc, y: hr - 7, n: 2, eaten: [false, false, false, false], born: 0, food: 'apple', wasPreviewed: false, rush: null }, golden: false, charges: 0 }, o);
+}
 function startRun() {
-  const cols = tune.run_cols, rows = tune.run_rows;
-  const bx = (W - cols * CELL) / 2, by = 150;
-  const hc = Math.floor(cols / 2) - 1, hr = rows - 5;
-  const body = []; for (let i = 0; i < tune.start_length; i++) body.push([hc, hr + i]);
   const usedGiftGolden = !!S.freeGolden;
   if (usedGiftGolden) S.freeGolden = false;
   const golden = usedGiftGolden || (!S.firstRun && S.runs >= 2 && rng() < goldenChance()) || (S.loop === 24 && S.loopRuns === 0);
@@ -20,30 +30,17 @@ function startRun() {
   const shields = charges > 0 && S.up.together > 0 ? Math.min(3, Math.ceil(S.up.together * 0.75)) : (S.up.mastery > 0 ? 1 : 0);
   const crewPrime = !!S.crewPrime; S.crewPrime = false;
   const stacheSurge = !!S.stacheSurge; S.stacheSurge = false;
-  const pinkActive = T.pink > 0, blueActive = T.blue > 0; // S3: active ribbons cross into the run
-  const startCombo = overfillSteps(); // S5: Hungry Sera appetite overfill charges starting combo
-  const holdRate = Math.max(baseTap() * 4, liveAps()) * chargeMult; // S1-A: pool grows live during runs!
-  const firstFood = pickFood(2, golden);
-  const wasFirstRun = !!S.firstRun;
-  R = { cols, rows, bx, by, body, prev: body.map(p => p.slice()), dir: 'up', queue: [], grow: 0, moveT: 0, grewThisTick: false,
-    ready: 0, waitingInput: true, headAngle: angleOf('up'), chomp: 0, happyT: 0, gulps: [], apples: 0, bites: 0, harvest: 0, baseHarvest: 0, lives: S.up.life,
-    shields, goldenImmunity: golden && S.up.stache > 0, crewPrime, stacheSurge, pinkActive, blueActive, holdRate, wallGrace: Math.max(S.up.slow, wasFirstRun ? 1 : 0),
-    coyote: 0, coyoteUsed: false, hitstop: 0, startBest: S.bestRun || 0, newBestShown: false, newBest: false,
-    isDaily: false, isEndless: false, wave: 1, dailySeedKey: '', partialJackpot: 0, biteLog: [], adReviveUsed: false,
-    twist: null, lastTwistId: '', twistsCleared: 0, portalApple: null, hopT: 0, seedsEarned: 0, trails: [], trailT: 0,
-    dead: 0, cause: '', manualEnd: false, wasFirstRun, cellHit: false, parts: [], pops: [], rings: [], blooms: [], sweeps: [], shake: 0, tier: null, revive: 0, t: 0, banner: null,
-    weeds: [], gone: [], spreadT: 0, next: null, hazeDrop: 0, bonusCombo: startCombo, surgeT: 0, surgeSurvived: 0, clears: 0, triageRebate: 0,
-    apple: { x: hc, y: hr - 7, n: 2, eaten: [false, false, false, false], born: 0, food: firstFood, wasPreviewed: false, rush: null }, golden, charges };
-  // Combined banner so Golden Run never suppresses United Stand, Ribbon, or Overcharge badges!
-  const bParts = [];
-  if (golden) bParts.push(`${R.goldenImmunity ? 'GOLDEN IMMUNITY' : usedGiftGolden ? 'GIFT GOLDEN RUN' : 'GOLDEN RUN'} x${tune.golden_run_mult}`);
-  if (charges > 0) bParts.push(`UNITED x${fmtX(chargeMult)}${shields > 0 ? ` · ${shields} Shield${shields > 1 ? 's' : ''}` : ''}`);
-  if (pinkActive) bParts.push(`PINK x${fmtX(tune.pink_run_mult)}`);
-  if (blueActive) bParts.push('BLUE 2x POOL');
-  if (startCombo > 0) bParts.push(`OVERCHARGE +${startCombo}`);
-  if (bParts.length) R.banner = { s: bParts.join(' + '), life: 2.6, c: golden ? C.goldDark : C.pinkDark };
+  const pinkActive = T.pink > 0, blueActive = T.blue > 0; // active ribbons cross into the run
+  const startCombo = overfillSteps(); // tapping past full starts the combo higher
+  const holdRate = Math.max(baseTap() * 4, liveAps()) * chargeMult; // the pool keeps growing during a run
+  R = null; const firstFood = pickFood(2, golden), wasFirstRun = !!S.firstRun;
+  R = newRun({ lives: S.up.life, shields, goldenImmunity: golden && S.up.stache > 0, crewPrime, stacheSurge, pinkActive, blueActive, holdRate,
+    wallGrace: Math.max(S.up.slow, wasFirstRun ? 1 : 0), startBest: S.bestRun || 0, wasFirstRun, bonusCombo: startCombo, golden, charges });
+  R.apple.food = firstFood;
+  const news = golden ? [L('Golden run! Everything x{x}', { x: tune.golden_run_mult }), C.goldDark] : charges > 0 ? [L('Ribbon power x{x}', { x: fmtX(chargeMult) }), C.pinkDark]
+    : pinkActive ? [L('Pink ribbon x{x}', { x: fmtX(tune.pink_run_mult) }), C.pinkDark] : startCombo > 0 ? [L('Extra hungry: combo +{n}', { n: startCombo }), C.greenDark] : null;
+  if (news) R.banner = { s: news[0], life: 2.6, c: news[1] };
   R.pool = runPool() * chargeMult; S.pool = 0; if (!S.firstRun) S.loopRuns++;
-  // Early Screening: initialize preview right on treat #1 (never null!)
   if (S.up.screen > 0) pickNextPreview();
   S.appetite = 0; S.firstRun = false; T.readyPinged = false; S.runs++; TEL.sessionRuns++;
   swipes.clear(); scene = 'run'; sfx.ready(); PORTAL.gameplayStart(); events.push({ type: 'run', golden, charges, shields });
@@ -51,61 +48,62 @@ function startRun() {
 }
 function startDailyRun() {
   const key = todayKey();
-  savedDailySeed = seed;
+  if (savedDailySeed === null) savedDailySeed = seed;
   seed = dailySeedNum(key);
-  const cols = tune.run_cols, rows = tune.run_rows;
-  const bx = (W - cols * CELL) / 2, by = 150;
-  const hc = Math.floor(cols / 2) - 1, hr = rows - 5;
-  const body = []; for (let i = 0; i < tune.start_length; i++) body.push([hc, hr + i]);
-  R = { cols, rows, bx, by, body, prev: body.map(p => p.slice()), dir: 'up', queue: [], grow: 0, moveT: 0, grewThisTick: false,
-    ready: 0, waitingInput: true, headAngle: angleOf('up'), chomp: 0, happyT: 0, gulps: [], apples: 0, bites: 0, harvest: 0, baseHarvest: 0, lives: 0,
-    shields: 0, goldenImmunity: false, crewPrime: false, stacheSurge: false, pinkActive: false, blueActive: false, holdRate: 0, wallGrace: 0,
-    coyote: 0, coyoteUsed: false, hitstop: 0, startBest: (S.dailyBest && S.dailyBest[key]) || 0, newBestShown: false, newBest: false,
-    isDaily: true, isEndless: false, wave: 1, dailySeedKey: key, partialJackpot: 0, biteLog: [], adReviveUsed: false,
-    twist: null, lastTwistId: '', twistsCleared: 0, portalApple: null, hopT: 0, seedsEarned: 0, trails: [], trailT: 0,
-    dead: 0, cause: '', manualEnd: false, wasFirstRun: false, cellHit: false, parts: [], pops: [], rings: [], blooms: [], sweeps: [], shake: 0, tier: null, revive: 0, t: 0,
-    banner: { s: `DAILY ORCHARD · ${key}`, life: 2.4, c: C.goldDark },
-    weeds: [], gone: [], spreadT: 0, next: null, hazeDrop: 0, bonusCombo: 0, surgeT: 0, surgeSurvived: 0, clears: 0, triageRebate: 0,
-    apple: { x: hc, y: hr - 7, n: 2, eaten: [false, false, false, false], born: 0, food: 'apple', wasPreviewed: false, rush: null }, golden: false, charges: 0 };
+  R = newRun({ isDaily: true, dailySeedKey: key, startBest: (S.dailyBest && S.dailyBest[key]) || 0, banner: { s: L('The same board for everyone today'), life: 2.4, c: C.goldDark } });
   R.pool = Math.max(runPool(), baseTap() * tune.run_floor_taps);
   swipes.clear(); scene = 'run'; sfx.ready(); PORTAL.gameplayStart(); events.push({ type: 'dailyRun', key });
   track('daily_run_start', { daily_key: key });
 }
+function startEndlessRun() {
+  R = newRun({ isEndless: true, wallGrace: 1, startBest: S.endlessBest || 0, banner: { s: L('Wave {n}: {name}', { n: 1, name: L('Orchard') }), life: 2.4, c: C.pinkDark } });
+  R.pool = Math.max(runPool(), baseTap() * tune.run_floor_taps);
+  swipes.clear(); scene = 'run'; sfx.ready(); PORTAL.gameplayStart(); events.push({ type: 'endlessRun' });
+  track('endless_run_start', { prev_best: S.endlessBest || 0, loop: S.loop });
+}
+// Zen: walls wrap, nothing hurts, no score to beat. It ends when the player says so.
+const ZEN_MAX = 40, ZEN_SPEED = 5.5;
+function startZenRun() {
+  R = newRun({ isZen: true, banner: { s: L('Nothing can hurt you here'), life: 3, c: '#3f78b8' } }); R.pool = 0;
+  swipes.clear(); scene = 'run'; sfx.ready(); PORTAL.gameplayStart(); events.push({ type: 'zenRun' }); track('zen_run_start', { loop: S.loop });
+}
 const endlessStage = (wave = (R && R.wave) || 1) => (wave - 1) % 4; // 0: Orchard, 1: Clinic, 2: Garden, 3: Golden Garden
 const endlessWorldName = (wave = (R && R.wave) || 1) => ['Orchard', 'Clinic', 'Garden', 'Golden Garden'][endlessStage(wave)];
-// Google Snake Quick-Time Twist Events (10s timed wild bursts inside Classic & Endless runs!)
-const TWIST_QTES = [
-  { id: 'borderless', icon: '🌀', name: 'Borderless Rush', muts: ['borderless'], dur: 10, mult: 1.5, comboAdd: 1, col: '#3f8fb8', hint: 'Walls wrap! Eat 1 snack' },
-  { id: 'cheese', icon: '🧀', name: 'Cheese Weave', muts: ['cheese'], dur: 10, mult: 1.5, comboAdd: 1, col: '#c98e1e', hint: 'Pass tail gaps! Eat 1 snack' },
-  { id: 'winged', icon: '🪽', name: 'Winged Fever', muts: ['winged'], dur: 10, mult: 2.0, comboAdd: 1, col: '#c0679a', hint: 'Catch the hopping snack!' },
-  { id: 'portal', icon: '🟣', name: 'Portal Blitz', muts: ['portal'], dur: 10, mult: 1.75, comboAdd: 1, col: '#8a4bc4', hint: 'Eat either to Portal Zip!' },
-  { id: 'blender', icon: '🌪️', name: 'Blender Frenzy', muts: ['borderless', 'cheese'], dur: 10, mult: 2.5, comboAdd: 2, col: '#c84b6b', hint: '2 Twists at once! Eat 1!' },
+// Twists: a short rule change every few snacks. One at a time, announced before it starts.
+const TWISTS = [
+  { id: 'borderless', icon: 'borderless', name: 'Open walls', hint: 'Go out one side, come in the other', muts: ['borderless'], dur: 12, mult: 1.5, comboAdd: 1, col: '#3f8fb8' },
+  { id: 'cheese', icon: 'cheese', name: 'Cheesy tail', hint: 'Slip through the gaps in your tail', muts: ['cheese'], dur: 12, mult: 1.5, comboAdd: 1, col: '#b57a12' },
+  { id: 'winged', icon: 'wing', name: 'Flying snack', hint: 'It hops away. Catch it!', muts: ['winged'], dur: 12, mult: 2.0, comboAdd: 1, col: '#c0679a' },
+  { id: 'portal', icon: 'portal', name: 'Portals', hint: 'Eat one snack, pop out of the other', muts: ['portal'], dur: 12, mult: 1.75, comboAdd: 1, col: '#8a4bc4' },
+  { id: 'blender', icon: 'blender', name: 'Double twist', hint: 'Two rules change at once', muts: ['borderless', 'cheese'], dur: 12, mult: 2.5, comboAdd: 2, col: '#c84b6b' },
 ];
+const TWIST_FIRST = 6, TWIST_EVERY = 7, TWIST_WARN = 1.4;
 const BLENDER_PAIRS = [['borderless', 'cheese'], ['borderless', 'portal'], ['cheese', 'winged']];
-const hasMut = m => !!(R && R.twist && R.twist.left > 0 && R.twist.muts.includes(m));
-function triggerTwistQTE(forceId = null) {
-  if (!R || R.isDaily || R.dead) return null;
-  let def = forceId ? TWIST_QTES.find(q => q.id === forceId) : null;
-  if (!def) {
-    const canBlender = R.apples >= 12 || S.loop >= 3 || (R.isEndless && R.wave >= 2);
-    const pool = TWIST_QTES.filter(q => (q.id !== 'blender' || canBlender) && q.id !== R.lastTwistId);
-    const list = pool.length ? pool : TWIST_QTES;
-    def = list[Math.floor(rng() * list.length)];
-  }
+const hasMut = m => !!R && ((R.isZen && m === 'borderless') || !!(R.twist && R.twist.left > 0 && R.twist.muts.includes(m)));
+function pickTwist() {
+  const n = S.twists || 0; // a new player meets them one by one, in order
+  if (n < 4) return TWISTS[n];
+  const pool = TWISTS.filter(q => q.id !== R.lastTwistId && (q.id !== 'blender' || (R.isEndless && R.wave >= 3)));
+  return pool[Math.floor(rng() * pool.length)];
+}
+function announceTwist() {
+  if (!R || R.isDaily || R.isZen || R.dead || R.twist || R.twistSoon) return;
+  R.twistSoon = { def: pickTwist(), left: TWIST_WARN }; sfx.incoming(); buzz('light');
+}
+function startTwist(forceId = null) {
+  if (!R || R.isDaily || R.isZen || R.dead) return null;
+  const def = forceId ? TWISTS.find(q => q.id === forceId) : R.twistSoon ? R.twistSoon.def : pickTwist();
   const muts = def.id === 'blender' ? BLENDER_PAIRS[Math.floor(rng() * BLENDER_PAIRS.length)].slice() : def.muts.slice();
-  const pairLabel = def.id === 'blender' ? muts.map(m => m[0].toUpperCase() + m.slice(1)).join(' + ') : '';
-  R.twist = { id: def.id, icon: def.icon, name: def.name, muts, left: def.dur, total: def.dur, mult: def.mult, comboAdd: def.comboAdd, col: def.col, hint: pairLabel ? `${pairLabel}! Eat 1!` : def.hint, cleared: false };
-  R.lastTwistId = def.id;
-  R.hopT = 0;
+  R.twistSoon = null; S.twists = (S.twists || 0) + 1;
+  R.twist = { id: def.id, icon: def.icon, name: def.name, hint: def.hint, muts, left: def.dur, total: def.dur, mult: def.mult, comboAdd: def.comboAdd, col: def.col, cleared: false };
+  R.lastTwistId = def.id; R.hopT = 0;
   if (muts.includes('portal') && !R.portalApple) spawnPortalPair();
-  R.banner = { s: `${def.icon} ${def.name.toUpperCase()}! ${def.dur}s · x${fmtX(def.mult)}`, life: 2.3, c: def.col };
-  runBurst(W / 2, R.by + 90, 26, [def.col, C.gold, C.paper, C.pink], 280);
-  sfx.golden(); buzz(24);
+  sfx.golden(); buzz('medium');
   events.push({ type: 'twistStart', id: def.id, muts });
   track('twist_qte_start', { twist_id: def.id, apples: R.apples, is_endless: !!R.isEndless });
   return R.twist;
 }
-function clearTwistQTE() {
+function clearTwist() {
   if (!R || !R.twist) return;
   if (R.portalApple) {
     // Safety: if Sera already started eating the paired portal snack, promote it to R.apple so no partial bites vanish!
@@ -119,28 +117,10 @@ function clearTwistQTE() {
   R.twist = null;
   R.hopT = 0;
 }
-function startEndlessRun() {
-  const cols = tune.run_cols, rows = tune.run_rows;
-  const bx = (W - cols * CELL) / 2, by = 150;
-  const hc = Math.floor(cols / 2) - 1, hr = rows - 5;
-  const body = []; for (let i = 0; i < tune.start_length; i++) body.push([hc, hr + i]);
-  R = { cols, rows, bx, by, body, prev: body.map(p => p.slice()), dir: 'up', queue: [], grow: 0, moveT: 0, grewThisTick: false,
-    ready: 0, waitingInput: true, headAngle: angleOf('up'), chomp: 0, happyT: 0, gulps: [], apples: 0, bites: 0, harvest: 0, baseHarvest: 0, lives: 0,
-    shields: 0, goldenImmunity: false, crewPrime: false, stacheSurge: false, pinkActive: false, blueActive: false, holdRate: 0, wallGrace: 1,
-    coyote: 0, coyoteUsed: false, hitstop: 0, startBest: S.endlessBest || 0, newBestShown: false, newBest: false,
-    isDaily: false, isEndless: true, wave: 1, dailySeedKey: '', partialJackpot: 0, biteLog: [], adReviveUsed: false,
-    twist: null, lastTwistId: '', twistsCleared: 0, portalApple: null, hopT: 0, seedsEarned: 0, trails: [], trailT: 0,
-    dead: 0, cause: '', manualEnd: false, wasFirstRun: false, cellHit: false, parts: [], pops: [], rings: [], blooms: [], sweeps: [], shake: 0, tier: null, revive: 0, t: 0,
-    banner: { s: '♾️ ENDLESS WAVE 1 · ORCHARD', life: 2.4, c: C.pinkDark },
-    weeds: [], gone: [], spreadT: 0, next: null, hazeDrop: 0, bonusCombo: 0, surgeT: 0, surgeSurvived: 0, clears: 0, triageRebate: 0,
-    apple: { x: hc, y: hr - 7, n: 2, eaten: [false, false, false, false], born: 0, food: 'apple', wasPreviewed: false, rush: null }, golden: false, charges: 0 };
-  R.pool = Math.max(runPool(), baseTap() * tune.run_floor_taps);
-  swipes.clear(); scene = 'run'; sfx.ready(); PORTAL.gameplayStart(); events.push({ type: 'endlessRun' });
-  track('endless_run_start', { prev_best: S.endlessBest || 0, loop: S.loop });
-}
 // Steady Pace lowers how much faster Sera gets per apple; Daily & Endless use fair arcade speed scaling
 const speedGain = (lv = S.up.slow) => (R && R.isEndless ? tune.speed_per_apple * 0.7 : Math.max(0, tune.speed_per_apple - (R && R.isDaily ? 0 : lv * tune.slow_per_level)));
 const runSpeed = () => {
+  if (R && R.isZen) return ZEN_SPEED;
   const cap = R && R.isEndless ? Math.min(15, tune.max_speed + Math.floor(((R.wave || 1) - 1) / 4) * 0.75) : tune.max_speed;
   return Math.min(cap, tune.start_speed + speedGain() * R.apples);
 };
@@ -170,15 +150,17 @@ function queueTurn(d) {
   R.queue.push(d);
 }
 // ---- Touch control modes: swipe, arrows (two thumb pads), sides (tap left/right half to turn)
+const CTRL_PICK = [['swipe', 'swipe', 'Swipe'], ['arrows', 'arrows', 'Arrows'], ['sides', 'sides', 'Tap sides']];
 const CTRL = ['arrows', 'sides', 'swipe'], CTRL_NAME = { arrows: 'Arrows', sides: 'Tap sides', swipe: 'Swipe' };
 const ROT = ['up', 'right', 'down', 'left'];
 function turnFrom(s) { if (!R || R.dead) return null; const last = R.queue.length ? R.queue[R.queue.length - 1] : R.dir; return ROT[(ROT.indexOf(last) + s + 4) % 4]; }
 // pad centres: left/right for the left thumb, up/down for the right thumb (bottom corners)
-const PADS = { left: [95, 1150], right: [255, 1150], up: [625, 990], down: [625, 1150] };
+const PADS = { left: [95, 130], right: [255, 130], up: [625, 290], down: [625, 130] }; // y from the bottom of the screen
+const padBase = () => H - SAFE.b;
 function arrowAt(x, y) { // generous zones: the whole bottom-left / bottom-right area
-  if (y < 860) return null;
+  y = padBase() - y; if (y > 420) return null;
   if (x < W / 2) return x < 175 ? 'left' : 'right';
-  return y < 1070 ? 'up' : 'down';
+  return y > 210 ? 'up' : 'down';
 }
 function ctrlFx(k) { if (R) { R.ctrlFx = k; R.ctrlFxT = 0.15; } buzz(8); }
 let ARROW_IMG = null; // drawn once, then only blitted each frame
@@ -195,15 +177,15 @@ function drawControls() {
     const img = arrowSprite();
     for (const d in PADS) {
       const [cx, cy] = PADS[d], on = R.ctrlFx === d && R.ctrlFxT > 0;
-      ctx.save(); ctx.globalAlpha = on ? 0.8 : 0.32; ctx.translate(cx, cy); ctx.rotate(angleOf(d) + Math.PI / 2);
+      ctx.save(); ctx.globalAlpha = on ? 0.8 : 0.32; ctx.translate(cx, padBase() - cy); ctx.rotate(angleOf(d) + Math.PI / 2);
       const s = on ? 0.92 : 1; ctx.drawImage(img, -70 * s, -70 * s, 140 * s, 140 * s); ctx.restore();
     }
   } else if (S.ctrl === 'sides') {
     for (const k of ['ccw', 'cw']) {
       const on = R.ctrlFx === k && R.ctrlFxT > 0;
-      if (on) { ctx.fillStyle = 'rgba(222,139,181,0.18)'; ctx.fillRect(k === 'ccw' ? 0 : W / 2, 130, W / 2, H - 130); }
+      if (on) { ctx.fillStyle = 'rgba(222,139,181,0.18)'; ctx.fillRect(k === 'ccw' ? 0 : W / 2, R.by - 14, W / 2, H - R.by + 14); }
       ctx.save(); ctx.globalAlpha = on ? 0.85 : 0.4; ctx.strokeStyle = C.ink; ctx.lineWidth = 11; ctx.lineCap = 'round';
-      const cx = k === 'ccw' ? 90 : W - 90, cy = 1180, dir = k === 'ccw' ? -1 : 1;
+      const cx = k === 'ccw' ? 90 : W - 90, cy = padBase() - 100, dir = k === 'ccw' ? -1 : 1;
       ctx.fillStyle = '#fffaf0'; ctx.beginPath(); ctx.arc(cx, cy, 62, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 5; ctx.stroke(); ctx.lineWidth = 11;
       ctx.beginPath(); ctx.arc(cx, cy, 34, -Math.PI / 2 - dir * 0.3, Math.PI * (dir > 0 ? 1 : 0), dir < 0); ctx.stroke();
       ctx.translate(cx + dir * 34 * Math.sin(0.3), cy - 34 * Math.cos(0.3)); ctx.fillStyle = C.ink;
@@ -214,6 +196,7 @@ function drawControls() {
 // what Sera eats: apples in the orchard, patients in the clinic, macarons/muffins in the garden (Stage 3 Golden keeps treat art + golden aura!)
 function pickFood(n, golden = R && R.golden) {
   if (R && R.isDaily) return 'apple';
+  if (R && R.isZen) return ['apple', 'treat-pink', 'treat-blue'][Math.floor(fxr() * 3)];
   if (R && R.isEndless) {
     const st = endlessStage(R.wave);
     if (st >= 2) return fxr() < 0.5 ? 'treat-pink' : 'treat-blue';
@@ -255,7 +238,7 @@ function spawnApple(n = 2) {
     const away = spots.filter(([x, y]) => !((x < m || x + n > R.cols - m) && (y < m || y + n > R.rows - m)));
     if (away.length) spots.splice(0, spots.length, ...away);
   }
-  const isDaily = !!(R && (R.isDaily || R.isEndless));
+  const isDaily = !!(R && (R.isDaily || R.isEndless || R.isZen));
   // E3 Crowded Board: from treat #20 onward (Loop 5+), spawn in the farther half of the board from Sera's head (with fallback)
   if (!isDaily && S.loop >= tune.late_from_loop && R.apples >= 19) {
     const minDist = Math.floor((R.cols + R.rows) * 0.4);
@@ -273,7 +256,7 @@ function spawnApple(n = 2) {
   R.apple = { x, y, n, eaten: new Array(n * n).fill(false), born: R.t, food: pickFood(n), wasPreviewed: !!usePreview, rush };
   R.next = null;
   if (!isDaily && S.up.screen > 0) pickNextPreview();
-  if (n > 2) runPop(R.bx + (x + n / 2) * CELL, R.by + y * CELL - 10, R.apple.food === 'mystery' ? 'A mystery patient!' : inGarden() ? 'Grand Treat! x3' : `A big ${snackWord(1)}!`, C.goldDark, 30);
+  if (n > 2) runPop(R.bx + (x + n / 2) * CELL, R.by + y * CELL - 10, L(R.apple.food === 'mystery' ? 'Who is this?' : 'A big one!'), C.goldDark, 32);
   if (hasMut('portal')) spawnPortalPair();
   else R.portalApple = null;
   R.hopT = 0;
@@ -334,7 +317,7 @@ function trySteadyGrace(hx, hy) {
   }
   if (!best) return false;
   R.wallGrace--; R.dir = best; R.queue = [];
-  runPop(rcx(hx), rcy(hy) - 34, 'Steady Save!', C.greenDark, 26); sfx.tap();
+  runPop(rcx(hx), rcy(hy) - 34, L('Saved!'), C.greenDark, 26); sfx.tap();
   return true;
 }
 function moveSnake() {
@@ -356,21 +339,21 @@ function moveSnake() {
         return;
       }
       if (trySteadyGrace(hx, hy)) { R.coyoteUsed = false; [dx, dy] = DIRS[R.dir]; nx = hx + dx; ny = hy + dy; }
-      else return crash(inGarden() && !R.isDaily && !R.isEndless ? (S.loop >= GA(4) ? 'the golden hedge' : 'the garden hedge') : inClinic() && !R.isDaily && !R.isEndless ? 'the clinic wall' : 'the garden wall');
+      else return crash(R.isDaily || R.isEndless ? 'the garden wall' : inGarden() ? 'the garden hedge' : inClinic() ? 'the clinic wall' : 'the garden wall');
     }
   }
   // Check Rogue Cell collision: Ribbon Shield & Golden Immunity smash clusters; Early Screening safely clears forming spots!
   const hitCell = anyCellAt(nx, ny);
   if (hitCell) {
     if (!hitCell.mature) {
-      if (S.up.screen > 0) damageCell(hitCell, 2, 'Early Clear!', 1.2);
+      if (S.up.screen > 0) damageCell(hitCell, 2, L('Caught early!'), 1.2);
     } else if (R.goldenImmunity) {
-      damageCell(hitCell, 9, 'Golden Clear!', 1.5);
+      damageCell(hitCell, 9, L('Golden!'), 1.5);
     } else if (R.shields > 0) {
       R.shields--;
       const adj = R.weeds.filter(w => w !== hitCell && Math.abs(w.x - hitCell.x) + Math.abs(w.y - hitCell.y) <= 1);
-      damageCell(hitCell, 9, 'Shield Smash!', 1.5);
-      for (const aCell of adj) damageCell(aCell, 9, 'Cluster Shatter!', 1.2);
+      damageCell(hitCell, 9, L('Shield!'), 1.5);
+      for (const aCell of adj) damageCell(aCell, 9, L('Shield!'), 1.2);
       R.shake = 0.22; R.hitstop = 0.04; sfx.thump(); sfx.award(); buzz(35);
     } else {
       R.cellHit = true;
@@ -378,7 +361,7 @@ function moveSnake() {
     }
   }
   const tailMoves = R.grow === 0, cheeseOn = hasMut('cheese');
-  const hitsTail = R.body.some((p, i) => {
+  const hitsTail = !R.isZen && R.body.some((p, i) => {
     if (p[0] !== nx || p[1] !== ny) return false;
     if (tailMoves && i === R.body.length - 1) return false;
     if (cheeseOn && i >= 2 && i % 2 === 0) return false; // Google Snake Cheese mode: alternating pass-through tail gaps!
@@ -411,13 +394,14 @@ function moveSnake() {
   if (a) {
     const an = a.n, qx = nx - a.x, qy = ny - a.y;
     a.eaten[qy * an + qx] = true; R.bites++;
+    if (R.isZen && R.body.length + R.grow >= ZEN_MAX) R.grow--; // she stays a comfortable length
     const n = a.eaten.filter(Boolean).length;
     const v = foodBite(R.apples + 1);
     R.harvest += v; R.baseHarvest = (R.baseHarvest || 0) + biteValue(); R.grow += 1; R.chomp = 0.2;
     if (R.gulps) { R.gulps.push({ pos: 0, life: 0.36 }); if (R.gulps.length > 4) R.gulps.shift(); }
     missionProgress('bite', 1);
-    runBurst(rcx(nx), rcy(ny), 12, inGarden() && !R.isDaily ? ['#f3a4c8', '#8ec3ea', C.cream, C.gold] : inClinic() && !R.isDaily ? ['#7eb6d9', C.pink, C.cream, C.gold] : [C.red, C.redDark, C.flesh, C.fleshEdge], 200);
-    runPop(rcx(nx), rcy(ny) - 26, (R.isDaily || R.isEndless) ? 'Crunch!' : '+' + fmt(Math.max(1, v)), C.ink);
+    runBurst(rcx(nx), rcy(ny), 12, inGarden() && !R.isDaily && !R.isZen ? ['#f3a4c8', '#8ec3ea', C.cream, C.gold] : inClinic() && !R.isDaily && !R.isZen ? ['#7eb6d9', C.pink, C.cream, C.gold] : [C.red, C.redDark, C.flesh, C.fleshEdge], 200);
+    runPop(rcx(nx), rcy(ny) - 26, (R.isDaily || R.isEndless || R.isZen) ? L('Crunch!') : '+' + fmt(Math.max(1, v)), C.ink);
     sfx.bite(n); buzz(8); events.push({ type: 'bite', n });
     if (n === an * an) {
       R.apples++;
@@ -429,37 +413,40 @@ function moveSnake() {
       let rushLabel = '';
       if (a.rush && a.rush.left > 0) {
         if (a.rush.type === 'ripe') {
-          bonus *= (1 + tune.ripe_bonus); R.bonusCombo++; rushLabel = 'Ripe Rush! ';
+          bonus *= (1 + tune.ripe_bonus); R.bonusCombo++; rushLabel = L('Still ripe!') + ' ';
         } else if (a.rush.type === 'triage') {
-          bonus *= (1 + tune.triage_bonus); R.triageRebate = Math.min(0.45, (R.triageRebate || 0) + tune.triage_rebate); rushLabel = 'Triage Bonus! ';
+          bonus *= (1 + tune.triage_bonus); R.triageRebate = Math.min(0.45, (R.triageRebate || 0) + tune.triage_rebate); rushLabel = L('Just in time!') + ' ';
         }
       }
       R.harvest += bonus;
-      if (R.biteLog) R.biteLog.push(an > 2 ? '⭐' : R.golden ? '🌟' : (inGarden() && !R.isDaily ? (a.food === 'treat-pink' ? '🌸' : '💙') : '🍎'));
+      if (R.biteLog) R.biteLog.push(an > 2 ? '⭐' : R.golden ? '🌟' : (inGarden() && !R.isDaily && !R.isZen ? (a.food === 'treat-pink' ? '🌸' : '💙') : '🍎'));
       if (an > 2) R.hitstop = 0.04; // 40ms hitstop on 3x3 Jackpot completion!
       R.happyT = Math.max(R.happyT || 0, an > 2 ? 0.55 : 0.36); // joyful ^ ^ eyes + rosy blush!
       let justBeatBest = false;
-      if (R.startBest > 0 && R.apples > R.startBest && !R.newBestShown) {
+      if (!R.isZen && R.startBest > 0 && R.apples > R.startBest && !R.newBestShown) {
         R.newBestShown = true; R.newBest = true; justBeatBest = true;
-        R.banner = { s: `${t('newBest')} ${R.apples} ${snackWord(R.apples)}!`, life: 2.2, c: C.goldDark };
+        R.banner = { s: L('A new best!'), life: 2.2, c: C.goldDark };
         runBurst(W / 2, R.by + 80, 36, [C.gold, C.pink, C.green, C.paper], 360);
         earnSeeds(5, 'new_best', W / 2, R.by + 120);
         PORTAL.happytime();
       }
-      runBurst(ax, ay, an > 2 ? 50 : 26, inGarden() && !R.isDaily ? ['#f3a4c8', '#8ec3ea', C.pink, C.gold, C.paper] : inClinic() && !R.isDaily ? ['#7eb6d9', C.pink, C.cream, C.gold, C.paper] : [C.red, C.flesh, C.pink, C.green, C.gold], an > 2 ? 400 : 300);
+      runBurst(ax, ay, an > 2 ? 50 : 26, inGarden() && !R.isDaily && !R.isZen ? ['#f3a4c8', '#8ec3ea', C.pink, C.gold, C.paper] : inClinic() && !R.isDaily && !R.isZen ? ['#7eb6d9', C.pink, C.cream, C.gold, C.paper] : [C.red, C.flesh, C.pink, C.green, C.gold], an > 2 ? 400 : 300);
       R.rings.push({ x: ax, y: ay, life: 0.6 });
       const mys = a.food === 'mystery';
-      const popLabel = rushLabel ? `${rushLabel}+` : mys ? 'Mystery patient! +' : (an > 2 && inGarden() && !R.isDaily) ? 'Grand Treat! +' : dose ? 'Double Dose! +' : 'Yum! +';
-      runPop(ax, ay - 50, popLabel + fmt(bonus), mys || an > 2 || rushLabel ? C.goldDark : C.pinkDark, an > 2 ? 40 : 32);
+      const popLabel = rushLabel ? `${rushLabel}+` : mys ? L('Surprise!') + ' +' : dose ? L('Double!') + ' +' : an > 2 ? L('Wow!') + ' +' : L('Yum!') + ' +';
+      runPop(ax, ay - 50, R.isDaily || R.isEndless || R.isZen ? popLabel.replace(' +', '') : popLabel + fmt(bonus), mys || an > 2 || rushLabel ? C.goldDark : C.pinkDark, an > 2 ? 40 : 32);
       if (mys) R.reveal = { food: 'patient-' + PATIENTS[Math.floor(fxr() * PATIENTS.length)], x: ax, y: ay, life: 1.3 };
       sfx.apple(R.apples - 1, an > 2 || justBeatBest); events.push({ type: 'apple', apples: R.apples });
-      earnSeeds(an > 2 ? 3 : 1, an > 2 ? 'jackpot' : 'snack', ax, ay - 86);
-      missionProgress('eat', 1);
-      missionProgress('combo', R.apples, 'max');
-      if (!R.isDaily && !R.isEndless) {
-        if (R.apples === tune.award_silver_at) { R.tier = 'silver'; R.banner = { s: 'Silver token! (+10% Harvest)', life: 2.2, c: '#8a9bb0' }; sfx.award(); NGIO.unlockMedal('silver'); PORTAL.happytime(); }
-        if (R.apples === tune.award_gold_at) { R.tier = 'gold'; R.banner = { s: 'Gold token! (+15% Vitamins)', life: 2.2, c: C.goldDark }; sfx.award(); NGIO.unlockMedal('gold'); PORTAL.happytime(); }
-        if (R.apples === tune.award_diamond_at) { R.tier = 'diamond'; R.banner = { s: 'Diamond token! (+10% Combo)', life: 2.6, c: '#5f9fc9' }; sfx.award(); NGIO.unlockMedal('diamond'); PORTAL.happytime(); }
+      if (R.isZen) S.zenSnacks = (S.zenSnacks || 0) + 1;
+      else {
+        earnSeeds(an > 2 ? 3 : 1, an > 2 ? 'jackpot' : 'snack', ax, ay - 86);
+        missionProgress('eat', 1);
+        missionProgress('combo', R.apples, 'max');
+      }
+      if (!R.isDaily && !R.isEndless && !R.isZen) {
+        if (R.apples === tune.award_silver_at) { R.tier = 'silver'; R.banner = { s: L('Silver trophy!'), life: 2.2, c: '#8a9bb0' }; sfx.award(); NGIO.unlockMedal('silver'); PORTAL.happytime(); }
+        if (R.apples === tune.award_gold_at) { R.tier = 'gold'; R.banner = { s: L('Gold trophy!'), life: 2.2, c: C.goldDark }; sfx.award(); NGIO.unlockMedal('gold'); PORTAL.happytime(); }
+        if (R.apples === tune.award_diamond_at) { R.tier = 'diamond'; R.banner = { s: L('Diamond trophy!'), life: 2.6, c: '#5f9fc9' }; sfx.award(); NGIO.unlockMedal('diamond'); PORTAL.happytime(); }
         if (R.tier && TIER_RANK[R.tier] > TIER_RANK[S.bestTier || 'none']) {
           S.bestTier = R.tier;
           earnSeeds(R.tier === 'diamond' ? 60 : R.tier === 'gold' ? 30 : 15, 'trophy_' + R.tier, W / 2, R.by + 160);
@@ -476,7 +463,7 @@ function moveSnake() {
         R.happyT = Math.max(R.happyT || 0, 0.52);
         const qteSeeds = R.twist.id === 'blender' ? 10 : 5;
         earnSeeds(qteSeeds, 'qte_' + R.twist.id, W / 2, R.by + 160);
-        runPop(W / 2, R.by + 120, `${R.twist.icon} QTE CLEAR! +${R.twist.comboAdd} Combo · +${qteSeeds}🌱`, R.twist.col, 30);
+        runPop(W / 2, R.by + 120, L('Nice! Combo +{n}', { n: R.twist.comboAdd }), R.twist.col, 34);
         runBurst(ax, ay, 28, [R.twist.col, C.gold, C.pink, C.paper], 340);
         sfx.award(); buzz(28);
         events.push({ type: 'twistClear', id: R.twist.id });
@@ -502,7 +489,7 @@ function moveSnake() {
         const oxPx = R.bx + (ex + 1) * CELL, oyPx = R.by + (ey + 1) * CELL;
         R.rings.push({ x: oxPx, y: oyPx, life: 0.6 });
         runBurst(oxPx, oyPx, 24, ['#a864d4', '#4fb3d9', C.paper, C.gold], 280);
-        runPop(oxPx, oyPx - 46, 'Portal Zip!', '#8a4bc4', 32);
+        runPop(oxPx, oyPx - 46, L('Pop!'), '#8a4bc4', 32);
         sfx.portal();
         R.portalApple = null;
       }
@@ -517,14 +504,14 @@ function moveSnake() {
           R.weeds = [];
           const gotShield = R.shields < 2;
           if (gotShield) R.shields++;
-          R.banner = { s: `♾️ WAVE ${R.wave} · ${endlessWorldName(R.wave).toUpperCase()}${gotShield ? ' (+1 Shield!)' : ''} · +8🌱`, life: 2.5, c: C.goldDark };
+          R.banner = { s: L('Wave {n}: {name}', { n: R.wave, name: L(endlessWorldName(R.wave)) }) + (gotShield ? '  +1 [[shield]]' : ''), life: 2.5, c: C.goldDark };
           earnSeeds(8, 'endless_wave', W / 2, R.by + 150);
           runBurst(W / 2, R.by + 110, 42, [C.gold, C.pink, '#7eb6d9', C.green, C.paper], 360);
           sfx.award(); buzz(30); PORTAL.happytime();
         }
       }
       // Stage 3 Rogue Cell counterplay & escalations
-      if (inGarden() && !R.isDaily && !R.isEndless) {
+      if (inGarden() && !R.isDaily && !R.isZen && !R.isEndless) {
         const treatColor = a.food === 'treat-pink' ? 'pink' : a.food === 'treat-blue' ? 'blue' : null;
         // 1) Proximity Bloom Clear (4 tiles, or 8 tiles with Stache Surge!)
         clearCellsNear(a.x + an / 2, a.y + an / 2, treatColor);
@@ -533,32 +520,29 @@ function moveSnake() {
           const nClear = S.up.screen >= 3 ? 3 : 2;
           for (let k = 0; k < nClear && R.weeds.length; k++) {
             const target = R.weeds.find(w => w.mature) || R.weeds[0];
-            if (target) damageCell(target, R.goldenImmunity ? 9 : 1, 'Early Detection!', 2.0);
+            if (target) damageCell(target, R.goldenImmunity ? 9 : 1, L('Caught early!'), 2.0);
           }
         }
         // 3) Awareness Walk Parade Sweep every 5 treats (once Walk has been bought this loop)
         if (S.helpers.walk > 0 && R.apples % 5 === 0) paradeSweep(ny);
         // 4) United Mastery (Loop 20) auto-recharges 1 Ribbon Shield every 10 treats!
         if (S.up.mastery > 0 && R.apples % 10 === 0 && R.shields < 3) {
-          R.shields++; R.banner = { s: `Mastery Shield +1! (${R.shields}/3)`, life: 1.8, c: C.pinkDark }; sfx.golden();
+          R.shields++; R.banner = { s: L('One more shield'), life: 1.8, c: C.pinkDark }; sfx.golden();
         }
       }
       if (!spawnApple(foodSize(R.apples + 1))) endRun();
       else {
-        // Trigger a 10s Google-Snake Quick-Time Twist Event every 4 snacks in Classic & Endless runs!
-        if (!R.isDaily && !R.twist && !(R.surgeT > 0) && R.apples >= 4 && R.apples % 4 === 0) {
-          triggerTwistQTE();
-        }
+        if (R.apples >= TWIST_FIRST && (R.apples - TWIST_FIRST) % TWIST_EVERY === 0 && !(R.surgeT > 0) && (S.runs >= 3 || S.loop > 1)) announceTwist();
         if (R.isEndless && endlessStage(R.wave) >= 2 && R.weeds.length < Math.min(5, R.wave)) {
           if (R.apples % 2 === 0) sproutCell();
         }
-        else if (inGarden() && !R.isDaily && !R.isEndless && R.apples >= tune.weed_after) {
+        else if (inGarden() && !R.isDaily && !R.isZen && !R.isEndless && R.apples >= tune.weed_after) {
           sproutCell();
           // Loop 18+ Surge Waves: every 5th treat (every 4th in Loop 23 Trial III) past treat #5
           const surgeEvery = S.loop === 23 ? 4 : 5;
           if (S.loop >= GA(5) && R.apples > 5 && R.apples % surgeEvery === 0) {
             R.surgeT = 5;
-            R.banner = { s: `SURGE WAVE! x${S.loop === 23 ? '2.5' : '2'} Payout (5s)`, life: 2.2, c: C.redDark };
+            R.banner = { s: L('Surge! Everything x{x}', { x: S.loop === 23 ? '2.5' : '2' }), life: 2.2, c: C.redDark };
             if (S.loop >= GA(6)) { sproutCell(null, 'pink', 2); sproutCell(null, 'blue', 2); }
             else { sproutCell(); sproutCell(); }
           }
@@ -587,17 +571,17 @@ function sproutCell(near = null, forceColor = null, forceHp = null) {
   const color = forceColor || (S.loop >= GA(4) ? (rng() < 0.5 ? 'pink' : 'blue') : (near && near.color ? near.color : null));
   const veiled = S.loop >= GA(2) && S.up.screen === 0; // Early Screening sees through veils immediately!
   R.weeds.push({ x, y, born: R.t, tele, mature: false, hp: armored, maxHp: armored, color, veiled, big: !!near });
-  if (!R.weedTold) { R.weedTold = true; R.banner = { s: 'Rogue Cell forming! Clear or steer around it', life: 2.4, c: C.redDark }; }
+  if (!R.weedTold) { R.weedTold = true; R.banner = { s: L('A rogue cell! Steer around it'), life: 2.4, c: C.redDark }; }
   events.push({ type: 'cell', x, y, hp: armored, color });
   return true;
 }
-function damageCell(cell, dmg = 1, label = 'Flowers!', bonusMult = 1, isChain = false) {
+function damageCell(cell, dmg = 1, label = '', bonusMult = 1, isChain = false) {
   const idx = R.weeds.indexOf(cell);
   if (idx === -1) return false;
   cell.veiled = false;
   cell.hp -= dmg;
   if (cell.hp > 0) {
-    runPop(Math.min(W - 130, Math.max(130, rcx(cell.x))), rcy(cell.y) - 34, 'Cracked!', C.goldDark, 24);
+    runPop(Math.min(W - 130, Math.max(130, rcx(cell.x))), rcy(cell.y) - 34, L('Cracked!'), C.goldDark, 24);
     runBurst(rcx(cell.x), rcy(cell.y), 10, [C.gold, C.cream, C.ink], 180);
     return false;
   }
@@ -608,7 +592,7 @@ function damageCell(cell, dmg = 1, label = 'Flowers!', bonusMult = 1, isChain = 
   const v = foodBonus(Math.max(1, R.apples)) * tune.weed_bonus * bonusMult * critM;
   R.harvest += v;
   R.gone.push({ x: rcx(cell.x), y: rcy(cell.y), life: 1.2 });
-  runPop(Math.min(W - 130, Math.max(130, rcx(cell.x))), rcy(cell.y) - 40, `${label} +${fmt(v)}`, isChain ? C.goldDark : C.pinkDark, isChain ? 30 : 26);
+  runPop(Math.min(W - 130, Math.max(130, rcx(cell.x))), rcy(cell.y) - 40, `${label ? label + ' ' : ''}+${fmt(v)}`, isChain ? C.goldDark : C.pinkDark, isChain ? 30 : 26);
   events.push({ type: 'cellGone', chain: isChain });
   // Loop 16+ Blooming Orchard: Healing Bloom Tile + Clear Wilt Haze + Chain Bloom!
   if (S.up.blooming > 0) {
@@ -617,7 +601,7 @@ function damageCell(cell, dmg = 1, label = 'Flowers!', bonusMult = 1, isChain = 
     if (!isChain) {
       const adj = R.weeds.filter(w => Math.abs(w.x - cell.x) + Math.abs(w.y - cell.y) <= 1);
       for (const aCell of adj) {
-        damageCell(aCell, R.goldenImmunity ? 9 : 1, 'Chain Bloom!', 1.25, true);
+        damageCell(aCell, R.goldenImmunity ? 9 : 1, L('Chain!'), 1.25, true);
         if (S.up.mastery > 0) R.bonusCombo++;
       }
     }
@@ -631,7 +615,7 @@ function clearCellsNear(axCell, ayCell, treatColor) {
   // Dual-Polarity (Loop 17+): matching treat color clears 2 matching cells anywhere!
   if (S.loop >= GA(4) && treatColor) {
     const matches = R.weeds.filter(w => w.color === treatColor).slice(0, 2);
-    for (const m of matches) damageCell(m, dmg, treatColor === 'pink' ? 'Rose Clear!' : 'Stache Clear!', 1.25);
+    for (const m of matches) damageCell(m, dmg, L('Matched!'), 1.25);
   }
   // Proximity Bloom Clear: clears nearest cell (or 2 cells if Pink Ribbon crossed into the run via S3!) within rad Manhattan tiles
   const nNear = R.pinkActive ? 2 : 1;
@@ -641,7 +625,7 @@ function clearCellsNear(axCell, ayCell, treatColor) {
       const d = Math.abs(w.x + 0.5 - axCell) + Math.abs(w.y + 0.5 - ayCell);
       if (d <= rad && d < bd) { bd = d; best = w; }
     }
-    if (best) damageCell(best, dmg, R.pinkActive ? 'Pink Bloom!' : 'Bloom!', 1.0);
+    if (best) damageCell(best, dmg, L('Bloom!'), 1.0);
     else break;
   }
 }
@@ -649,8 +633,8 @@ function paradeSweep(row) { // Loop 18 Awareness Walk: horizontal sweep clearing
   const r0 = Math.max(0, row - 1), r1 = Math.min(R.rows - 1, row + 1);
   R.sweeps.push({ y: r0, h: r1 - r0 + 1, life: 0.7, total: 0.7 });
   const hits = R.weeds.filter(w => w.y >= r0 && w.y <= r1);
-  for (const w of hits) damageCell(w, R.goldenImmunity ? 9 : 1, 'Parade Sweep!', 1.3);
-  R.banner = { s: `Parade Sweep!${hits.length ? ` ${hits.length} cleared!` : ''}`, life: 1.6, c: '#3f78b8' };
+  for (const w of hits) damageCell(w, R.goldenImmunity ? 9 : 1, L('Parade!'), 1.3);
+  R.banner = { s: L('The parade cleared {n} cells', { n: hits.length }), life: 1.6, c: '#3f78b8' };
   sfx.golden();
 }
 function crash(cause) {
@@ -662,14 +646,14 @@ function revive() {
   const [hx, hy] = R.body[0];
   // E2 Revive Clear: Carus pulls adjacent Rogue Cells away around Sera's head so reviving never traps her!
   const nearby = R.weeds.filter(w => Math.abs(w.x - hx) + Math.abs(w.y - hy) <= 2);
-  for (const w of nearby) damageCell(w, 9, 'Carus Clear!', 0.5);
+  for (const w of nearby) damageCell(w, 9, 'Carus', 0.5);
   const blocked = (x, y) => x < 0 || y < 0 || x >= R.cols || y >= R.rows || weedAt(x, y) || R.body.slice(0, -1).some(p => p[0] === x && p[1] === y);
   let bestDir = null, bestRun = 0;
   for (const d in DIRS) { let n = 0, x = hx, y = hy; while (true) { x += DIRS[d][0]; y += DIRS[d][1]; if (blocked(x, y)) break; n++; } if (n > bestRun) { bestRun = n; bestDir = d; } }
   if (!bestDir) { endRun(); return; }
   R.dir = bestDir; R.headAngle = angleOf(bestDir); R.queue = []; R.dead = 0; R.moveT = 0; R.cellHit = false;
   R.prev = R.body.map(p => p.slice()); R.ready = tune.revive_safe;
-  runPop(rcx(hx), rcy(hy) - 30, nearby.length ? 'Carus cleared the way!' : 'Back on track!', C.greenDark, 28);
+  runPop(rcx(hx), rcy(hy) - 30, L('Back on track!'), C.greenDark, 28);
 }
 function buildRunShareText() {
   if (!R) return '';
@@ -685,6 +669,11 @@ function buildRunShareText() {
 }
 function endRun() {
   PORTAL.gameplayStop();
+  if (R.isZen) {
+    R.harvest = 0; scene = 'harvest'; T.overT = 0; planHarvest(); checkGoals();
+    if (TEL.sessionStarted) save(); else patchSave({ zenSnacks: S.zenSnacks });
+    track('zen_run_end', { apples: R.apples, dur_sec: Math.round(R.t) }); return;
+  }
   if (R.isEndless) {
     const prevE = S.endlessBest || 0;
     const isNewBest = R.apples > prevE;
@@ -701,15 +690,14 @@ function endRun() {
       R.harvest = 0;
     }
     missionProgress('run', 1);
-    T.harvestAnim = 0; T.harvestStep = 0;
-    scene = 'harvest'; T.overT = 0;
+    scene = 'harvest'; T.overT = 0; planHarvest();
     if (TEL.sessionStarted) save();
     else patchSave({ endlessBest: S.endlessBest, endlessBestWave: S.endlessBestWave, endlessPlayedDay: S.endlessPlayedDay, seeds: S.seeds, totalSeeds: S.totalSeeds, apples: S.apples, loopApples: S.loopApples, totalApples: S.totalApples });
     track('endless_run_end', { apples: R.apples, wave: R.wave || 1, twists_cleared: R.twistsCleared || 0, new_best: !!R.newBest, reason: R.manualEnd ? 'manual' : R.cellHit ? 'cell' : R.cause.includes('tail') ? 'tail' : 'wall' });
     return;
   }
   if (R.isDaily) {
-    if (savedDailySeed !== null) { seed = savedDailySeed; savedDailySeed = null; }
+    if (savedDailySeed !== null) { seed = savedDailySeed; savedDailySeed = null; } // back to this session's own luck
     if (!S.dailyBest) S.dailyBest = {};
     const prevD = S.dailyBest[R.dailySeedKey] || 0;
     if (R.apples > prevD) { S.dailyBest[R.dailySeedKey] = R.apples; R.newBest = true; }
@@ -718,12 +706,11 @@ function endRun() {
       const dailyBonus = Math.floor(runPool() * 0.5 + R.harvest * 0.25);
       R.harvest = dailyBonus;
       gain(dailyBonus);
-      earnSeeds(15, 'daily_first', W / 2, 420);
+      earnSeeds(15, 'daily_first', W / 2, 420); // shown on the card through seedsEarned
     } else {
       R.harvest = 0; // Never display fake unbanked harvest on repeat daily runs or 0-apple runs
     }
-    T.harvestAnim = 0; T.harvestStep = 0;
-    scene = 'harvest'; T.overT = 0;
+    scene = 'harvest'; T.overT = 0; planHarvest();
     // Preserve uncollected away gift if Daily Run was launched straight from Title!
     if (TEL.sessionStarted) save();
     else patchSave({ dailyBest: S.dailyBest, dailyPlayed: S.dailyPlayed, seeds: S.seeds, totalSeeds: S.totalSeeds, apples: S.apples, loopApples: S.loopApples, totalApples: S.totalApples });
@@ -755,8 +742,7 @@ function endRun() {
   if (R.cellHit && inGarden() && !R.goldenImmunity) { T.fatigue = tune.fatigue_time; T.fatigueTaps = 0; }
   gain(R.harvest); // banked now: closing the app on the harvest card loses nothing
   missionProgress('run', 1);
-  T.harvestAnim = 0; T.harvestStep = 0;
-  scene = R.tier ? 'claim' : 'harvest'; T.overT = 0;
+  scene = R.tier ? 'claim' : 'harvest'; T.overT = 0; planHarvest();
   if (R.tier) sfx.award();
   save(); events.push({ type: 'runEnd', apples: R.apples, harvest: R.harvest, clears: R.clears, fatigue: !!R.cellHit });
   const reason = R.manualEnd ? 'manual' : R.cellHit ? 'cell' : (R.cause || '').includes('tail') ? 'tail' : R.cause ? 'wall' : 'other';
@@ -764,7 +750,7 @@ function endRun() {
 }
 function collectHarvest() { // the harvest was banked at endRun; this is the fly-in
   T.disp = Math.max(0, S.apples - R.harvest);
-  for (let i = 0; i < Math.min(40, 8 + R.apples * 3); i++) T.fly.push({ sx: W / 2 + (fxr() - 0.5) * 200, sy: 640 + (fxr() - 0.5) * 120, x: 0, y: 0, t: -fxr() * 0.5, dur: 0.6 + fxr() * 0.3, k: fxr() });
-  T.pops.push({ x: W / 2, y: 600, s: '+' + fmt(R.harvest), life: 1.4, c: C.pinkDark, size: 52 });
+  for (let i = 0; i < Math.min(40, 8 + R.apples * 3); i++) T.fly.push({ sx: W / 2 + (fxr() - 0.5) * 200, sy: 420 + (fxr() - 0.5) * 120, x: 0, y: 0, t: -fxr() * 0.5, dur: 0.6 + fxr() * 0.3, k: fxr() });
+  T.pops.push({ x: W / 2, y: 400, s: '+' + fmt(R.harvest), life: 1.4, c: C.pinkDark, size: 52 });
   sfx.apple(); buzz(25); scene = 'play'; PORTAL.gameplayStart(); save();
 }

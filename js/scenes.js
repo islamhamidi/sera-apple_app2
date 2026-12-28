@@ -12,7 +12,7 @@ function enterOrchard() {
   const day = todayKey();
   if (S.lastGiftDay && S.lastGiftDay !== day && (S.totalApples > 0 || S.runs > 0)) {
     S.lastGiftDay = day; S.dailyVisits = (S.dailyVisits || 0) + 1; S.freeGolden = true;
-    T.banner = { s: 'Welcome back! Free Golden Run gifted!', life: 2.6, c: C.goldDark };
+    T.banner = { s: L('Welcome back! Your next run is golden'), life: 2.6, c: C.goldDark };
     track('daily_gift_granted', { daily_visits: S.dailyVisits });
   } else if (!S.lastGiftDay) {
     S.lastGiftDay = day; S.dailyVisits = 1;
@@ -27,6 +27,8 @@ function enterOrchard() {
     TEL.sessionStarted = true; TEL.sessionStartAt = Date.now(); TEL.sessionEndSent = false;
     track('session_start', { is_returning: loadedExistingSave, away_gift_shown: T.awayGift > 0 });
   }
+  if (S.runs >= 3 && !S.visitor && (away > 900 || !S.visitAt && !albumCount())) S.visitAt = 6; // someone came by while you were gone
+  checkGoals();
   sfx.ready();
 }
 function orchardUpdate(dt) {
@@ -102,7 +104,7 @@ function orchardUpdate(dt) {
     if (inClinic()) { T.golden.heart = true; T.golden.fly = tune.teddy_throw; T.wave = tune.teddy_throw + 0.8; }
     else if (inGarden()) { T.golden.heart = true; T.golden.gardenHeart = true; }
   } }
-  ribbonUpdate(dt);
+  ribbonUpdate(dt); visitorUpdate(dt);
   // fliers and pops
   for (const f of T.fly) {
     f.t += dt; if (f.t < 0) continue;
@@ -150,7 +152,7 @@ function popRibbon(p, auto = false) {
     if (!auto) T.lastBlue = T.t; // S4: only manual pops count toward United Stand!
     if (S.up.stache > 0) S.stacheSurge = true; // Stache Power: Blue Ribbon grants 2x cell clear radius on next run!
   }
-  T.pops.push({ x: Math.min(W - 150, Math.max(150, x)), y: y - 60, s: (auto ? 'Booth: ' : '') + (pink ? `Taps x${fmtX(tune.pink_tap_mult)}!` : `Helpers x${fmtX(tune.blue_helper_mult)}!${S.up.stache > 0 ? ' · 2x Clear!' : ''}`), life: 1.5, c: pink ? C.pinkDark : '#3f78b8', size: 30 });
+  T.pops.push({ x: Math.min(W - 150, Math.max(150, x)), y: y - 60, s: pink ? L('Taps x{x}', { x: fmtX(tune.pink_tap_mult) }) : L('Helpers x{x}', { x: fmtX(tune.blue_helper_mult) }), life: 1.5, c: pink ? C.pinkDark : '#3f78b8', size: 30 });
   for (let i = 0; i < 10; i++) leaf(x, y);
   sfx.golden(); if (!auto) { buzz(25); missionProgress('frenzy', 1); }
   events.push({ type: 'ribbon', side: p.side, auto });
@@ -166,7 +168,7 @@ function unitedStand() { // pink and blue together: stacks multiplicatively with
   const cap = unitedStackCap();
   S.charged = Math.min(cap, (S.charged || 0) + 1);
   const chargeX = Math.pow(unitedRunMult(), S.charged);
-  celebrate(`United Stand! +${fmt(v)}, run x${fmtX(chargeX)}${S.charged > 1 ? ` (${S.charged}/${cap})` : ''}`, C.pinkDark);
+  celebrate(L('Together! Your next run x{x}', { x: fmtX(chargeX) }), C.pinkDark);
   for (let i = 0; i < 24; i++) T.fly.push({ sx: W / 2 + (fxr() - 0.5) * 300, sy: 420 + (fxr() - 0.5) * 200, x: 0, y: 0, t: -fxr() * 0.5, dur: 0.6 + fxr() * 0.3, k: fxr() });
   events.push({ type: 'united', charged: S.charged });
 }
@@ -177,20 +179,22 @@ function walkCall() { // S6: Awareness Walk targets the STRONGEST eligible helpe
   list.sort((a, b) => (burstTaps(b) * helperPower(b)) - (burstTaps(a) * helperPower(a)));
   const h = list[0];
   helperBought(h, true);
-  T.pops.push({ x: W / 2, y: 540, s: `Walk overstacks ${h.name}!`, life: 1.4, c: '#3f78b8', size: 28 });
+  T.pops.push({ x: W / 2, y: 540, s: `+ ${L(h.name)}`, life: 1.4, c: '#3f78b8', size: 28 });
 }
 let saveTimer = 0;
+function tabPageUpdate(dt, back) { if (TEL.sessionStarted) orchardUpdate(dt); else T.t += dt; if (pressed('Escape')) scene = back || (TEL.sessionStarted ? 'play' : 'title'); }
 const scenes = {
   title: {
     update(dt) { T.t += dt; T.clubMsg = Math.max(0, T.clubMsg - dt); if (pressed('Space') || pressed('Enter')) startGame(); },
     draw: drawTitle,
   },
   confirmReset: {
-    update(dt) { T.t += dt; if (pressed('Escape')) scene = 'title'; },
+    update(dt) { T.t += dt; if (pressed('Escape')) scene = 'settings'; },
     draw: drawConfirmReset,
   },
   name: {
     down(x, y) { // keys answer on finger-down, like the tree
+      y -= Math.round((H - BASE_H) / 2);
       const key = K.keys.find(k => x >= k.x && x <= k.x + k.w && y >= k.y && y <= k.y + k.h); if (!key) return false;
       K.flash = key.k; K.flashT = 0.12; sfx.tap(); buzz(8); kbType(key.k, true); return true;
     },
@@ -198,18 +202,21 @@ const scenes = {
     draw: drawName,
   },
   play: {
-    down(x, y) {
+    down(sx, sy) {
+      const x = sx, y = sy - worldY(); // the scene is drawn worldY lower on tall phones
+      if (sy > runBtnY() - 4 || sy < SAFE.t + 180) return false;
       if (T.golden) { const [gx, gy] = heartPos(T.golden); if (Math.hypot(x - gx, y - gy) < 75) {
         const heart = T.golden.heart; T.frenzy = frenzyTime(); T.golden = null; sfx.golden(); buzz(40);
         earnSeeds(2, heart ? 'blue_heart' : 'golden_apple', x, y - 64);
         missionProgress('frenzy', 1);
-        T.pops.push({ x, y: y - 30, s: `${heart ? 'CARE FRENZY' : 'FRENZY'} x${tune.frenzy_mult}!`, life: 1.6, c: heart ? '#3f78b8' : C.goldDark, size: 44 });
+        T.pops.push({ x, y: y - 30, s: L('Everything x{x}!', { x: tune.frenzy_mult }), life: 1.6, c: heart ? '#3f78b8' : C.goldDark, size: 44 });
         events.push({ type: 'golden' }); return true;
       } }
       for (const p of T.rib) if (Math.hypot(x - p.spot[0], y - p.spot[1]) < 70) { popRibbon(p); return true; }
       if (T.teddy && Math.hypot(x - T.teddy.spot[0], y - T.teddy.spot[1]) < 75) { findTeddy(); return true; }
+      if (visitorHit(x, y)) { greetVisitor(); return true; }
       // Let overlapping HUD pills (Missions, Daily, Dismiss Storage) take priority over the tree hitbox!
-      if (btnAt(x, y)) return false;
+      if (btnAt(sx, sy)) return false;
       if (x >= TREE.x && x <= TREE.x + TREE.w && y >= TREE.y + 20 && y <= TREE.y + TREE.h) { tapTree(x, y); return true; }
       return false;
     },
@@ -320,13 +327,13 @@ const scenes = {
         }
         if (R.surgeT > 0) {
           R.surgeT -= dt;
-          if (R.surgeT <= 0) { R.surgeT = 0; R.surgeSurvived++; runPop(W / 2, 260, 'Surge Survived!', C.goldDark, 30); }
+          if (R.surgeT <= 0) { R.surgeT = 0; R.surgeSurvived++; runPop(W / 2, R.by + 110, L('Made it!'), C.goldDark, 30); }
         }
       }
-      // Active Quick-Time Twist Event countdown timer (safe expiry!)
+      if (R.twistSoon) { R.twistSoon.left -= dt; if (R.twistSoon.left <= 0) startTwist(); }
       if (R.twist) {
         R.twist.left -= dt;
-        if (R.twist.left <= 0) clearTwistQTE();
+        if (R.twist.left <= 0) clearTwist();
       }
       // Winged Fever QTE: snack sprouts wings and hops 1 safe tile away every 2.2s!
       if (hasMut('winged') && R.apple && !R.apple.eaten.some(Boolean)) {
@@ -340,47 +347,31 @@ const scenes = {
     draw: drawRun,
   },
   pause: {
-    update() { if (pressed('KeyP') || pressed('Escape') || pressed('Space')) { scene = 'run'; PORTAL.gameplayStart(); } },
+    update(dt) { T.t += dt; if (pressed('KeyP') || pressed('Escape') || pressed('Space')) { scene = 'run'; PORTAL.gameplayStart(); } },
     draw() {
-      drawRun(); BTN = []; dim(0.7);
-      const hasAd = PORTAL.hasRewardedAd() && !R.isDaily && !R.adReviveUsed;
-      panel(100, 270, W - 200, hasAd ? 700 : 604, 30, C.paper);
-      fitText(t('paused'), W / 2, 340, 56, W - 240, C.green, 'center', 'bold', C.ink);
-      bigButton('resume', t('resume'), 160, 400, W - 320, 88, C.green, () => { scene = 'run'; PORTAL.gameplayStart(); });
-      text(t('controls'), W / 2, 524, 24, C.pinkDark, 'center', 'bold');
-      bigButton('ctrl', CTRL_NAME[S.ctrl], 160, 548, W - 320, 78, C.pink, () => { S.ctrl = CTRL[(CTRL.indexOf(S.ctrl) + 1) % CTRL.length]; swipes.clear(); save(); });
-      bigButton('pause-mute', muted ? t('soundOff') : t('soundOn'), 160, 646, 200, 78, C.gold, () => { toggleMute(); if (!muted) sfx.tap(); });
-      panel(374, 646, 186, 78, 22, C.cream, C.ink, 3);
-      fitText('🌐 ' + LANG_LABEL[curLang()], 467, 685, 24, 160, C.ink);
-      button('pause-lang', 374, 646, 186, 78, cycleLang);
-      panel(160, 748, W - 320, 82, 24, C.cream, C.ink, 3);
-      fitText(t('endRun'), W / 2, 789, 24, W - 350, C.redDark);
-      button('end-run', 160, 748, W - 320, 82, () => { R.cause = ''; R.manualEnd = true; endRun(); });
-      if (PORTAL.hasRewardedAd() && !R.isDaily && !R.adReviveUsed) {
-        bigButton('pause-ad-revive', 'Free Revive (Watch Ad)', 160, 854, W - 320, 78, C.pink, () => {
-          PORTAL.requestReward('free_revive', () => { R.adReviveUsed = true; R.lives++; scene = 'run'; PORTAL.gameplayStart(); });
-        });
-      }
+      drawRun(); BTN = []; dim(0.75); const ad = PORTAL.hasRewardedAd() && !R.isDaily && !R.adReviveUsed;
+      panel(70, 270, W - 140, 720, 44, C.paper, C.ink, 4);
+      fitText(L('Paused'), W / 2, 336, 56, W - 240, C.pinkDark);
+      bigButton('resume', L('Keep going'), 120, 392, W - 240, 104, C.green, () => { scene = 'run'; PORTAL.gameplayStart(); }, { size: 40 });
+      text(L('Steering'), W / 2, 530, 26, C.soft);
+      CTRL_PICK.forEach(([id, ic, name], i) => { const w = 176, x = 86 + i * (w + 10), on = S.ctrl === id; panel(x, 556, w, 120, 26, on ? C.green : C.cream, C.ink, on ? 4 : 2.5, false); iconAt(ic, x + w / 2, 598, 48, on ? C.paper : null); fitText(L(name), x + w / 2, 648, 23, w - 16, on ? C.paper : C.ink, 'center', 'bold', on ? C.ink : null); button('ctrl-' + id, x, 552, w, 128, () => { S.ctrl = id; swipes.clear(); sfx.tap(); save(); }); });
+      const mute = (id, ic, on, x, fn) => bigButton(id, on ? L('On') : L('Off'), x, 700, 230, 88, on ? C.gold : C.cream, () => { fn(); sfx.tap(); keepSettings(); }, { icon: ic, size: 28 });
+      mute('pause-music', 'note', S.music > 0 && !muted, 120, () => { if (muted) { toggleMute(); S.music = S.music || 0.7; } else S.music = S.music > 0 ? 0 : 0.7; });
+      mute('pause-sfx', 'speaker', S.sfx > 0 && !muted, 370, () => { if (muted) { toggleMute(); setSfxVol(S.sfx || 0.9); } else setSfxVol(S.sfx > 0 ? 0 : 0.9); });
+      if (ad) bigButton('pause-ad-revive', '+1 (Ad)', 120, 806, 230, 88, C.pink, () => PORTAL.requestReward('free_revive', () => { R.adReviveUsed = true; R.lives++; scene = 'run'; PORTAL.gameplayStart(); }));
+      bigButton('end-run', R.isZen ? L('Finish') : L('Finish and keep the harvest'), ad ? 370 : 120, 820, ad ? 230 : W - 240, 92, C.cream, () => { R.cause = ''; R.manualEnd = true; endRun(); }, { size: 28 });
+      fitText(L('Your harvest is safe either way'), W / 2, 946, 22, W - 200, C.soft, 'center', 'normal');
     },
   },
   harvest: {
     update(dt) {
-      orchardUpdate(dt); R.t += dt; R.parts = updateShards(R.parts, dt);
-      if (T.harvestAnim < 1.2) {
-        T.harvestAnim = Math.min(1.2, (T.harvestAnim || 0) + dt);
-        const st = T.harvestAnim >= 1.05 ? 3 : T.harvestAnim >= 0.70 ? 2 : T.harvestAnim >= 0.35 ? 1 : 0;
-        if (st > (T.harvestStep || 0)) { T.harvestStep = st; sfx.cascade(st); }
-      }
-      if (pressed('Space') || pressed('Enter')) {
-        if ((T.harvestAnim || 0) < 1.2) { T.harvestAnim = 1.2; T.harvestStep = 3; sfx.cascade(3); }
-        else if (R.isDaily || R.isEndless) { if (!TEL.sessionStarted) enterOrchard(); else { scene = 'play'; PORTAL.gameplayStart(); } }
-        else collectHarvest();
-      }
+      orchardUpdate(dt); R.t += dt; R.parts = updateShards(R.parts, dt); harvestStep(dt);
+      if (pressed('Space') || pressed('Enter')) { if (T.harvestAnim < T.hp.dur) skipHarvest(); else toOrchard(); }
     },
     draw: drawHarvest,
   },
   claim: {
-    update(dt) { orchardUpdate(dt); R.t += dt; if (pressed('Space') || pressed('Enter')) scene = 'harvest'; },
+    update(dt) { orchardUpdate(dt); R.t += dt; if (pressed('Space') || pressed('Enter')) { scene = 'harvest'; planHarvest(); } },
     draw: drawClaim,
   },
   checkup: {
@@ -403,16 +394,16 @@ const scenes = {
     update(dt) { orchardUpdate(dt); if (pressed('Escape') || pressed('Space') || pressed('Enter')) scene = 'play'; },
     draw: drawRoadmap,
   },
-  missions: {
-    update(dt) { orchardUpdate(dt); if (pressed('Escape')) scene = 'play'; },
-    draw: drawMissions,
-  },
+  events: { update(dt) { tabPageUpdate(dt); }, draw: drawEvents },
+  album: { update(dt) { tabPageUpdate(dt, 'events'); }, draw: drawAlbum },
+  settings: { update(dt) { tabPageUpdate(dt); }, draw: drawSettings },
+  visitor: { update(dt) { orchardUpdate(dt); if (pressed('Escape') || pressed('Space') || pressed('Enter')) { scene = 'play'; PORTAL.gameplayStart(); } }, draw: drawVisitorCard },
   a2hs: {
     update(dt) { orchardUpdate(dt); if (pressed('Escape')) { scene = 'play'; PORTAL.gameplayStart(); } },
     draw: drawA2HS,
   },
   saveModal: {
-    update(dt) { T.t += dt; if (pressed('Escape')) { closeSaveDom(); scene = 'title'; } },
+    update(dt) { T.t += dt; if (pressed('Escape')) { closeSaveDom(); scene = 'settings'; } },
     draw: drawSaveModal,
   },
   wardrobe: {
@@ -424,7 +415,7 @@ const scenes = {
       WSHOP.trail = updateTrailMotes(WSHOP.trail, dt);
       const pvTrail = (WSHOP.preview && WSHOP.preview.cat === 'trail') ? WSHOP.preview.id : (S.equip && S.equip.trail);
       if (pvTrail && pvTrail !== 'none' && Math.floor(T.t * 14) !== Math.floor((T.t - dt) * 14)) {
-        spawnTrailMote(WSHOP.trail, W / 2 - 115, 256 + Math.sin(T.t * 3.4 - 3.25) * 14, pvTrail);
+        spawnTrailMote(WSHOP.trail, -118, Math.sin(T.t * 3.4 - 3.25) * 14, pvTrail);
       }
       if (pressed('Escape')) { WSHOP.preview = null; scene = TEL.sessionStarted ? 'play' : 'title'; }
     },

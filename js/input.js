@@ -25,12 +25,16 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => down.delete(e.code));
 addEventListener('blur', () => { down.clear(); if (scene === 'run' && !CHECKED) { scene = 'pause'; PORTAL.gameplayStop(); } });
+let ptr = [0, 0];         // where the finger last was, in logical pixels
 let BTN = [];            // buttons drawn this frame: {id, x, y, w, h, fn, up, repeat}
 let pressBtn = null;     // a finger-up button (a link) the finger went down on
 let press = null;        // the button being pressed: its look, and repeating while held
 let shownScene = null, shownAt = 0; // when the current screen first showed (a fresh card ignores a finger already there)
 const swipes = new Map(); // pointerId -> {x, y, last}
-function button(id, x, y, w, h, fn, opt = {}) { BTN.push({ id, x, y, w, h, fn, up: !!opt.up, repeat: !!opt.repeat }); }
+function button(id, x, y, w, h, fn, opt = {}) {
+  if (MIR) x = MW - x - w;
+  BTN.push({ id, x, y: y + CARD_Y, w, h, fn, up: !!opt.up, repeat: !!opt.repeat });
+}
 // buttons answer the moment the finger touches them, like the tree; a link waits for the finger to lift
 function pressDown(e, x, y) {
   const b = btnAt(x, y); if (!b) return false;
@@ -49,16 +53,12 @@ function pressStep(dt) { // a held buy button buys again and again; it stops whe
   }
   if (!press.held && press.life <= 0) press = null;
 }
-function drawPress() {
-  if (!press || press.w >= W || (press.life <= 0 && !press.held)) return;
-  ctx.fillStyle = 'rgba(90,53,39,0.16)'; roundRect(press.x, press.y, press.w, press.h, 18); ctx.fill();
-}
 function btnAt(x, y) { for (let i = BTN.length - 1; i >= 0; i--) { const b = BTN[i]; if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) return b; } return null; }
 canvas.addEventListener('pointerdown', e => {
   e.preventDefault();
   try { window.focus(); canvas.focus({ preventScroll: true }); } catch (err) {}
   startAudio(); touched = true;
-  const [x, y] = toLogical(e);
+  const [x, y] = toLogical(e); ptr = [x, y];
   if (scene === 'run') {
     if (pressDown(e, x, y)) return;
     if (S.ctrl === 'arrows') {
@@ -67,19 +67,20 @@ canvas.addEventListener('pointerdown', e => {
       // Hybrid fallback: swiping anywhere above the arrow pads still steers smoothly
       swipes.set(e.pointerId, { x: e.clientX, y: e.clientY, last: null }); return;
     }
-    if (S.ctrl === 'sides') { if (y > 130) { const d = turnFrom(x < W / 2 ? -1 : 1); if (d) { queueTurn(d); ctrlFx(x < W / 2 ? 'ccw' : 'cw'); } } return; }
+    if (S.ctrl === 'sides') { if (y > R.by - 40) { const d = turnFrom(x < W / 2 ? -1 : 1); if (d) { queueTurn(d); ctrlFx(x < W / 2 ? 'ccw' : 'cw'); } } return; }
     swipes.set(e.pointerId, { x: e.clientX, y: e.clientY, last: null }); return;
   }
   if (scenes[scene].down && scenes[scene].down(x, y)) return; // the tree, the golden apple
   const hitBtn = pressDown(e, x, y);
   if (!hitBtn && scene === 'play' && S.taps === 0 && TEL.misclicks < 5) {
     TEL.misclicks++;
-    const zone = y < 145 ? 'hud' : y < 205 ? 'loop_bar' : y > 780 ? 'shop' : y > 660 ? 'run_btn' : 'background';
+    const zone = y < runBtnY() - 480 ? 'hud' : y > shopTop() ? 'shop' : y > runBtnY() ? 'run_btn' : 'background';
     track('misclick_before_first_tap', { zone });
   }
 });
 canvas.addEventListener('pointermove', e => {
   if (scene !== 'run') {
+    if (sliderAt) { slideTo(toLogical(e)[0]); return; }
     // Cancel hold-to-repeat if the finger slides off the held buy button
     if (press && press.held && press.pointerId === e.pointerId) {
       const [x, y] = toLogical(e);
@@ -100,11 +101,12 @@ canvas.addEventListener('pointermove', e => {
   sw.x = e.clientX; sw.y = e.clientY; // measure the next turn from here: one slide can carry several
 });
 function endPointer(e) {
+  if (sliderAt) { sliderAt = null; keepSettings(); }
   startAudio(); // iPhones count finger-up as the gesture that may start sound
   const [x, y] = toLogical(e);
   const sw = swipes.get(e.pointerId);
   swipes.delete(e.pointerId);
-  if (scene === 'run' && R && R.waitingInput && sw && sw.last === null && y > 130 && clock.now() - shownAt >= tune.button_guard) {
+  if (scene === 'run' && R && R.waitingInput && sw && sw.last === null && y > R.by - 40 && clock.now() - shownAt >= tune.button_guard) {
     queueTurn(R.dir);
   }
   const b = btnAt(x, y);

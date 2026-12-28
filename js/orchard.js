@@ -11,7 +11,7 @@ function resetOrchardFx() {
 function cleanseFatigue(x = W / 2, y = 460) {
   if (!(T && T.fatigue > 0)) return;
   T.fatigue = 0; T.fatigueTaps = 0; T.recovery = tune.recovery_time;
-  T.pops.push({ x, y: y - 40, s: `All Clear! Helpers +${pct(tune.recovery_mult - 1)}%`, life: 1.6, c: C.greenDark, size: 34 });
+  T.pops.push({ x, y: y - 40, s: L('All better!'), life: 1.6, c: C.greenDark, size: 34 });
   for (let i = 0; i < 14; i++) leaf(x, y);
   sfx.golden(); buzz(30); events.push({ type: 'cleanse' });
 }
@@ -20,6 +20,8 @@ const TREE = { x: 152, y: 196, w: 416, h: 468 };
 // in the garden the centered Ribbon Booth is the hero tap surface (the painted tree stays scenic)
 const TREE_ORCHARD = { ...TREE }, TREE_GARDEN = { x: 215, y: 270, w: 296, h: 320 };
 function layout() {
+  BASKET[0] = isRtl() ? W - 72 : 72; BASKET[1] = SAFE.t + 57 - worldY();
+  if (R) R.by = runTop();
   Object.assign(TREE, inGarden() ? TREE_GARDEN : TREE_ORCHARD);
   STETHO_AT[0] = TREE.x + TREE.w * (inGarden() ? 0.68 : 0.668);
   STETHO_AT[1] = TREE.y + TREE.h * (inGarden() ? 0.27 : 0.286); // the crow leaves the stethoscope in the leaves / awning
@@ -39,7 +41,7 @@ function tapTree(x, y, auto = false) {
   gain(v); S.pool += v; S.taps++; T.rateAcc += v;
   const cx = Math.min(W - (crit ? 155 : 90), Math.max(crit ? 155 : 90, x));
   if (crit) {
-    if (!auto || T.pops.filter(p => p.crit).length < 2) T.pops.push({ x: cx, y: y - 40, s: 'CRUNCH! +' + fmt(v), life: 1.05, c: C.redDark, size: 42, crit: true });
+    if (!auto || T.pops.filter(p => p.crit).length < 2) T.pops.push({ x: cx, y: y - 40, s: L('Crunch!') + ' +' + fmt(v), life: 1.05, c: C.redDark, size: 42, crit: true });
     if (!auto) { sfx.thump(); sfx.golden(); buzz(25); T.quake = Math.max(T.quake, 0.14); }
   }
   if (scene === 'play' && S.appetite < appetiteCap()) {
@@ -79,7 +81,7 @@ function autoTapBatch(n, appBase = 0, poolMult = 1) { // O(1) batched helper aut
   }
   if (crits > 0 && T.pops.filter(p => p.crit).length < 2) {
     const cx = Math.min(W - 155, Math.max(155, x));
-    T.pops.push({ x: cx, y: y - 40, s: 'CRUNCH! +' + fmt(base * tune.crit_mult), life: 1.05, c: C.redDark, size: 42, crit: true });
+    T.pops.push({ x: cx, y: y - 40, s: L('Crunch!') + ' +' + fmt(base * tune.crit_mult), life: 1.05, c: C.redDark, size: 42, crit: true });
   } else if (T.pops.length < 9 && fxr() < (n > 1 ? 0.55 : 0.28)) {
     const show = n > 1 ? total : base;
     T.pops.push({ x: Math.min(W - 90, Math.max(90, x + (fxr() - 0.5) * 70)), y: y - 20 - fxr() * 24, s: '+' + fmt(show), life: 0.68, c: T.frenzy > 0 || T.united > 0 ? C.goldDark : C.ink, size: Math.round((T.frenzy > 0 || T.united > 0 ? 34 : 26) + Math.min(12, Math.log10(Math.max(1, show)) * 1.3)) });

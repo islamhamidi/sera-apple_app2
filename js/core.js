@@ -5,8 +5,10 @@
 const params = new URLSearchParams(location.search);
 const tune = new Proxy({}, { get: (_, k) => CONFIG[k].value });
 const STEP = 1 / 60;
-const W = 720, H = 1280;        // logical size, portrait
-const FONT = '"Trebuchet MS", "Segoe UI", system-ui, sans-serif';
+const W = 720, BASE_H = 1280, MAX_H = 1640; // logical width; the height follows the phone between these two
+let H = BASE_H;                 // logical height of this screen (fit() sets it)
+const SAFE = { t: 0, b: 0 };     // notch and home-bar insets, in logical pixels
+const FONT = '"Baloo Bhaijaan 2", "Trebuchet MS", "Segoe UI", system-ui, sans-serif';
 const TITLE = 'Sera\'s Orchard';
 const clock = window.GAME_CLOCK || { now: () => performance.now() / 1000 };
 const CHECKED = !!window.GAME_CLOCK; // headless test clock only; no public URL test flags
@@ -33,9 +35,17 @@ const canvas = document.getElementById('game');
 let ctx = canvas.getContext('2d', { alpha: false }); // opaque: cheaper for the phone to put on screen (let: layers draw into their own)
 const TXT = new Map(), SPR = new Map(), LAYER = new Map(), SEEN = new Map(), FIT = new Map(); // draw caches, below
 let VIEW = { s: 1, left: 0, top: 0 }, PX = 1; // PX: device pixels per logical pixel
+function insetPx(side) { // the phone's safe area, read through a probe element
+  try { const el = document.getElementById('safe-probe'); return el ? parseFloat(getComputedStyle(el)['padding' + side]) || 0 : 0; } catch (e) { return 0; }
+}
 function fit() {
-  // phones with 3x screens draw at most max_pixel_ratio: 2x looks the same at arm's length and draws half the pixels
-  const k = Math.min(innerWidth / W, innerHeight / H), r = k * Math.min(devicePixelRatio || 1, tune.max_pixel_ratio);
+  // phones: the width is always 720 and the height grows to fill the glass. Wide screens keep 720x1280 and centre it.
+  const wide = innerHeight / innerWidth < BASE_H / W;
+  const k = wide ? innerHeight / BASE_H : innerWidth / W;
+  H = wide ? BASE_H : Math.min(MAX_H, Math.round(innerHeight / k));
+  SAFE.t = Math.min(130, insetPx('Top') / k); SAFE.b = Math.min(70, insetPx('Bottom') / k);
+  // 3x screens draw at most max_pixel_ratio: 2x looks the same at arm's length and draws half the pixels
+  const r = k * Math.min(devicePixelRatio || 1, tune.max_pixel_ratio);
   PX = r; TXT.clear(); SPR.clear(); LAYER.clear(); SEEN.clear();
   canvas.width = Math.round(W * r); canvas.height = Math.round(H * r);
   canvas.style.width = Math.round(W * k) + 'px'; canvas.style.height = Math.round(H * k) + 'px';
@@ -43,16 +53,19 @@ function fit() {
   ctx.setTransform(r, 0, 0, r, 0, 0); ctx.imageSmoothingEnabled = true;
   VIEW.s = k;
   const b = canvas.getBoundingClientRect(); VIEW.left = b.left; VIEW.top = b.top;
-  // Toggle desktop side-panels only when there is generous margin on both sides of the canvas
-  try {
-    const showSides = innerWidth >= 920 && innerHeight >= 540 && ((innerWidth - W * k) / 2) >= 242;
-    const sl = document.getElementById('side-left'), sr = document.getElementById('side-right');
-    if (sl && sl.classList) sl.classList.toggle('visible', showSides);
-    if (sr && sr.classList) sr.classList.toggle('visible', showSides);
-  } catch (e) {}
 }
 addEventListener('resize', fit); addEventListener('scroll', fit, { passive: true }); fit();
 function toLogical(e) { return [(e.clientX - VIEW.left) / VIEW.s, (e.clientY - VIEW.top) / VIEW.s]; }
+// ---- Mirroring: in a right-to-left language the interface is laid out from the right. Screens are written once,
+// left to right; the helpers below flip x while MIR is on. The snake board and the orchard scene never flip.
+let MIR = false, MW = W;         // MW: width of the frame being mirrored (0 inside a local(), whose origin is its middle)
+const mx = x => (MIR ? MW - x : x);
+const mAlign = a => (MIR ? (a === 'left' ? 'right' : a === 'right' ? 'left' : a) : a);
+function local(cx, cy, sc, fn, rot = 0) { // draws fn around its own middle, scaled
+  const keep = MW; ctx.save(); ctx.translate(mx(cx), cy); if (rot) ctx.rotate(rot); if (sc !== 1) ctx.scale(sc, sc); MW = 0;
+  try { fn(); } finally { MW = keep; ctx.restore(); }
+}
+function noMirror(fn) { const m = MIR; MIR = false; try { fn(); } finally { MIR = m; } }
 function clear(c) { ctx.fillStyle = c; ctx.fillRect(0, 0, W, H); }
 // ---- Draw caches: phones are slow at drawing outlined text and at shrinking big pictures every frame,
 // so anything drawn the same way two frames running is drawn once into a small canvas and reused.
@@ -66,8 +79,25 @@ function cacheGet(map, key, limit, make) { // a least-recently-used cache; a key
   return e;
 }
 const hasRtl = s => /[\u0600-\u06FF]/.test(s);
+const hasTok = s => s.indexOf('[[') >= 0; // [[seed]] style tokens draw a little icon inside a line of text
+function richText(s, x, y, size, c, align, weight, outline) {
+  const parts = s.split(/(\[\[\w+\]\])/).filter(Boolean), iw = size * 1.12;
+  ctx.font = `${weight} ${size}px ${FONT}`;
+  const ws = parts.map(p => (hasTok(p) ? iw : ctx.measureText(p).width)), tw = ws.reduce((a, b) => a + b, 0);
+  let cx = align === 'center' ? x - tw / 2 : align === 'right' ? x - tw : x;
+  const order = hasRtl(s) ? parts.map((_, i) => parts.length - 1 - i) : parts.map((_, i) => i);
+  for (const i of order) {
+    if (hasTok(parts[i])) icon(parts[i].slice(2, -2), cx + iw / 2, y, size * 1.05);
+    else { const sp = parts[i]; rawText(sp, cx, y, size, c, 'left', weight, outline); }
+    cx += ws[i];
+  }
+}
+function textWidth(s, size, weight = 'bold') {
+  ctx.font = `${weight} ${size}px ${FONT}`;
+  return hasTok(s) ? s.split(/(\[\[\w+\]\])/).filter(Boolean).reduce((a, p) => a + (hasTok(p) ? size * 1.12 : ctx.measureText(p).width), 0) : ctx.measureText(s).width;
+}
 function rawText(s, x, y, size, c, align, weight, outline) {
-  s = String(s);
+  s = String(s); y += size * 0.045; // this font sits a little high
   const rtl = hasRtl(s);
   ctx.direction = rtl ? 'rtl' : 'ltr';
   ctx.font = `${weight} ${size}px ${FONT}`; ctx.textAlign = align; ctx.textBaseline = 'middle';
@@ -76,7 +106,8 @@ function rawText(s, x, y, size, c, align, weight, outline) {
   ctx.direction = 'ltr';
 }
 function text(s, x, y, size, c, align = 'center', weight = 'bold', outline = null) {
-  s = String(s);
+  s = String(s); x = mx(x); align = mAlign(align);
+  if (hasTok(s)) return richText(s, x, y, size, c, align, weight, outline);
   const rtl = hasRtl(s);
   const e = cacheGet(TXT, s + '|' + size + '|' + c + '|' + weight + '|' + outline + '|' + (rtl ? 'r' : 'l'), 500, () => {
     ctx.font = `${weight} ${size}px ${FONT}`;
@@ -91,14 +122,14 @@ function text(s, x, y, size, c, align = 'center', weight = 'bold', outline = nul
   });
   if (!e) return rawText(s, x, y, size, c, align, weight, outline);
   const left = align === 'center' ? x - e.tw / 2 : align === 'right' ? x - e.tw : x;
-  ctx.drawImage(e.cv, left - e.pad, y - e.h / 2, e.w, e.h);
+  ctx.drawImage(e.cv, left - e.pad, y - e.h / 2 + size * 0.045, e.w, e.h);
 }
 function fitSize(s, size, maxW, weight) {
   const key = s + '|' + size + '|' + maxW + '|' + weight;
   let fs = FIT.get(key);
   if (fs === undefined) {
     fs = size; ctx.font = `${weight} ${fs}px ${FONT}`;
-    while (fs > 12 && ctx.measureText(s).width > maxW) { fs -= 1; ctx.font = `${weight} ${fs}px ${FONT}`; }
+    while (fs > 12 && textWidth(s, fs, weight) > maxW) fs -= 1;
     FIT.set(key, fs); if (FIT.size > 1000) FIT.delete(FIT.keys().next().value);
   }
   return fs;
@@ -107,9 +138,12 @@ function fitText(s, x, y, size, maxW, c, align = 'center', weight = 'bold', outl
   s = String(s); text(s, x, y, fitSize(s, size, maxW, weight), c, align, weight, outline);
 }
 // Uncached text for live-changing numbers/timers/pops so TXT never allocates offscreen canvases every few frames
-function liveText(s, x, y, size, c, align = 'center', weight = 'bold', outline = null) { rawText(String(s), x, y, size, c, align, weight, outline); }
+function liveText(s, x, y, size, c, align = 'center', weight = 'bold', outline = null) {
+  s = String(s); x = mx(x); align = mAlign(align);
+  (hasTok(s) ? richText : rawText)(s, x, y, size, c, align, weight, outline);
+}
 function fitLiveText(s, x, y, size, maxW, c, align = 'center', weight = 'bold', outline = null) {
-  s = String(s); rawText(s, x, y, fitSize(s, size, maxW, weight), c, align, weight, outline);
+  s = String(s); liveText(s, x, y, fitSize(s, size, maxW, weight), c, align, weight, outline);
 }
 // a picture shrunk once to the size it is drawn at (big pictures drawn small, every frame, are slow on phones)
 function sprite(k, w, h) {
@@ -138,9 +172,18 @@ function roundRect(x, y, w, h, r) {
   ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
 }
 function panel(x, y, w, h, r, fill, stroke = C.ink, lw = 3, shadow = true) {
+  if (MIR) x = MW - x - w;
   if (shadow) { ctx.fillStyle = 'rgba(90,53,39,0.18)'; roundRect(x + 3, y + 5, w, h, r); ctx.fill(); }
   ctx.fillStyle = fill; roundRect(x, y, w, h, r); ctx.fill();
   if (stroke) { ctx.lineWidth = lw; ctx.strokeStyle = stroke; ctx.stroke(); }
+}
+
+// a progress fill inside a rounded box; grows from the reading side
+function bar(x, y, w, h, r, frac, c) {
+  frac = Math.max(0, Math.min(1, frac)); if (frac <= 0) return;
+  if (MIR) x = MW - x - w;
+  ctx.save(); roundRect(x, y, w, h, r); ctx.clip(); ctx.fillStyle = c;
+  ctx.fillRect(MIR ? x + w * (1 - frac) : x, y, w * frac, h); ctx.restore();
 }
 
 // ---- Art: the person's pictures, embedded in assets/art.js ---------------------------------
@@ -155,7 +198,7 @@ function skin(k, alt = 0) {
   const g = inGarden() ? k + (alt % 2 ? '-stache' : '-rose') : k;
   return IMG[g] ? g : k;
 }
-function pic(k, x, y, w, h, alt = 0) { k = skin(k, alt); if (ready(IMG[k])) ctx.drawImage(sprite(k, w, h), x, y, w, h); }
+function pic(k, x, y, w, h, alt = 0) { if (MIR) x = MW - x - w; k = skin(k, alt); if (ready(IMG[k])) ctx.drawImage(sprite(k, w, h), x, y, w, h); }
 // clean storybook icon for Awareness Walk (matches Sera's Snacklets + pink/blue awareness flags, zero cropped edges)
 function drawWalkIcon(cx, cy, w, h, rot = 0) {
   ctx.save(); ctx.translate(cx, cy); if (rot) ctx.rotate(rot);
@@ -193,6 +236,7 @@ function drawCellIcon(cx, cy, w, h, armored = false) {
   ctx.restore();
 }
 function picC(k, cx, cy, w, h, rot = 0, alt = 0) {
+  cx = mx(cx);
   if (k === 'walk-icon') { drawWalkIcon(cx, cy, w, h, rot); return; }
   if (k === 'cell-icon' || k === 'cell-armor') { drawCellIcon(cx, cy, w, h, k === 'cell-armor'); return; }
   k = skin(k, alt); if (!ready(IMG[k])) return; const im = sprite(k, w, h);

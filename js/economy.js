@@ -13,40 +13,62 @@ const tokenComboAdd = () => (tokenRank() >= 3 ? 0.1 : 0);      // Diamond: +10% 
 const COSMETICS = {
   skin: [
     { id: 'meadow', name: 'Classic Meadow', cost: 0, head: [158, 184, 130], body0: [150, 188, 112], body1: [106, 142, 72], belly: '#b7d38f', dot: '#5f7d41', desc: "Sera's signature orchard sage" },
-    { id: 'sakura', name: 'Sakura Blossom', cost: 20, head: [233, 166, 190], body0: [238, 164, 192], body1: [195, 115, 148], belly: '#fbd5e3', dot: '#b0567d', desc: 'Soft cherry-blossom pink' },
-    { id: 'mint', name: 'Clinic Mint', cost: 35, head: [142, 207, 196], body0: [142, 208, 198], body1: [84, 158, 150], belly: '#c4ede6', dot: '#3d847c', desc: 'Cool breezy seafoam mint' },
-    { id: 'honey', name: 'Honey Gold', cost: 55, head: [240, 196, 100], body0: [244, 198, 96], body1: [204, 144, 48], belly: '#fce5a2', dot: '#a66b18', desc: 'Sunlit golden orchard honey' },
-    { id: 'lavender', name: 'Lavender Dream', cost: 80, head: [186, 160, 224], body0: [188, 162, 228], body1: [132, 102, 184], belly: '#ddd0f7', dot: '#6e4fa3', desc: 'Cozy twilight lilac scales' },
-    { id: 'sunset', name: 'Berry Sunset', cost: 115, head: [238, 156, 134], body0: [242, 156, 130], body1: [186, 92, 128], belly: '#fcd0be', dot: '#9e3e5d', desc: 'Warm coral-peach to berry' },
-    { id: 'rainbow', name: 'Pastel Prism', cost: 180, head: [238, 192, 218], body0: [242, 174, 196], body1: [144, 198, 232], belly: '#fff7e8', dot: '#c0679a', rainbow: true, desc: 'Shimmering pastel rainbow!' },
+    { id: 'sakura', name: 'Sakura Blossom', cost: 30, head: [233, 166, 190], body0: [238, 164, 192], body1: [195, 115, 148], belly: '#fbd5e3', dot: '#b0567d', desc: 'Soft cherry-blossom pink' },
+    { id: 'mint', name: 'Clinic Mint', cost: 70, head: [142, 207, 196], body0: [142, 208, 198], body1: [84, 158, 150], belly: '#c4ede6', dot: '#3d847c', desc: 'Cool breezy seafoam mint' },
+    { id: 'honey', name: 'Honey Gold', cost: 120, head: [240, 196, 100], body0: [244, 198, 96], body1: [204, 144, 48], belly: '#fce5a2', dot: '#a66b18', desc: 'Sunlit golden orchard honey' },
+    { id: 'lavender', name: 'Lavender Dream', cost: 190, head: [186, 160, 224], body0: [188, 162, 228], body1: [132, 102, 184], belly: '#ddd0f7', dot: '#6e4fa3', desc: 'Cozy twilight lilac scales' },
+    { id: 'sunset', name: 'Berry Sunset', cost: 280, head: [238, 156, 134], body0: [242, 156, 130], body1: [186, 92, 128], belly: '#fcd0be', dot: '#9e3e5d', desc: 'Warm coral-peach to berry' },
+    { id: 'rainbow', name: 'Pastel Prism', cost: 600, head: [238, 192, 218], body0: [242, 174, 196], body1: [144, 198, 232], belly: '#fff7e8', dot: '#c0679a', rainbow: true, desc: 'Shimmering pastel rainbow!' },
+    { id: 'cocoa', name: 'Cocoa Swirl', cost: 380, head: [176, 134, 106], body0: [180, 136, 106], body1: [118, 80, 60], belly: '#ecd4b8', dot: '#6b4430', voice: 0.7, desc: 'Warm as a mug in winter' },
+    { id: 'ocean', name: 'Deep Lagoon', cost: 460, head: [112, 168, 214], body0: [112, 170, 218], body1: [56, 100, 158], belly: '#c6e2f4', dot: '#2f5f94', chime: 520, desc: 'Cool water, quiet fins' },
+    { id: 'midnight', name: 'Midnight Garden', cost: 0, goal: 'album', at: 17, head: [118, 108, 172], body0: [110, 100, 170], body1: [52, 46, 100], belly: '#d9c9f2', dot: '#f3c64d', chime: 660, desc: 'For a friend of every visitor' },
+    { id: 'gilded', name: 'Gilded Scales', cost: 0, goal: 'best', at: 30, head: [228, 186, 84], body0: [250, 212, 104], body1: [190, 132, 30], belly: '#fff3c4', dot: '#fff9e0', chime: 880, desc: 'Thirty snacks in one run' },
   ],
   hat: [
     { id: 'none', name: 'Classic Flowers', cost: 0, icon: '🌸', desc: 'Natural pink orchard blossoms' },
-    { id: 'sprout', name: 'Sprout Leaf', cost: 15, icon: '🌱', desc: 'Bouncy twin-leaf seedling' },
-    { id: 'beret', name: 'Cozy Beret', cost: 35, icon: '🎨', desc: 'Charming berry artist beret' },
-    { id: 'mirror', name: 'Doctor Mirror', cost: 55, icon: '🩺', desc: "Carus's shiny clinic mirror" },
-    { id: 'shades', name: 'Cool Shades', cost: 85, icon: '😎', desc: 'Stylish sunlit amber shades' },
-    { id: 'crown', name: 'Royal Crown', cost: 140, icon: '👑', desc: 'Sparkling golden orchard crown' },
-    { id: 'wizard', name: 'Starry Hat', cost: 200, icon: '🧙', desc: 'Cozy starry lavender hat' },
+    { id: 'sprout', name: 'Sprout Leaf', cost: 20, icon: '🌱', desc: 'Bouncy twin-leaf seedling' },
+    { id: 'beret', name: 'Cozy Beret', cost: 60, icon: '🎨', desc: 'Charming berry artist beret' },
+    { id: 'mirror', name: 'Doctor Mirror', cost: 120, icon: '🩺', desc: "Carus's shiny clinic mirror" },
+    { id: 'shades', name: 'Cool Shades', cost: 200, icon: '😎', desc: 'Stylish sunlit amber shades' },
+    { id: 'crown', name: 'Royal Crown', cost: 380, icon: '👑', desc: 'Sparkling golden orchard crown' },
+    { id: 'wizard', name: 'Starry Hat', cost: 520, icon: '🧙', desc: 'Cozy starry lavender hat' },
+    { id: 'straw', name: 'Straw Hat', cost: 90, icon: '', desc: 'For long days in the orchard' },
+    { id: 'scarf', name: 'Winter Scarf', cost: 160, icon: '', desc: 'Knitted by Grandma Nour' },
+    { id: 'halo', name: 'Flower Crown', cost: 0, goal: 'album', at: 8, icon: '', desc: 'Woven by your visitors' },
+    { id: 'laurel', name: 'Golden Laurel', cost: 0, goal: 'loop', at: 13, icon: '', desc: 'You reached the garden' },
   ],
   trail: [
     { id: 'none', name: 'No Trail', cost: 0, icon: '✨', desc: 'Clean minimalist glide' },
-    { id: 'leaves', name: 'Orchard Leaves', cost: 20, icon: '🍃', colors: ['#8fb36b', '#b7d38f', '#6b9448'], shape: 'leaf', desc: 'Fluttering garden leaves' },
-    { id: 'petals', name: 'Sakura Petals', cost: 45, icon: '🌸', colors: ['#f4a7c4', '#fde0ec', '#de8bb5'], shape: 'petal', desc: 'Drifting cherry petals' },
-    { id: 'sparkles', name: 'Gold Sparkles', cost: 75, icon: '✨', colors: ['#f3c64d', '#fff4c2', '#e5a324'], shape: 'star', desc: 'Twinkling golden stars' },
-    { id: 'hearts', name: 'Cozy Hearts', cost: 110, icon: '💕', colors: ['#de8bb5', '#8ec3ea', '#f7b7d2'], shape: 'heart', desc: 'Floating pink & blue hearts' },
-    { id: 'prism', name: 'Rainbow Dust', cost: 160, icon: '🌈', colors: ['#f4a7c4', '#f8d078', '#9fd69d', '#8ec3ea', '#c7a4e8'], shape: 'star', desc: 'Pastel prism shimmer' },
+    { id: 'leaves', name: 'Orchard Leaves', cost: 30, icon: '🍃', colors: ['#8fb36b', '#b7d38f', '#6b9448'], shape: 'leaf', desc: 'Fluttering garden leaves' },
+    { id: 'petals', name: 'Sakura Petals', cost: 90, icon: '🌸', colors: ['#f4a7c4', '#fde0ec', '#de8bb5'], shape: 'petal', desc: 'Drifting cherry petals' },
+    { id: 'sparkles', name: 'Gold Sparkles', cost: 170, icon: '✨', colors: ['#f3c64d', '#fff4c2', '#e5a324'], shape: 'star', desc: 'Twinkling golden stars' },
+    { id: 'hearts', name: 'Cozy Hearts', cost: 270, icon: '💕', colors: ['#de8bb5', '#8ec3ea', '#f7b7d2'], shape: 'heart', desc: 'Floating pink & blue hearts' },
+    { id: 'prism', name: 'Rainbow Dust', cost: 420, icon: '🌈', colors: ['#f4a7c4', '#f8d078', '#9fd69d', '#8ec3ea', '#c7a4e8'], shape: 'star', desc: 'Pastel prism shimmer' },
+    { id: 'bubbles', name: 'Soap Bubbles', cost: 130, icon: '', colors: ['#bfe3f5', '#e3f3fb', '#9fd5f2'], shape: 'bubble', desc: 'Pop, pop, pop' },
+    { id: 'notes', name: 'Little Notes', cost: 0, goal: 'zen', at: 30, icon: '', colors: ['#7a5546', '#c0679a', '#5f7d41'], shape: 'note', desc: 'Thirty snacks in Zen' },
   ],
   decor: [
-    { id: 'lights', name: 'Fairy Lights', cost: 30, icon: '💡', desc: 'Warm twinkling canopy bulbs' },
-    { id: 'butterflies', name: 'Butterflies', cost: 50, icon: '🦋', desc: 'Pastel butterflies flutter by' },
-    { id: 'flowers', name: 'Flower Bed', cost: 75, icon: '🌷', desc: 'Blooming tulips along the lawn' },
-    { id: 'lanterns', name: 'Cozy Lanterns', cost: 105, icon: '🏮', desc: 'Glowing storybook lanterns' },
-    { id: 'fireflies', name: 'Firefly Glow', cost: 145, icon: '🌟', desc: 'Magical golden fireflies' },
-    { id: 'rainbowArch', name: 'Sky Rainbow', cost: 220, icon: '🌈', desc: 'Pastel rainbow behind the tree' },
+    { id: 'lights', name: 'Fairy Lights', cost: 40, icon: '💡', desc: 'Warm twinkling canopy bulbs' },
+    { id: 'butterflies', name: 'Butterflies', cost: 110, icon: '🦋', desc: 'Pastel butterflies flutter by' },
+    { id: 'flowers', name: 'Flower Bed', cost: 180, icon: '🌷', desc: 'Blooming tulips along the lawn' },
+    { id: 'lanterns', name: 'Cozy Lanterns', cost: 260, icon: '🏮', desc: 'Glowing storybook lanterns' },
+    { id: 'fireflies', name: 'Firefly Glow', cost: 370, icon: '🌟', desc: 'Magical golden fireflies' },
+    { id: 'rainbowArch', name: 'Sky Rainbow', cost: 560, icon: '🌈', desc: 'Pastel rainbow behind the tree' },
   ],
 };
-const GOLDEN_BLESSING_COST = 10;
+const GOLDEN_BLESSING_COST = 25;
+// Some pieces are earned, not bought
+const GOALS = {
+  album: { now: () => albumCount(), txt: n => L('Meet {n} visitors', { n }) },
+  best: { now: () => S.bestRun || 0, txt: n => L('Eat {n} snacks in one run', { n }) },
+  loop: { now: () => S.loop, txt: n => L('Reach loop {n}', { n }) },
+  zen: { now: () => S.zenSnacks || 0, txt: n => L('Eat {n} snacks in Zen', { n }) },
+};
+function checkGoals() { // hands over any earned piece not owned yet
+  for (const cat of ['skin', 'hat', 'trail', 'decor']) for (const it of COSMETICS[cat]) if (it.goal && !isOwnedCosmetic(cat, it.id) && GOALS[it.goal].now() >= it.at) {
+    S.owned[cat].push(it.id); if (T) T.banner = { s: L('New style: {name}!', { name: L(it.name) }), life: 3, c: C.goldDark }; sfx.award(); buzz('success');
+  }
+}
 const getSkinDef = (id = (S && S.equip && S.equip.skin) || 'meadow') => COSMETICS.skin.find(x => x.id === id) || COSMETICS.skin[0];
 const getHatDef = (id = (S && S.equip && S.equip.hat) || 'none') => COSMETICS.hat.find(x => x.id === id) || COSMETICS.hat[0];
 const getTrailDef = (id = (S && S.equip && S.equip.trail) || 'none') => COSMETICS.trail.find(x => x.id === id) || COSMETICS.trail[0];
@@ -84,9 +106,9 @@ function earnSeeds(amount, src = 'play', popX = W / 2, popY = 440) {
   S.totalSeeds = (S.totalSeeds || 0) + n;
   if (scene === 'run' && R) {
     R.seedsEarned = (R.seedsEarned || 0) + n;
-    runPop(popX, popY, `+${n} 🌱`, C.goldDark, 26);
+    runPop(popX, popY, `+${n} [[seed]]`, C.goldDark, 26);
   } else if (T) {
-    T.pops.push({ x: popX, y: popY, s: `+${n} 🌱`, life: 1.5, c: C.goldDark, size: 32 });
+    T.pops.push({ x: popX, y: popY, s: `+${n} [[seed]]`, life: 1.5, c: C.goldDark, size: 32 });
   }
   sfx.seed();
   events.push({ type: 'seeds', amount: n, src, total: S.seeds });
@@ -105,26 +127,26 @@ function buyOrEquipCosmetic(cat, id) {
     sfx.equip(); buzz(20); save(); return true;
   }
   if ((S.seeds || 0) < item.cost) {
-    sfx.no(); WSHOP.msg = `Need ${item.cost - (S.seeds || 0)} more 🌱!`; WSHOP.msgT = 1.6;
+    sfx.no(); WSHOP.msg = L('Need {n} more seeds', { n: item.cost - (S.seeds || 0) }); WSHOP.msgT = 1.6;
     return false;
   }
   S.seeds -= item.cost;
   S.owned[cat].push(id);
   if (cat === 'decor') S.decor[id] = true;
   else S.equip[cat] = id;
-  WSHOP.preview = null; WSHOP.happyT = 1.1; WSHOP.msg = `Unlocked ${item.name}! (+2% Charm!)`; WSHOP.msgT = 2.4;
-  for (let i = 0; i < 24; i++) WSHOP.burst.push({ x: W / 2 + (fxr() - 0.5) * 160, y: 310 + (fxr() - 0.5) * 60, vx: (fxr() - 0.5) * 340, vy: -80 - fxr() * 240, life: 0.9, r: 4 + fxr() * 4, c: [C.gold, C.pink, C.green, '#8ec3ea'][i % 4], rot: fxr() * 6 });
+  WSHOP.preview = null; WSHOP.happyT = 1.1; WSHOP.msg = L('{name} is yours!', { name: L(item.name) }); WSHOP.msgT = 2.4;
+  for (let i = 0; i < 24; i++) WSHOP.burst.push({ x: (fxr() - 0.5) * 160, y: (fxr() - 0.5) * 60, vx: (fxr() - 0.5) * 340, vy: -80 - fxr() * 240, life: 0.9, r: 4 + fxr() * 4, c: [C.gold, C.pink, C.green, '#8ec3ea'][i % 4], rot: fxr() * 6 });
   sfx.award(); buzz(35);
   track('cosmetic_unlocked', { category: cat, item_id: id, cost: item.cost, total_owned: charmUnlockedCount() });
   save();
   return true;
 }
 function buyGoldenBlessing() {
-  if (S.freeGolden) { sfx.no(); WSHOP.msg = 'Golden Run already armed!'; WSHOP.msgT = 1.5; return false; }
-  if ((S.seeds || 0) < GOLDEN_BLESSING_COST) { sfx.no(); WSHOP.msg = `Need ${GOLDEN_BLESSING_COST} 🌱 for Golden Run!`; WSHOP.msgT = 1.5; return false; }
+  if (S.freeGolden) { sfx.no(); WSHOP.msg = L('Your next run is already golden'); WSHOP.msgT = 1.5; return false; }
+  if ((S.seeds || 0) < GOLDEN_BLESSING_COST) { sfx.no(); WSHOP.msg = L('Need {n} more seeds', { n: GOLDEN_BLESSING_COST - (S.seeds || 0) }); WSHOP.msgT = 1.5; return false; }
   S.seeds -= GOLDEN_BLESSING_COST;
   S.freeGolden = true;
-  WSHOP.happyT = 0.9; WSHOP.msg = '✨ Next Snack Run is GOLDEN x5!'; WSHOP.msgT = 2.4;
+  WSHOP.happyT = 0.9; WSHOP.msg = L('Your next run is golden!'); WSHOP.msgT = 2.4;
   sfx.golden(); buzz(30);
   track('seed_blessing_bought', { kind: 'golden_run', cost: GOLDEN_BLESSING_COST });
   save();
@@ -208,7 +230,7 @@ function missionProgress(type, amount = 1, mode = 'add') {
     m.prog = mode === 'max' ? Math.max(m.prog, amount) : Math.min(m.target, m.prog + amount);
     if (m.prog >= m.target && !m.notified) {
       m.notified = true;
-      if (T) T.toast = { s: `Mission done: ${m.label}!`, life: 2.2 };
+      if (T) T.toast = { s: L('Mission done!'), life: 2.2 };
       sfx.ready();
     }
   }
@@ -227,7 +249,7 @@ function claimMission(idx) {
   list.splice(idx, 1);
   ensureMissions();
   if (T) {
-    T.pops.push({ x: W / 2, y: 500, s: `Mission +${fmt(rewardApples)}!`, life: 1.5, c: C.goldDark, size: 38 });
+    T.pops.push({ x: W / 2, y: 500, s: `+${fmt(rewardApples)}`, life: 1.5, c: C.goldDark, size: 38 });
     for (let i = 0; i < 16; i++) leaf(W / 2 + (fxr() - 0.5) * 260, 460);
   }
   sfx.award(); buzz(25);
@@ -237,10 +259,10 @@ function claimMission(idx) {
 }
 // Loops 21-24 Mastery Trials
 const TRIALS = {
-  21: { id: 'twin', name: 'Trial I: Twin Storm', desc: 'Fast Dual-Polarity spread · Vitamins x1.5', vitMult: 1.5 },
-  22: { id: 'iron', name: 'Trial II: Iron Bloom', desc: 'All cells Armored · Chain Bloom x1.5 · Vitamins x1.5', vitMult: 1.5 },
-  23: { id: 'surge', name: 'Trial III: Surge Sprint', desc: 'Surge Wave every 4 treats (x2.5 pay) · Vitamins x1.5', vitMult: 1.5 },
-  24: { id: 'finale', name: 'Final Trial: United Finale', desc: 'Full Garden Climax · Double Vitamins x2!', vitMult: 2.0 },
+  21: { id: 'twin', name: 'Twin Storm', desc: 'Cells spread fast. Vitamins x1.5', vitMult: 1.5 },
+  22: { id: 'iron', name: 'Iron Bloom', desc: 'Every cell is tougher. Vitamins x1.5', vitMult: 1.5 },
+  23: { id: 'surge', name: 'Surge Sprint', desc: 'A surge every 4 treats. Vitamins x1.5', vitMult: 1.5 },
+  24: { id: 'finale', name: 'The Grand Finale', desc: 'Everything at once. Vitamins x2', vitMult: 2.0 },
 };
 const trialInfo = (l = S.loop) => {
   if (TRIALS[l]) return TRIALS[l];
@@ -250,7 +272,7 @@ const trialInfo = (l = S.loop) => {
     const base = TRIALS[21 + ((idx - 1) % 4)];
     const vitMult = +(2.0 + 0.15 * idx).toFixed(2);
     const shortName = base.name.replace(/^[^:]+:\s*/, '');
-    return { id: base.id, name: `Endless #${idx}: ${shortName}`, desc: `Endless Loop ∞ · ${base.desc.replace(/Vitamins x[\d.]+!?/, 'Vitamins x' + vitMult)}`, vitMult, endless: true };
+    return { id: base.id, name: base.name, desc: base.desc, vitMult, endless: true };
   }
   return null;
 };
@@ -268,7 +290,7 @@ const inClinic = (l = S.loop) => l >= CL(0) && !inGarden(l); // looks only: the 
 // the garden path: bare, then decorated, then golden
 const bgKey = () => (inGarden() ? (S.loop < GA(1) ? 'garden-bg-1' : S.loop < GA(4) ? 'garden-bg-2' : 'garden-bg-3') : inClinic() ? 'clinic-bg' : 'orchard-bg');
 const PATIENTS = ['kid-tee', 'grandpa-djellaba', 'grandma-hijab', 'office-worker', 'mum-abaya', 'dad-workshirt', 'grandpa-balding', 'auntie-skirt', 'kid-shorts', 'big-sister', 'teen-shirt'];
-const snackWord = (k = 2) => (inGarden() ? (k === 1 ? 'treat' : 'treats') : inClinic() ? (k === 1 ? 'patient' : 'patients') : (k === 1 ? 'apple' : 'apples'));
+const snackWord = (k = 2) => L(inGarden() ? (k === 1 ? 'treat' : 'treats') : inClinic() ? (k === 1 ? 'patient' : 'patients') : (k === 1 ? 'apple' : 'apples'));
 const jackpotFirst = () => (R && (R.isDaily || R.isEndless) ? tune.jackpot_at : tune.jackpot_at - S.up.sweet); // Sweet Tooth: the big snack comes sooner (Daily/Endless use standard 10)
 const isJackpot = i => i === jackpotFirst() || i === 2 * jackpotFirst();
 const foodSize = i => (isJackpot(i) ? tune.big_apple_size : 2);
@@ -317,7 +339,7 @@ function gain(v) {
   S.apples += v; S.loopApples += v; S.totalApples += v;
   while (S.loopApples >= Math.pow(1000, S.unitSeen + 1)) { // #17 a banner for 1 Million, 1 Billion ... (once a loop)
     S.unitSeen++;
-    if (S.unitSeen >= 2 && T) celebrate(`1 ${UNIT_NAMES[S.unitSeen - 1] || fmt(Math.pow(1000, S.unitSeen))} ${snackWord(2)}!`, C.goldDark);
+    if (S.unitSeen >= 2 && T) celebrate(`${fmt(Math.pow(1000, S.unitSeen))} ${snackWord(2)}!`, C.goldDark);
   }
 }
 // one banner at a time across the orchard, with a shake and a confetti of leaves
@@ -328,42 +350,42 @@ function celebrate(s, c = C.pinkDark) {
 
 const UPGRADES = [
   { id: 'bites', name: 'Bigger Bites', icon: 'up-bites', loop: 1, cost: () => tune.bites_cost, growth: () => tune.cost_growth, max: () => Infinity,
-    effect: () => { const k = milestonesHit(), nx = milestoneAt(k); return S.up.bites + 1 === nx ? `Next level: taps x${milestoneX(k)}!` : `+${fmt(tune.bites_per_level * milestonePower(k) * mult())} per tap (x${milestoneX(k)} at ${nx})`; } },
+    effect: () => { const k = milestonesHit(), nx = milestoneAt(k); return S.up.bites + 1 === nx ? L('Next level: taps x{x}!', { x: milestoneX(k) }) : L('+{n} per tap', { n: fmt(tune.bites_per_level * milestonePower(k) * mult()) }); } },
   { id: 'juicy', name: 'Juicier Runs', icon: 'up-juicy', loop: 1, cost: () => tune.juicy_cost, growth: () => tune.juicy_growth, max: () => tune.juicy_max_level,
-    effect: () => `Run harvest x${fmtX(runMult())} -> x${fmtX((1 + (S.up.juicy + 1) * tune.juicy_per_level) * slowBonusMult() * tokenRunMult())}` },
+    effect: () => L('Run harvest x{x}', { x: fmtX((1 + (S.up.juicy + 1) * tune.juicy_per_level) * slowBonusMult() * tokenRunMult()) }) },
   { id: 'slow', name: 'Steady Pace', icon: 'up-slow', loop: 2, cost: () => tune.slow_cost, growth: () => 2, max: () => tune.slow_max_level,
-    effect: () => `Slower speed-up · +${pct((S.up.slow + 1) * tune.slow_bonus_per_level)}% Precision + wall grace` },
+    effect: () => L('Sera speeds up more slowly') },
   { id: 'life', name: 'Extra Life', icon: 'up-life', loop: 2, cost: () => tune.life_cost, growth: () => tune.life_growth, max: () => tune.life_max_level,
-    effect: () => `+1 life (${S.up.life} now) · unused lives +${pct(tune.unused_life_bonus)}% at 10+` },
+    effect: () => L('One more try each run') },
   { id: 'help', name: 'Longer Help', icon: 'snacklet', loop: 3, cost: () => tune.help_cost, growth: () => 2.2, max: () => 5,
-    effect: () => `Every helper bursts +${tune.help_per_level}s longer` },
+    effect: () => L('Helpers work {n}s longer', { n: tune.help_per_level }) },
 ];
 const pct = x => Math.round(x * 100);
 const CLINIC_UPS = [
   { id: 'bigheart', name: 'Big Heart', icon: 'up-bigheart', get loop() { return CL(1); }, cost: () => tune.bigheart_cost, growth: () => tune.clinic_growth, max: () => tune.bigheart_max_level,
-    effect: () => `Hearts ${pct(1 - heartWait())}% -> ${pct(1 - heartWait() + tune.bigheart_wait_cut)}% sooner, frenzy +${tune.bigheart_frenzy_add}s` },
+    effect: () => L('Hearts come more often') },
   { id: 'second', name: 'Second Opinion', icon: 'up-second', get loop() { return CL(2); }, cost: () => tune.second_cost, growth: () => tune.clinic_growth, max: () => tune.second_max_level,
-    effect: () => `Runs need ${pct(S.up.second * tune.second_per_level)}% -> ${pct((S.up.second + 1) * tune.second_per_level)}% fewer taps` },
+    effect: () => L('Runs need {n}% fewer taps', { n: pct((S.up.second + 1) * tune.second_per_level) }) },
   { id: 'sweet', name: 'Sweet Tooth', icon: 'up-sweet', get loop() { return CL(3); }, cost: () => tune.sweet_cost, growth: () => tune.clinic_growth, max: () => tune.sweet_max_level,
-    effect: () => `Big snack at ${jackpotFirst()} & ${2 * jackpotFirst()} -> ${jackpotFirst() - 1} & ${2 * (jackpotFirst() - 1)}` },
+    effect: () => L('Big snack arrives at {n}', { n: jackpotFirst() - 1 }) },
   { id: 'dose', name: 'Double Dose', icon: 'up-dose', get loop() { return CL(4); }, cost: () => tune.dose_cost, growth: () => tune.clinic_growth, max: () => tune.dose_max_level,
-    effect: () => `Every ${tune.dose_every}th & big snack x${fmtX(1 + S.up.dose * tune.dose_per_level)} -> x${fmtX(1 + (S.up.dose + 1) * tune.dose_per_level)}` },
+    effect: () => L('Every {n}th snack x{x}', { n: tune.dose_every, x: fmtX(1 + (S.up.dose + 1) * tune.dose_per_level) }) },
   { id: 'checkplus', name: 'Check-up Plus', icon: 'up-checkplus', get loop() { return CL(5); }, cost: () => tune.checkplus_cost, growth: () => tune.clinic_growth, max: () => tune.checkplus_max_level,
-    effect: () => `Check-up vitamins +${pct(S.up.checkplus * tune.checkplus_per_level)}% -> +${pct((S.up.checkplus + 1) * tune.checkplus_per_level)}%` },
+    effect: () => L('+{n}% vitamins', { n: pct((S.up.checkplus + 1) * tune.checkplus_per_level) }) },
 ];
 const GARDEN_UPS = [
   { id: 'screen', name: 'Early Screening', icon: 'up-screening', get loop() { return GA(1); }, cost: () => tune.screen_cost, growth: () => tune.garden_growth, max: () => tune.screen_max_level,
-    effect: () => `Spot next treat & cells early · fast clear · x${fmtX(screenMult())} -> x${fmtX(screenMult() + tune.screen_bonus)}` },
+    effect: () => L('See the next treat early') },
   { id: 'together', name: 'Stronger Together', icon: 'up-together', get loop() { return GA(2); }, cost: () => tune.together_cost, growth: () => tune.garden_growth, max: () => tune.together_max_level,
-    effect: () => `United x${fmtX(unitedRunMult())} -> x${fmtX(unitedRunMult() + tune.united_mult_per_level)} · Ribbon Shields smash clusters` },
+    effect: () => L('Ribbon shields for your run') },
   { id: 'blooming', name: 'Blooming Orchard', icon: 'up-blooming', get loop() { return GA(3); }, cost: () => tune.blooming_cost, growth: () => tune.garden_growth, max: () => tune.blooming_max_level,
-    effect: () => `Keep ${pct(keepShare())}% -> ${pct(keepShare() + tune.blooming_keep_add)}% Bites · Chain Bloom clears Haze` },
+    effect: () => L('Keep {n}% of Bigger Bites', { n: pct(keepShare() + tune.blooming_keep_add) }) },
   { id: 'stache', name: 'Stache Power', icon: 'up-stache', get loop() { return GA(4); }, cost: () => tune.stache_cost, growth: () => tune.garden_growth, max: () => tune.stache_max_level,
-    effect: () => `Golden Immunity ${pct(goldenChance())}% -> ${pct(goldenChance() + tune.stache_golden_add)}% · helpers x${fmtX(levelMult())} -> x${fmtX(levelMult() + tune.stache_level_add)}` },
+    effect: () => L('More golden runs') },
   { id: 'spread', name: 'Spread the Word', icon: 'up-spread', get loop() { return GA(6); }, cost: () => tune.spread_cost, growth: () => tune.garden_growth, max: () => tune.spread_max_level,
-    effect: () => `Vitamins +${fmtX(100 * (S.up.spread + 1) * tune.spread_per_run)}%/5 clears & snacks · Surge combo` },
+    effect: () => L('Vitamins for every 5 snacks') },
   { id: 'mastery', name: 'United Mastery', icon: 'united', get loop() { return GA(7); }, cost: () => tune.mastery_cost, growth: () => tune.garden_growth, max: () => tune.mastery_max_level,
-    effect: () => `Shields recharge /10 · Chain Bloom +1 combo · Frenzy x United` },
+    effect: () => L('Shields recharge in runs') },
 ];
 const ALL_UPS = [...UPGRADES, ...CLINIC_UPS, ...GARDEN_UPS];
 // things a loop opens that are not in the shop (for the check-up and unlock cards)
@@ -435,7 +457,7 @@ function buyUpgrade(u) {
   const n = bulkCount(u), p = bulkPrice(u, n); if (S.apples < p) { sfx.no(); return false; }
   const before = u.id === 'bites' ? milestonesHit() : 0;
   S.apples -= p; S.up[u.id] += n; T.disp = Math.min(T.disp, S.apples);
-  if (u.id === 'bites') for (let k = before; k < milestonesHit(); k++) celebrate(`Bigger Bites ${milestoneAt(k)}: taps x${milestoneX(k)}!`); // #2
+  if (u.id === 'bites') for (let k = before; k < milestonesHit(); k++) celebrate(L('Bigger Bites {n}: taps x{x}!', { n: milestoneAt(k), x: milestoneX(k) })); // #2
   sfx.buy(); buzz(15); T.flash[u.id] = 0.35; events.push({ type: 'buy', id: u.id, level: S.up[u.id] });
   missionProgress('buy', 1);
   if (!S.firstBuySent) { S.firstBuySent = true; track('first_upgrade', { item_id: u.id, kind: 'upgrade' }); }
@@ -451,7 +473,7 @@ function helperBought(h, overstack = false) { // counts the buy; a new helper le
     if (T.blue > 0) T.blue += ext;
     if (T.united > 0) T.united += ext;
   }
-  if (helperLevel(h) > lv) celebrate(`${h.name} level ${helperLevel(h) + 1}: taps x${fmtX(helperPower(h))}!`);
+  if (helperLevel(h) > lv) celebrate(L('{name} level {n}: x{x}!', { name: L(h.name), n: helperLevel(h) + 1, x: fmtX(helperPower(h)) }));
 }
 function buyHelper(h) {
   if (h.loop > S.loop || (h.team ? !teamList().length : stackFull(h))) return false;

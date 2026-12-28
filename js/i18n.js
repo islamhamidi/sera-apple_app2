@@ -119,17 +119,20 @@ function t(key, vars) {
   if (vars) for (const k in vars) str = str.replace('{' + k + '}', vars[k]);
   return str;
 }
+const isRtl = () => curLang() === 'ar';
+// L('English text {n}', {n: 3}): the English sentence is its own key; js/lang.js holds the other languages
+function L(s, vars) {
+  const d = window.LANG_PACK && LANG_PACK[curLang()]; let o = (d && d[s]) || s;
+  if (vars) for (const k in vars) o = o.replace('{' + k + '}', vars[k]);
+  return o;
+}
 function applyLangDom() {
   try {
-    const lang = curLang(), dir = lang === 'ar' ? 'rtl' : 'ltr';
+    const lang = curLang();
     if (document.documentElement) document.documentElement.lang = lang;
     const rh = document.getElementById('rot-h'), rp = document.getElementById('rot-p');
     if (rh) rh.textContent = t('rotateH');
     if (rp) rp.textContent = t('rotateP');
-    const sc = document.getElementById('sp-ctrl-h'), sm = document.getElementById('sp-map-h'), st = document.getElementById('side-tips');
-    if (sc) { sc.textContent = t('controls'); sc.dir = dir; }
-    if (sm) { sm.textContent = t('roadmapTitle'); sm.dir = dir; }
-    if (st) { st.textContent = t('awayHint'); st.dir = dir; }
   } catch (e) {}
 }
 function cycleLang() {

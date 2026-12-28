@@ -19,6 +19,7 @@ function sessionBucket(sec) {
   return '10m+';
 }
 function telHost() {
+  try { if (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) return 'ios-app'; } catch (e) {} // its page is served from "localhost"
   const h = (typeof location !== 'undefined' && location.hostname || '').toLowerCase();
   if (!h || h === 'localhost' || h === '127.0.0.1' || h === '::1') return 'local';
   if (h.includes('itch.zone') || h.includes('itch.io')) return 'itch';
@@ -69,7 +70,7 @@ function track(event, props = {}, useBeacon = false) {
     }, props);
     TEL.log.push({ event, ts: now, uid: S.uid, props: data });
     if (TEL.log.length > 100) TEL.log.shift();
-    if (CHECKED || isPortalMode()) return;
+    if (CHECKED || isPortalMode() || !S.analytics) return; // Settings has the switch
     if (host === 'local' && params.get('teldebug') !== '1') return;
     const phKey = (tune.telemetry_posthog_key || '').trim();
     if (phKey) {
