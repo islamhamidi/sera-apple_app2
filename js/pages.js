@@ -102,7 +102,7 @@ function drawSettings() {
   if (club) bigButton('club', L('MediqClub card'), 40 + bw, y, bw, bh, C.pink, () => openKeyboard(isClub() ? 'name' : 'code'), { icon: 'card', size: 26 });
   y += bh + g;
   bigButton('to-reset', L('Start over'), 30, y, bw, bh, C.cream, () => { sfx.tap(); scene = 'confirmReset'; }, { icon: 'restart', size: 26 });
-  bigButton('privacy', L('Privacy'), 40 + bw, y, bw, bh, C.cream, () => { keepSettings(); if (isNative() || isStandalonePWA()) location.href = 'privacy.html?lang=' + curLang(); else window.open('privacy.html?lang=' + curLang(), '_blank', 'noopener'); }, { up: true, icon: 'lock', size: 26 });
+  bigButton('privacy', L('Privacy'), 40 + bw, y, bw, bh, C.cream, () => { keepSettings(); if (isNative() || isStandalonePWA() || isInIframe()) location.href = 'privacy.html?lang=' + curLang(); else window.open('privacy.html?lang=' + curLang(), '_blank', 'noopener'); }, { up: true, icon: 'lock', size: 26 });
   y += bh + 26 * k;
   fitText(L('Characters by {name}', { name: '@rine._.ishere' }) + `  ·  v${tune.telemetry_version}`, W / 2, y, 21, W - 100, C.soft, 'center', 'normal');
   drawTabBar('settings');
@@ -197,11 +197,17 @@ function makeShareCard() { // 1080x1350: Sera in her outfit with the score
   } finally { ctx = keep; PX = keepPX; MIR = keepM; }
   return cv;
 }
+function showPicture(src) { // the picture itself, to press and hold or right-click; a touch outside it closes
+  const o = document.createElement('div'), im = new Image(); o.style.cssText = 'position:fixed;inset:0;z-index:40;background:rgba(90,53,39,.7);display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box';
+  im.src = src; im.alt = TITLE; im.style.cssText = 'max-width:100%;max-height:100%;border:4px solid #5a3527;border-radius:24px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;touch-action:auto'; o.append(im); document.body.append(o);
+  o.addEventListener('click', e => { if (e.target === o) o.remove(); });
+}
 async function shareCurrentRun() {
   if (!R) return; sfx.buy(); track('run_shared', { is_daily: !!R.isDaily, apples: R.apples, tier: R.tier || 'none' });
   try {
     const blob = await new Promise(ok => makeShareCard().toBlob(ok, 'image/png')), file = new File([blob], 'seras-orchard.png', { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: buildRunShareText() }).catch(() => {}); return; }
+    if (isInIframe() || isNative()) { showPicture(makeShareCard().toDataURL('image/png')); return; } // these frames block downloads
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'seras-orchard.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); T.shareToast = 2;
   } catch (e) { copyText(buildRunShareText()); T.shareToast = 2; }
 }
