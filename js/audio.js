@@ -98,4 +98,3 @@ function buzz(kind = 'light') {
     if (navigator.vibrate) navigator.vibrate(HAPTIC[kind]);
   } catch (e) { /* no buzz */ }
 }
-function buzz(ms) { if (!touched || (navigator.userActivation && !navigator.userActivation.hasBeenActive)) return; try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* no buzz */ } }

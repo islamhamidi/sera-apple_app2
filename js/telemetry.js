@@ -19,7 +19,7 @@ function sessionBucket(sec) {
   return '10m+';
 }
 function telHost() {
-  try { if (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) return 'ios-app'; } catch (e) {} // its page is served from "localhost"
+  if (isNative()) return 'ios-app'; // its page is served from "localhost"
   const h = (typeof location !== 'undefined' && location.hostname || '').toLowerCase();
   if (!h || h === 'localhost' || h === '127.0.0.1' || h === '::1') return 'local';
   if (h.includes('itch.zone') || h.includes('itch.io')) return 'itch';
@@ -97,8 +97,8 @@ function updateTabTitle() {
   try {
     if (typeof document === 'undefined') return;
     if (document.visibilityState === 'hidden' && scene === 'play') {
-      if (checkupReady()) document.title = '🩺 Check-up Ready! · ' + TITLE;
-      else if (S.appetite >= appetiteNeed()) document.title = '🍎 Snack Run Ready! · ' + TITLE;
+      if (checkupReady()) document.title = L('Check-up!') + ' · ' + TITLE;
+      else if (S.appetite >= appetiteNeed()) document.title = L('She is ready!') + ' · ' + TITLE;
       else document.title = TITLE;
     } else if (document.title !== TITLE) {
       document.title = TITLE;

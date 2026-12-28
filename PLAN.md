@@ -1,5 +1,14 @@
 # Sera's Orchard: polish plan
 
+> **Status, version 2.0.0.** Phases 1 to 4 are built, with these differences:
+> - Bites and music are synthesized in the game, not recorded.
+> - Helpers still mostly feed the run; they do not have a run bonus of their own.
+> - Skins do not have their own bite sounds.
+>
+> Phase 5 is prepared: the iOS project, native saves and vibration, privacy page, icon and store text are in the repo. Building it needs a Mac. Game Center, iCloud and a widget are not built. See `RELEASE.md`.
+>
+> File and line numbers below refer to version 1.5.0.
+
 Based on v1.5.0 (`a0f30ea`). I read the code, played it in a phone-sized browser, and ran a bot through the full campaign.
 Sizes are relative: S = a small edit, M = one focused feature, L = several connected pieces.
 

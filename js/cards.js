@@ -165,7 +165,7 @@ function drawUnlock() {
 // the first time in the garden, the Rogue Cells are introduced; after Loop 1 Check-up, offer deferred PWA Add-to-Home-Screen once!
 function afterUnlock() {
   if (inGarden() && !S.weedSeen) { scene = 'weeds'; return; }
-  if (S.loop === 2 && !S.a2hsShown && !isStandalonePWA() && !isPortalMode() && !CHECKED) {
+  if (S.loop === 2 && !S.a2hsShown && !isStandalonePWA() && !isNative() && !isPortalMode() && !CHECKED) {
     S.a2hsShown = true; save(); scene = 'a2hs'; return;
   }
   scene = 'play'; PORTAL.gameplayStart();

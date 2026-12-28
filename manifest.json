@@ -1,7 +1,7 @@
 {
   "name": "Sera's Orchard",
   "short_name": "Sera's Orchard",
-  "description": "Tap Sera's orchard, swipe through Snack Runs, unlock the Clinic & Awareness Garden, and grow your harvest.",
+  "description": "Shake the tree, feed Sera, and swipe through cozy snack runs. Every check-up with Carus grows the orchard.",
   "start_url": "./",
   "display": "standalone",
   "orientation": "portrait",

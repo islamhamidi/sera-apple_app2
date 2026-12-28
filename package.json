@@ -1,0 +1,21 @@
+{
+  "name": "seras-orchard",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node tests/play.js",
+    "balance": "node tests/balance.js",
+    "build": "node tools/build-www.js",
+    "ios": "npm run build && cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/ios": "^9.2.1",
+    "@capacitor/preferences": "^9.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
+    "playwright": "^1.40.0"
+  }
+}

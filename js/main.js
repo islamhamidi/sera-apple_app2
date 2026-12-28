@@ -33,7 +33,6 @@ function timer() { if (document.visibilityState === 'visible' && clock.now() - l
 
 // a new game every launch; ?seed=5 or the test clock make it repeatable
 seed = params.has('seed') ? Number(params.get('seed')) | 0 : CHECKED ? CONFIG.seed : (Date.now() ^ (performance.now() * 4096)) | 0;
-migrateSave();
 ensureMissions();
 resetOrchardFx();
 scene = 'title';

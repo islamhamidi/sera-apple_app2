@@ -1,0 +1,7 @@
+{
+  "appId": "com.serasorchard.app",
+  "appName": "Sera's Orchard",
+  "webDir": "www",
+  "backgroundColor": "#cfe0b1",
+  "ios": { "contentInset": "never", "scrollEnabled": false, "backgroundColor": "#cfe0b1" }
+}

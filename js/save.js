@@ -1,13 +1,14 @@
 'use strict';
 // ---- Deferred PWA Service Worker & A2HS Prompt ----
 let deferredInstallPrompt = null;
+const isNative = () => { try { return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()); } catch (e) { return false; } }; // the App Store build
 const isStandalonePWA = () => {
   try { return (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone)').matches) || !!(navigator && navigator.standalone); }
   catch (e) { return false; }
 };
 const isIOS = () => { try { return /iPad|iPhone|iPod/.test((navigator && navigator.userAgent) || ''); } catch (e) { return false; } };
 addEventListener('beforeinstallprompt', e => { try { e.preventDefault(); deferredInstallPrompt = e; } catch (err) {} });
-if (!CHECKED && !isPortalMode() && typeof navigator !== 'undefined' && navigator.serviceWorker && typeof location !== 'undefined' && /^https?:$/.test(location.protocol || '')) {
+if (!CHECKED && !isPortalMode() && !isNative() && typeof navigator !== 'undefined' && navigator.serviceWorker && typeof location !== 'undefined' && /^https?:$/.test(location.protocol || '')) {
   try { navigator.serviceWorker.register('./sw.js').catch(() => {}); } catch (e) {}
 }
 // ---- UTM Channel Attribution (?ref= / ?utm_source=, zero PII) ----
@@ -101,6 +102,7 @@ function applyLoadedSave(d) {
   if (S.charged === true) S.charged = 1; else if (!S.charged) S.charged = 0;
   if (S.done) { S.endlessUnlocked = true; S.done = false; if (S.loop <= (tune.max_loops || 24)) S.loop = (tune.max_loops || 24) + 1; }
   if (S.loop > (tune.max_loops || 24)) S.endlessUnlocked = true;
+  migrateSave();
   knownSaveRev = S.saveRev || 0;
   applyLangDom();
 }
@@ -142,7 +144,7 @@ function importSaveString(str) {
     const d = JSON.parse(json);
     if (!d || typeof d !== 'object' || !Number.isFinite(d.loop) || !Number.isFinite(d.apples) || d.apples < 0) return { ok: false, msg: L('That save code is damaged') };
     d.loop = Math.max(1, Math.min(9999, Math.floor(d.loop)));
-    applyLoadedSave(d); migrateSave();
+    applyLoadedSave(d);
     setMuted(!!S.muted, false);
     resetOrchardFx();
     ensureMissions();
@@ -178,11 +180,11 @@ const CLUB_CODE = 'MEDIQCLUB';
 if (params.get('club') === '1' && !isPortalMode()) S.club = true;
 const isClub = () => !!S.club && !isPortalMode();
 // The App Store build also keeps a copy in native storage, because iOS can clear a web view's localStorage
-const nativeStore = () => { try { return window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() ? Capacitor.Plugins.Preferences : null; } catch (e) { return null; } };
+const nativeStore = () => { try { return isNative() ? Capacitor.Plugins.Preferences : null; } catch (e) { return null; } };
 function nativeKeep(raw) { const p = nativeStore(); if (p) { try { p.set({ key: SAVE_KEY, value: raw }).catch(() => {}); } catch (e) {} } }
 async function nativeRestore() { // at boot: the newer of the two copies wins
   const p = nativeStore(); if (!p) return;
-  try { const { value } = await p.get({ key: SAVE_KEY }); const d = value && JSON.parse(value); if (d && (d.saveRev || 0) > knownSaveRev) { applyLoadedSave(d); migrateSave(); setMuted(!!S.muted, false); ensureMissions(); resetOrchardFx(); } } catch (e) {}
+  try { const { value } = await p.get({ key: SAVE_KEY }); const d = value && JSON.parse(value); if (d && (d.saveRev || 0) > knownSaveRev) { applyLoadedSave(d); setMuted(!!S.muted, false); ensureMissions(); resetOrchardFx(); } } catch (e) {}
 }
 function patchSave(fields) {
   if (CHECKED) return;

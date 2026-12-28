@@ -102,7 +102,7 @@ function drawSettings() {
   if (club) bigButton('club', L('MediqClub card'), 40 + bw, y, bw, bh, C.pink, () => openKeyboard(isClub() ? 'name' : 'code'), { icon: 'card', size: 26 });
   y += bh + g;
   bigButton('to-reset', L('Start over'), 30, y, bw, bh, C.cream, () => { sfx.tap(); scene = 'confirmReset'; }, { icon: 'restart', size: 26 });
-  bigButton('privacy', L('Privacy'), 40 + bw, y, bw, bh, C.cream, () => window.open('privacy.html', '_blank', 'noopener'), { up: true, icon: 'lock', size: 26 });
+  bigButton('privacy', L('Privacy'), 40 + bw, y, bw, bh, C.cream, () => { keepSettings(); if (isNative() || isStandalonePWA()) location.href = 'privacy.html?lang=' + curLang(); else window.open('privacy.html?lang=' + curLang(), '_blank', 'noopener'); }, { up: true, icon: 'lock', size: 26 });
   y += bh + 26 * k;
   fitText(L('Characters by {name}', { name: '@rine._.ishere' }) + `  ·  v${tune.telemetry_version}`, W / 2, y, 21, W - 100, C.soft, 'center', 'normal');
   drawTabBar('settings');

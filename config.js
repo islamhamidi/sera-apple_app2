@@ -1,4 +1,4 @@
-// Sera's Orchard — game tuning configuration (v31)
+// Sera's Orchard — game tuning configuration (v2.0.0)
 window.CONFIG = {
   seed: 1, // every gameplay random call reads rng(), seeded from this (or ?seed= in the address)
   volume: { value: 0.5, min: 0, max: 1, step: 0.05 },
