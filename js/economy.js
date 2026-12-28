@@ -202,9 +202,9 @@ const MISSION_POOL = [
   { id: 'run2', type: 'run', target: 2, label: 'Finish 2 Snack Runs', reward: 0.35 },
   { id: 'buy3', type: 'buy', target: 3, label: 'Buy 3 upgrades or helpers', reward: 0.35 },
   { id: 'eat10', type: 'eat', target: 10, label: 'Eat 10 snacks total', reward: 0.45 },
-  { id: 'frenzy1', type: 'frenzy', target: 1, label: 'Catch a Golden Apple / Heart / Ribbon', reward: 0.45 },
+  { id: 'frenzy1', type: 'frenzy', target: 1, label: 'Catch a golden apple, heart or ribbon', reward: 0.45 },
   { id: 'combo6', type: 'combo', target: 6, label: 'Reach 6 snacks in one run', reward: 0.50 },
-  { id: 'clear2', type: 'clear', target: 2, label: 'Bloom 2 Rogue Cells', reward: 0.50, gardenOnly: true },
+  { id: 'clear2', type: 'clear', target: 2, label: 'Clear 2 rogue cells', reward: 0.50, gardenOnly: true },
 ];
 let missionSeq = 0;
 function pickNextMission(existingTypes) {
@@ -398,9 +398,9 @@ const FEATURES = [
   { name: 'Ribbon pops', icon: 'united', get loop() { return GA(0); } },
   { name: 'Rogue Cells', icon: 'cell-icon', get loop() { return GA(0); } },
   { name: 'Spreading Cells', icon: 'cell-icon', get loop() { return GA(1); } },
-  { name: 'Veiled & Haze', icon: 'cell-icon', get loop() { return GA(2); } },
+  { name: 'Hidden cells', icon: 'cell-icon', get loop() { return GA(2); } },
   { name: 'Stubborn Nodes', icon: 'cell-armor', get loop() { return GA(3); } },
-  { name: 'Pink/Blue Cells', icon: 'united', get loop() { return GA(4); } },
+  { name: 'Pink and blue cells', icon: 'united', get loop() { return GA(4); } },
   { name: 'Surge Waves', icon: 'golden-apple', get loop() { return GA(5); } },
   { name: 'Rapid Mutators', icon: 'cell-armor', get loop() { return GA(6); } },
 ];

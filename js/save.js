@@ -50,7 +50,7 @@ function freshSave() {
     helpers: { snacklet: 0, carus: 0, cart: 0, crew: 0, booth: 0, walk: 0, team: 0 },
     appetite: 0, pool: 0, loopRuns: 0, loopSnacks: 0, loopClears: 0, firstRun: true, taps: 0, runs: 0, bestRun: 0, name: 'Player', ctrl: 'swipe', lastSeen: Date.now(), seenLoop: 1,
     club: false, bestTier: null, streakTier: null, loopTime: 0, teddyAt: 0, teddyFound: 0, buyMode: 1, unitSeen: 0, weedSeen: false, charged: 0, done: false,
-    savedPeakRate: 0, crewPrime: false, stacheSurge: false, muted: false, saveRev: 0,
+    era: 2, savedPeakRate: 0, crewPrime: false, stacheSurge: false, muted: false, saveRev: 0,
     uid: makeAnonId(), firstSeen: Date.now(), firstTapSent: false, firstBuySent: false,
     src: detectSrc(), lang: detectLang(), a2hsShown: false,
     lastGiftDay: '', dailyVisits: 0, freeGolden: false,
@@ -74,6 +74,7 @@ function applyLoadedSave(d) {
   const keepFirst = d.firstSeen || d.lastSeen || (S && S.firstSeen) || Date.now();
   const keepSrc = d.src || (S && S.src) || detectSrc();
   S = Object.assign(freshSave(), d);
+  S.era = d.era || 1;
   S.up = Object.assign(freshSave().up, d.up);
   S.helpers = Object.assign(freshSave().helpers, d.helpers);
   S.uid = keepUid;
@@ -112,6 +113,14 @@ if (!CHECKED) {
 // Capture first-touch ?ref= if save existed before v1.1.0 without src
 if (!S.src || S.src === 'direct') { const ds = detectSrc(); if (ds !== 'direct') S.src = ds; }
 applyLangDom();
+// v2 made the later loops longer. A v1 save is scaled by the same amount, so nobody loses ground.
+function migrateSave() {
+  if (S.era >= 2) return;
+  const grew = l => (l < 5 ? 1 : Math.pow(tune.loop_goal_mult_late / 2.8, Math.min(l, 20) - 4) * Math.pow(tune.loop_goal_mult_end / 2.4, Math.max(0, l - 20)));
+  const now = grew(S.loop), before = grew(S.loop - 1);
+  for (const k of ['apples', 'loopApples', 'totalApples', 'pool', 'savedPeakRate']) S[k] = (S[k] || 0) * now;
+  S.vitamins = Math.floor((S.vitamins || 0) * Math.sqrt(before)); S.era = 2;
+}
 // Base64 Save Export / Import (cross-device save safety)
 function exportSaveString() {
   try {
@@ -125,21 +134,21 @@ function exportSaveString() {
 function importSaveString(str) {
   try {
     const raw = String(str || '').trim();
-    if (!raw.startsWith('SO1:')) return { ok: false, msg: 'Invalid save code' };
+    if (!raw.startsWith('SO1:')) return { ok: false, msg: L('That is not a save code') };
     const bin = atob(raw.slice(4));
     const bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     const json = typeof TextDecoder !== 'undefined' ? new TextDecoder().decode(bytes) : bin;
     const d = JSON.parse(json);
-    if (!d || typeof d !== 'object' || !Number.isFinite(d.loop) || !Number.isFinite(d.apples) || d.apples < 0) return { ok: false, msg: 'Corrupted save data' };
+    if (!d || typeof d !== 'object' || !Number.isFinite(d.loop) || !Number.isFinite(d.apples) || d.apples < 0) return { ok: false, msg: L('That save code is damaged') };
     d.loop = Math.max(1, Math.min(9999, Math.floor(d.loop)));
-    applyLoadedSave(d);
+    applyLoadedSave(d); migrateSave();
     setMuted(!!S.muted, false);
     resetOrchardFx();
     ensureMissions();
     save(true);
-    return { ok: true, msg: `Imported Loop ${S.loop}!` };
-  } catch (e) { return { ok: false, msg: 'Could not read save code' }; }
+    return { ok: true, msg: L('Welcome back to loop {n}', { n: S.loop }) };
+  } catch (e) { return { ok: false, msg: L('That save code is damaged') }; }
 }
 function copyTextFallback(str) {
   try {
@@ -173,7 +182,7 @@ const nativeStore = () => { try { return window.Capacitor && Capacitor.isNativeP
 function nativeKeep(raw) { const p = nativeStore(); if (p) { try { p.set({ key: SAVE_KEY, value: raw }).catch(() => {}); } catch (e) {} } }
 async function nativeRestore() { // at boot: the newer of the two copies wins
   const p = nativeStore(); if (!p) return;
-  try { const { value } = await p.get({ key: SAVE_KEY }); const d = value && JSON.parse(value); if (d && (d.saveRev || 0) > knownSaveRev) { applyLoadedSave(d); setMuted(!!S.muted, false); ensureMissions(); resetOrchardFx(); } } catch (e) {}
+  try { const { value } = await p.get({ key: SAVE_KEY }); const d = value && JSON.parse(value); if (d && (d.saveRev || 0) > knownSaveRev) { applyLoadedSave(d); migrateSave(); setMuted(!!S.muted, false); ensureMissions(); resetOrchardFx(); } } catch (e) {}
 }
 function patchSave(fields) {
   if (CHECKED) return;

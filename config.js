@@ -138,8 +138,8 @@ window.CONFIG = {
   loop_mid_mult: { value: 4.5, min: 2, max: 12, step: 0.5 },     // Loop 4 transition multiplier (smooths casual L4-5 difficulty wall before Clinic)
   // Loops before late_from_loop play smoothly into the Clinic; from it on the goals grow gently
   late_from_loop: { value: 5, min: 2, max: 20, step: 1 },        // first loop with the gentler goal, the bigger check-ups (into it) and the run cap
-  loop_goal_mult_late: { value: 2.8, min: 1.5, max: 100, step: 0.1 }, // from late_from_loop on, each loop's goal is this many times the last
-  loop_goal_mult_end: { value: 2.4, min: 1.5, max: 10, step: 0.1 }, // Loops 21-24 Mastery Trials tighter goal growth
+  loop_goal_mult_late: { value: 6, min: 1.5, max: 100, step: 0.1 }, // from late_from_loop on, each loop's goal is this many times the last
+  loop_goal_mult_end: { value: 5, min: 1.5, max: 10, step: 0.1 }, // Loops 21-24 Mastery Trials tighter goal growth
   vitamin_power: { value: 0.5, min: 0.3, max: 1, step: 0.05 },   // check-ups leading into late loops: vitamins = floor((apples this loop / vitamin_div) ^ this); square root before
   vitamin_div: { value: 40000, min: 10, max: 1e7, step: 10 },   // vitamins gained = floor(sqrt(apples this loop / this))
   vitamin_bonus: { value: 0.2, min: 0.05, max: 5, step: 0.05 },  // each vitamin adds this to the multiplier on everything
@@ -282,5 +282,5 @@ window.CONFIG = {
   telemetry_posthog_key: { value: 'phc_BJEGC89oLFGhQSdkC5sDRUpGLyk5xmQffUozfNJZkWhq' },
   telemetry_posthog_host: { value: 'https://eu.i.posthog.com' }, // EU Cloud
   telemetry_endpoint: { value: '' },                              // optional custom HTTPS webhook URL
-  telemetry_version: { value: '1.5.0' },                          // build tag shown in funnel/retention reports
+  telemetry_version: { value: '2.0.0' },                          // build tag shown in funnel/retention reports
 };

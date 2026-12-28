@@ -146,7 +146,7 @@ function drawWardrobe() {
     drawShards(WSHOP.burst); ctx.restore(); });
   if (WSHOP.msgT > 0) { const w = Math.min(W - 100, textWidth(WSHOP.msg, 24) + 50); panel((W - w) / 2, pvY + 12, w, 48, 24, C.ink, null, 0, false); fitText(WSHOP.msg, W / 2, pvY + 37, 24, w - 30, C.paper); }
   y = pvY + pvH + 14;
-  const tabs = [['skin', L('Colours')], ['hat', L('Hats')], ['trail', L('Trails')], ['decor', L('Orchard')]], tw = (W - 60 - 24) / 4;
+  const tabs = [['skin', L('Colors')], ['hat', L('Hats')], ['trail', L('Trails')], ['decor', L('Orchard')]], tw = (W - 60 - 24) / 4;
   tabs.forEach(([id, name], i) => { const x = 30 + i * (tw + 8), on = cat === id, buy = COSMETICS[id].some(it => it.cost > 0 && !isOwnedCosmetic(id, it.id) && (S.seeds || 0) >= it.cost);
     panel(x, y, tw, 58, 29, on ? C.pink : C.cream, C.ink, 3, false); fitText(name, x + tw / 2, y + 30, 25, tw - 20, on ? C.paper : C.ink, 'center', 'bold', on ? C.ink : null);
     if (buy && !on) { ctx.fillStyle = C.red; ctx.strokeStyle = C.paper; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(mx(x + tw - 10), y + 5, 9, 0, 7); ctx.fill(); ctx.stroke(); }
